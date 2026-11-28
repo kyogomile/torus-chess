@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>トーラスチェス</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700&family=Zen+Kaku+Gothic+New:wght@400;500;700;900&display=swap" rel="stylesheet">
 <style>
 /* VOICE: 遊び場の卓。落ち着いた対局室、説明は短く。
    IDEA: 両端がつながった盤。端の外にリングの印が灯り、その行・列が輪になる。
@@ -15,7 +15,7 @@
 :root{color-scheme:light dark;
 --bg:light-dark(#ffffff,#121113);--ink:light-dark(#1d1a1c,#efeae6);--mute:light-dark(#6b6468,#a69ea2);
 --line:light-dark(#e6e0e2,#2c282b);--panel:light-dark(#f7f4f5,#1b191b);
---board:#5b1f2e;--cell:#6c2a3a;--cell2:#76323f;--tor:#2ec4b6;--torc:rgba(46,196,182,.22);
+--board:#3d2516;--cell:#b58152;--cell2:#efdcb6;--tor:#2ec4b6;--torc:rgba(46,196,182,.22);
 --ivory:#f4ecdc;--coal:#1c1b20;--accent:light-dark(#a3283f,#ff8a9e)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
@@ -37,29 +37,35 @@ input{font:inherit;font-size:16px;min-height:44px;padding:0 12px;border-radius:1
 .list{display:grid;gap:8px;margin-top:8px}
 .item{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 10px;border-radius:10px;background:var(--bg);border:1px solid var(--line)}
 .game{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(16px,3vw,36px);align-items:start}
-.boardbox{background:var(--board);border-radius:18px;padding:clamp(6px,1.4vw,12px);box-shadow:0 18px 40px -18px rgba(60,10,25,.6),inset 0 1px 0 rgba(255,255,255,.12)}
+.boardbox{background:repeating-linear-gradient(100deg,#3a2213 0 7px,#432817 7px 13px,#3a2213 13px 22px);border-radius:16px;padding:clamp(6px,1.4vw,12px);box-shadow:0 24px 44px -20px rgba(30,15,5,.75),inset 0 0 0 2px #6b4a2a,inset 0 0 0 5px #2a170b,inset 0 1px 0 7px rgba(214,170,100,.18)}
 .board{display:grid;grid-template-columns:34px repeat(5,minmax(0,1fr)) 34px;grid-template-rows:34px repeat(5,auto) 34px;gap:4px;max-width:580px;margin:0 auto}
 .gut{display:grid;place-items:center}
 .gut b{display:none;width:28px;height:28px;border-radius:50%;background:var(--tor);color:#06302c;font-size:20px;font-weight:900;line-height:28px;text-align:center;box-shadow:0 0 0 3px rgba(46,196,182,.35)}
 .gut.on b{display:block}
-.cell{aspect-ratio:1;border-radius:10px;background:var(--cell);border:0;padding:0;display:grid;place-items:center;position:relative;min-height:0}
-.cell:nth-child(odd){background:var(--cell2)}
-.cell.tor{box-shadow:inset 0 0 0 2px var(--torc);background-image:linear-gradient(var(--torc),var(--torc))}
-.cell.dest{box-shadow:inset 0 0 0 3px var(--tor)}
-.pc{width:78%;aspect-ratio:1;border-radius:50%;display:grid;place-items:center;font-weight:900;font-size:clamp(18px,4.2vw,32px);transition:transform .18s}
-.pc.w{background:radial-gradient(circle at 35% 30%,#fffaf0,var(--ivory) 55%,#d8ccb4);color:#5b1f2e;box-shadow:0 4px 0 #b9ab90,0 7px 10px rgba(0,0,0,.35)}
-.pc.b{background:radial-gradient(circle at 35% 30%,#4a4852,var(--coal) 60%,#000);color:#f4ecdc;box-shadow:0 4px 0 #000,0 7px 10px rgba(0,0,0,.45)}
-.pc.hid{color:transparent}
-.pc.dim{opacity:.92}.pc.dim span{opacity:.38;font-weight:500}
-.pc.w.dim{outline:2px dashed #8a7a5e;outline-offset:-6px}.pc.b.dim{outline:2px dashed #77737f;outline-offset:-6px}
-.pc.live{outline:3px solid var(--tor);outline-offset:-3px}
-.cell.sel .pc{transform:translateY(-4px) scale(1.06);outline:4px solid #ff3b3b;outline-offset:-2px}
+.cell{aspect-ratio:1;border-radius:2px;border:0;padding:0;display:grid;place-items:center;position:relative;min-height:0;cursor:pointer}
+.cell.lt{background:linear-gradient(135deg,#f3e3c3,#e7d1a8)}.cell.dk{background:linear-gradient(135deg,#bf8b5c,#a87447)}
+.cell.tor{background-image:linear-gradient(rgba(46,196,182,.32),rgba(46,196,182,.32)),linear-gradient(135deg,#d9c4a0,#c9a77e)}
+.cell.moved{box-shadow:inset 0 0 0 100px rgba(255,214,58,.5)}
+.cell.dest::after{content:"";position:absolute;width:28%;height:28%;border-radius:50%;background:rgba(18,150,138,.75);pointer-events:none}
+.cell.dest.occ::after{width:100%;height:100%;border-radius:2px;background:linear-gradient(135deg,rgba(18,150,138,.9) 0 13%,transparent 13%),linear-gradient(225deg,rgba(18,150,138,.9) 0 13%,transparent 13%),linear-gradient(315deg,rgba(18,150,138,.9) 0 13%,transparent 13%),linear-gradient(45deg,rgba(18,150,138,.9) 0 13%,transparent 13%);z-index:1}
+.cell.sel{box-shadow:inset 0 0 0 4px #ff3b3b}
+.co{position:absolute;font-size:11px;font-weight:700;line-height:1;opacity:.75;pointer-events:none}.cell.lt .co{color:#a0703f}.cell.dk .co{color:#f3e3c3}
+.co.cf{right:4px;bottom:3px}.co.cr{left:4px;top:4px}
+.pc{width:80%;aspect-ratio:1;border-radius:50%;display:grid;place-items:center;position:relative;pointer-events:none;transition:transform .18s;font:700 clamp(20px,4.6vw,38px)/1 "Cinzel",Georgia,serif;letter-spacing:0}
+.pc.w{background:radial-gradient(circle at 35% 28%,#fffdf6,#f3e9d6 50%,#d6c6a6);color:#3d2516;box-shadow:0 4px 0 #a8956f,0 8px 12px rgba(0,0,0,.4),inset 0 0 0 3px rgba(255,255,255,.55),inset 0 0 0 5px rgba(150,120,80,.35)}
+.pc.b{background:radial-gradient(circle at 35% 28%,#57514c,#2a2522 55%,#0d0b0a);color:#efe2c6;box-shadow:0 4px 0 #000,0 8px 12px rgba(0,0,0,.5),inset 0 0 0 3px rgba(255,255,255,.08),inset 0 0 0 5px rgba(0,0,0,.45)}
+.pc.hid span{display:none}
+.pc.dim span{opacity:.4}
+.pc.w.dim{outline:2px dashed rgba(61,37,22,.55);outline-offset:-8px}.pc.b.dim{outline:2px dashed rgba(239,226,198,.45);outline-offset:-8px}
+.pc.live{outline:3px solid #1fd1bf;outline-offset:1px;box-shadow:0 0 12px 3px rgba(31,209,191,.65),0 4px 0 #555,0 8px 12px rgba(0,0,0,.4)}
+.pc.w.live{box-shadow:0 0 12px 3px rgba(31,209,191,.65),0 4px 0 #a8956f,0 8px 12px rgba(0,0,0,.4),inset 0 0 0 3px rgba(255,255,255,.55)}
+.cell.sel .pc{transform:translateY(-4px) scale(1.06)}
+.pc.pop{animation:pop .32s ease-out}@keyframes pop{0%{transform:scale(.7) translateY(-6px);opacity:.4}70%{transform:scale(1.06)}100%{transform:none;opacity:1}}
 .badge{position:absolute;top:2px;right:2px;font-size:11px;font-weight:700;background:var(--tor);color:#06302c;border-radius:6px;padding:0 5px;line-height:18px}
-.moved .pc{box-shadow:0 0 0 4px #ffd23f,0 0 14px 2px rgba(255,210,63,.7),0 7px 10px rgba(0,0,0,.35)}
 .legend{display:flex;flex-wrap:wrap;gap:6px 16px;margin:10px 4px 0;font-size:13px;color:var(--mute)}
 .legend span{display:inline-flex;align-items:center;gap:6px}
-.legend i{width:16px;height:16px;border-radius:50%;display:inline-block;background:var(--ivory)}
-.legend .l1{box-shadow:inset 0 0 0 3px var(--tor)}.legend .l2{box-shadow:0 0 0 3px #ffd23f}.legend .l3{outline:3px solid #ff3b3b;outline-offset:-1px}.legend .l4{background:var(--tor);color:#06302c;font-style:normal;font-weight:900;font-size:12px;line-height:16px;text-align:center}.legend .l5{border-radius:4px;background:transparent;box-shadow:inset 0 0 0 3px var(--tor)}
+.legend i{width:16px;height:16px;border-radius:3px;display:inline-grid;place-items:center;background:#e7d1a8}
+.legend .l1{border-radius:50%;background:#f3e9d6;box-shadow:0 0 0 2px #1fd1bf,0 0 6px 1px rgba(31,209,191,.7)}.legend .l2{background:#f3cf4c}.legend .l3{box-shadow:inset 0 0 0 3px #ff3b3b}.legend .l4{border-radius:50%;background:var(--tor);color:#06302c;font-style:normal;font-weight:900;font-size:12px;line-height:16px}.legend .l5::after{content:"";width:6px;height:6px;border-radius:50%;background:rgba(18,150,138,.9)}
 .status{font-size:22px;font-weight:700;line-height:1.3;margin:0 0 4px}
 .pad{display:grid;grid-template-columns:repeat(3,56px);grid-template-rows:repeat(3,48px);gap:6px}
 .pad button{padding:0;font-size:20px}
@@ -74,7 +80,7 @@ input{font:inherit;font-size:16px;min-height:44px;padding:0 12px;border-radius:1
 .overlay[hidden]{display:none}
 .code{font-size:28px;font-weight:900;letter-spacing:.15em}
 .setuprow{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;max-width:360px}
-.setuprow button{padding:0;font-size:22px;font-weight:900}
+.setuprow button{padding:4px;min-height:64px;background:linear-gradient(135deg,#f3e3c3,#e7d1a8);border-color:#c9a77e}.setuprow .pc{width:48px;margin:auto;font-size:22px}
 .setuprow button.pick{outline:3px solid var(--tor)}
 .refbox{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:clamp(18px,3vw,32px)}
 .refbox h2{font-size:clamp(24px,3vw,30px);margin:0 0 4px}
@@ -84,6 +90,7 @@ input{font:inherit;font-size:16px;min-height:44px;padding:0 12px;border-radius:1
 .refbox b{font-size:16px}
 .tile{display:flex;gap:14px;align-items:center;background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:14px}
 .wins,.kinds{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:10px}
+.refbox .pc{width:52px;flex:none;font-size:24px}
 .disc{width:30px;height:30px;border-radius:50%;display:inline-grid;place-items:center;font-weight:900;flex:none}
 .disc.big{width:48px;height:48px;font-size:24px}
 .disc.w{background:radial-gradient(circle at 35% 30%,#fffaf0,var(--ivory) 55%,#d8ccb4);color:#5b1f2e;box-shadow:0 3px 0 #b9ab90}
@@ -132,7 +139,7 @@ input{font:inherit;font-size:16px;min-height:44px;padding:0 12px;border-radius:1
 
     <h3 class="rh">勝ち方 <span>どちらか1つで勝ち</span></h3>
     <div class="wins">
-      <div class="tile"><span class="disc b big">王</span><div><b>相手のキングを挟む</b><p>キングは公開された瞬間に負け</p></div></div>
+      <div class="tile"><span class="pc b"><span>K</span></span><div><b>相手のキングを挟む</b><p>キングは公開された瞬間に負け</p></div></div>
       <div class="tile"><span class="pips"><i></i><i></i><i></i><i></i></span><div><b>キング以外の4個がすべて公開</b><p>相手が自分から公開した分も数える</p></div></div>
     </div>
 
@@ -145,9 +152,9 @@ input{font:inherit;font-size:16px;min-height:44px;padding:0 12px;border-radius:1
 
     <h3 class="rh">コマ <span>各陣営5個</span></h3>
     <div class="kinds">
-      <div class="tile"><span class="disc w big">王</span><div><b>キング ×1</b><p>自分から公開できない</p></div></div>
-      <div class="tile"><span class="disc w big">押</span><div><b>パワー ×2</b><p>進む先のコマを列ごと押す。トーラス列では左右・上下どちら回りも可。満杯なら列ごと回転</p></div></div>
-      <div class="tile"><span class="disc w big">環</span><div><b>トーラス ×2</b><p>自分のいる行と列の両端をつなぐ。その列では一周移動も可</p></div></div>
+      <div class="tile"><span class="pc w"><span>K</span></span><div><b>キング ×1</b><p>自分から公開できない</p></div></div>
+      <div class="tile"><span class="pc w"><span>P</span></span><div><b>パワー ×2</b><p>進む先のコマを列ごと押す。トーラス列では左右・上下どちら回りも可。満杯なら列ごと回転</p></div></div>
+      <div class="tile"><span class="pc w"><span>T</span></span><div><b>トーラス ×2</b><p>自分のいる行と列の両端をつなぐ。その列では一周移動も可</p></div></div>
     </div>
 
     <h3 class="rh">挟み込み <span>白が黒を挟む例</span></h3>
@@ -353,6 +360,9 @@ input{font:inherit;font-size:16px;min-height:44px;padding:0 12px;border-radius:1
 const E = window.TorusEngine, N = 5;
 const NAME = { K: 'キング', P: 'パワー', T: 'トーラス' }, GLYPH = { K: '王', P: '押', T: '環' };
 const CNAME = { w: '白', b: '黒' };
+const pieceSVG = (o, t, st, id) => `<span class="pc ${o} ${st || ''}"${id ? ` data-id="${id}"` : ''}><span>${t || ''}</span></span>`;
+let lastAnim = null;
+
 const PREFIX = 'torus-chess-v1-';
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (m) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
 const $ = (id) => document.getElementById(id);
@@ -617,7 +627,9 @@ function render() {
   renderGame();
 }
 function boardHTML() {
-  const v = viewer(), sec = secretsFor(v), hideSec = mode === 'local' && !$('pass').hidden;
+  const v = viewer(), hideSec = mode === 'local' && !$('pass').hidden;
+  let sec = secretsFor(v);
+  if (!sec && v && (game.status === 'setup' || game.status === 'waiting')) { sec = {}; setupOrder.forEach((t, i) => { sec[v + i] = t; }); }
   const pv = canAct() ? preview() : null;
   const res = pv ? E.resolveMove(game.pieces, pv, v) : null;
   const pieces = res ? res.pieces : game.pieces;
@@ -638,11 +650,11 @@ function boardHTML() {
     let inner = '', label = `${r + 1}行${c + 1}列`;
     if (q) {
       const known = q.rev ? q.t : (!hideSec && sec && q.o === v ? sec[id] : null);
-      inner = `<span class="pc ${q.o} ${q.rev ? 'live' : known ? 'dim' : 'hid'}"><span>${known ? GLYPH[known] : '●'}</span></span>`;
+      inner = pieceSVG(q.o, known, q.rev ? 'live' : known ? 'dim' : 'hid', id);
       if (willRev.has(id)) inner += '<span class="badge">公開</span>';
       label += `、${CNAME[q.o]}の${q.rev ? NAME[q.t] + '（公開）' : known ? NAME[known] + '（未公開）' : 'コマ'}`;
     }
-    h += `<button class="cell${tor ? ' tor' : ''}${dests.has(r + ',' + c) ? ' dest' : ''}${sel === id && id ? ' sel' : ''}${moved.has(id) ? ' moved' : ''}" data-r="${r}" data-c="${c}" aria-label="${esc(label)}">${inner}</button>`;
+    h += `<button class="cell${(r + c) % 2 ? ' dk' : ' lt'}${tor ? ' tor' : ''}${id ? ' occ' : ''}${dests.has(r + ',' + c) ? ' dest' : ''}${sel === id && id ? ' sel' : ''}${moved.has(id) ? ' moved' : ''}" data-r="${r}" data-c="${c}" aria-label="${esc(label)}">${inner}${sr === N - 1 ? `<span class="co cf">${'edcba'[c]}</span>` : ''}${sc === 0 ? `<span class="co cr">${r + 1}</span>` : ''}</button>`;
   }
   return h;
 }
@@ -662,7 +674,7 @@ function controlsHTML() {
       <div class="row"><button class="pri" id="copy">招待リンクをコピー</button></div><p class="note" style="overflow-wrap:anywhere">${esc(link)}</p>` : `<p class="status">${CNAME[v]}の配置</p>`}
       ${done ? '<p>配置を終えました。相手を待っています。</p>' : `
       <p class="note">左が盤の左端です。2つ選ぶと入れ替わります。</p>
-      <div class="setuprow">${setupOrder.map((t, i) => `<button class="${setupPick === i ? 'pick' : ''}" data-s="${i}" aria-label="${i + 1}列目 ${NAME[t]}">${GLYPH[t]}</button>`).join('')}</div>
+      <div class="setuprow">${setupOrder.map((t, i) => `<button class="${setupPick === i ? 'pick' : ''}" data-s="${i}" aria-label="${i + 1}列目 ${NAME[t]}">${pieceSVG(v, t, '')}</button>`).join('')}</div>
       <div class="row" style="margin-top:12px"><button class="pri" id="ready">この配置で準備完了</button></div>`}`;
   }
   if (game.status === 'ended') {
@@ -696,7 +708,7 @@ function renderGame() {
   $('game').innerHTML = `
   <div class="row" style="justify-content:space-between;margin-bottom:12px"><span>${head}</span><button id="leave">${mode === 'p2p' ? 'ロビーへ' : '終了'}</button></div>
   <div class="game">
-    <div><div class="boardbox"><div class="board" id="board">${boardHTML()}</div></div><div class="legend" aria-label="表示の意味"><span><i class="l4">∞</i>端がつながる行・列</span><span><i class="l5"></i>移動できるマス</span><span><i class="l3"></i>選択中</span><span><i class="l2"></i>直前に動いた</span><span><i class="l1"></i>公開済み</span></div></div>
+    <div><div class="boardbox"><div class="board" id="board">${boardHTML()}</div></div><div class="legend" aria-label="表示の意味"><span><i class="l4">∞</i>端がつながる行・列</span><span><i class="l5"></i>移動できるマス（角の印は押し出し）</span><span><i class="l3"></i>選択中</span><span><i class="l2"></i>直前に動いた</span><span><i class="l1"></i>公開済み</span></div></div>
     <div style="display:grid;gap:14px">
       <div class="card">${controlsHTML()}<p class="note" id="flash"></p></div>
       <div class="sides">${sideCard(E.other(viewer() || 'b'))}${sideCard(viewer() || 'b')}</div>
@@ -704,6 +716,7 @@ function renderGame() {
     </div>
   </div>`;
   $('leave').onclick = leave;
+  if (game.moveNo !== lastAnim) { if (lastAnim !== null) document.querySelectorAll('#board .moved .pc').forEach((e) => e.classList.add('pop')); lastAnim = game.moveNo; }
   $('board').querySelectorAll('.cell').forEach((b) => b.onclick = () => clickCell(+b.dataset.r, +b.dataset.c));
   $('game').querySelectorAll('[data-s]').forEach((b) => b.onclick = () => setupClick(+b.dataset.s));
   $('game').querySelectorAll('[data-d]').forEach((b) => b.onclick = () => chooseDir(b.dataset.d));
