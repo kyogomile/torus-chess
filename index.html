@@ -38,9 +38,10 @@ input{font:inherit;font-size:16px;min-height:44px;padding:0 12px;border-radius:1
 .item{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 10px;border-radius:10px;background:var(--bg);border:1px solid var(--line)}
 .game{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(16px,3vw,36px);align-items:start}
 .boardbox{background:var(--board);border-radius:18px;padding:clamp(6px,1.4vw,12px);box-shadow:0 18px 40px -18px rgba(60,10,25,.6),inset 0 1px 0 rgba(255,255,255,.12)}
-.board{display:grid;grid-template-columns:22px repeat(5,minmax(0,1fr)) 22px;grid-template-rows:22px repeat(5,auto) 22px;gap:4px;max-width:560px;margin:0 auto}
-.gut{display:grid;place-items:center;color:transparent;font-size:14px;font-weight:700}
-.gut.on{color:var(--tor)}
+.board{display:grid;grid-template-columns:34px repeat(5,minmax(0,1fr)) 34px;grid-template-rows:34px repeat(5,auto) 34px;gap:4px;max-width:580px;margin:0 auto}
+.gut{display:grid;place-items:center}
+.gut b{display:none;width:28px;height:28px;border-radius:50%;background:var(--tor);color:#06302c;font-size:20px;font-weight:900;line-height:28px;text-align:center;box-shadow:0 0 0 3px rgba(46,196,182,.35)}
+.gut.on b{display:block}
 .cell{aspect-ratio:1;border-radius:10px;background:var(--cell);border:0;padding:0;display:grid;place-items:center;position:relative;min-height:0}
 .cell:nth-child(odd){background:var(--cell2)}
 .cell.tor{box-shadow:inset 0 0 0 2px var(--torc);background-image:linear-gradient(var(--torc),var(--torc))}
@@ -52,9 +53,13 @@ input{font:inherit;font-size:16px;min-height:44px;padding:0 12px;border-radius:1
 .pc.dim{opacity:.92}.pc.dim span{opacity:.38;font-weight:500}
 .pc.w.dim{outline:2px dashed #8a7a5e;outline-offset:-6px}.pc.b.dim{outline:2px dashed #77737f;outline-offset:-6px}
 .pc.live{outline:3px solid var(--tor);outline-offset:-3px}
-.cell.sel .pc{transform:translateY(-4px) scale(1.06)}
+.cell.sel .pc{transform:translateY(-4px) scale(1.06);outline:4px solid #ff3b3b;outline-offset:-2px}
 .badge{position:absolute;top:2px;right:2px;font-size:11px;font-weight:700;background:var(--tor);color:#06302c;border-radius:6px;padding:0 5px;line-height:18px}
-.moved .pc{box-shadow:0 0 0 3px var(--tor),0 7px 10px rgba(0,0,0,.35)}
+.moved .pc{box-shadow:0 0 0 4px #ffd23f,0 0 14px 2px rgba(255,210,63,.7),0 7px 10px rgba(0,0,0,.35)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;margin:10px 4px 0;font-size:13px;color:var(--mute)}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i{width:16px;height:16px;border-radius:50%;display:inline-block;background:var(--ivory)}
+.legend .l1{box-shadow:inset 0 0 0 3px var(--tor)}.legend .l2{box-shadow:0 0 0 3px #ffd23f}.legend .l3{outline:3px solid #ff3b3b;outline-offset:-1px}.legend .l4{background:var(--tor);color:#06302c;font-style:normal;font-weight:900;font-size:12px;line-height:16px;text-align:center}.legend .l5{border-radius:4px;background:transparent;box-shadow:inset 0 0 0 3px var(--tor)}
 .status{font-size:22px;font-weight:700;line-height:1.3;margin:0 0 4px}
 .pad{display:grid;grid-template-columns:repeat(3,56px);grid-template-rows:repeat(3,48px);gap:6px}
 .pad button{padding:0;font-size:20px}
@@ -65,20 +70,48 @@ input{font:inherit;font-size:16px;min-height:44px;padding:0 12px;border-radius:1
 .meter{height:8px;border-radius:4px;background:var(--line);overflow:hidden;margin-top:6px}
 .meter i{display:block;height:100%;background:var(--accent)}
 .log{font-size:14px;color:var(--mute);max-height:140px;overflow:auto;margin:0;padding-left:18px}
-.ref{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:14px}
-.ref h3{font-size:16px;margin:0 0 6px}
-.ref ul{margin:0;padding-left:18px;font-size:15px}
-.kinds{display:grid;gap:6px;margin:0;padding:0;list-style:none}
-.kinds li{display:flex;gap:10px;align-items:center}
-.mini{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-weight:900;background:var(--ivory);color:#5b1f2e;flex:none;font-size:16px}
 .overlay{position:fixed;inset:0;background:rgba(20,8,12,.92);display:grid;place-items:center;z-index:5;color:#fff;text-align:center;padding:20px}
 .overlay[hidden]{display:none}
 .code{font-size:28px;font-weight:900;letter-spacing:.15em}
 .setuprow{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;max-width:360px}
 .setuprow button{padding:0;font-size:22px;font-weight:900}
 .setuprow button.pick{outline:3px solid var(--tor)}
+.refbox{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:clamp(18px,3vw,32px)}
+.refbox h2{font-size:clamp(24px,3vw,30px);margin:0 0 4px}
+.rh{font-size:18px;margin:26px 0 10px;display:flex;gap:10px;align-items:baseline;flex-wrap:wrap;border-top:1px solid var(--line);padding-top:16px}
+.rh span{font-size:14px;font-weight:500;color:var(--mute)}
+.refbox p{margin:2px 0 0;font-size:15px;line-height:1.55;color:var(--mute)}
+.refbox b{font-size:16px}
+.tile{display:flex;gap:14px;align-items:center;background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:14px}
+.wins,.kinds{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:10px}
+.disc{width:30px;height:30px;border-radius:50%;display:inline-grid;place-items:center;font-weight:900;flex:none}
+.disc.big{width:48px;height:48px;font-size:24px}
+.disc.w{background:radial-gradient(circle at 35% 30%,#fffaf0,var(--ivory) 55%,#d8ccb4);color:#5b1f2e;box-shadow:0 3px 0 #b9ab90}
+.disc.b{background:radial-gradient(circle at 35% 30%,#4a4852,var(--coal) 60%,#000);color:#f4ecdc;box-shadow:0 3px 0 #000}
+.pips{display:grid;grid-template-columns:repeat(2,20px);gap:6px;flex:none}
+.pips i{width:20px;height:20px;border-radius:50%;background:var(--accent)}
+.steps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:10px;counter-reset:none}
+.steps li{display:flex;gap:12px;background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:14px}
+.steps .n{width:34px;height:34px;border-radius:50%;background:var(--board);color:#fff;display:grid;place-items:center;font-weight:900;font-size:18px;flex:none}
+.steps em{font-style:normal;font-size:12px;font-weight:700;margin-left:8px;padding:2px 8px;border-radius:99px;background:var(--line);color:var(--ink);vertical-align:2px}
+.cases{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}@media(max-width:760px){.cases{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:400px){.cases{grid-template-columns:minmax(0,1fr)}}
+.cases figure{margin:0;background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:12px;display:grid;gap:10px;align-content:start}
+.cases figcaption{font-size:14px;line-height:1.5;color:var(--mute)}
+.cases figcaption b{display:block;font-size:15px}
+.cases .ok figcaption b{color:#11887d}.cases .ng figcaption b{color:var(--accent)}
+:root:not([data-theme=light]) .cases .ok figcaption b{color:light-dark(#11887d,var(--tor))}
+.g{display:grid;gap:3px;background:var(--board);padding:5px;border-radius:8px;width:max-content}
+.g3{grid-template-columns:repeat(3,26px)}.g4{grid-template-columns:repeat(4,26px)}
+.g2x{grid-template-columns:repeat(2,26px)}
+.g i{width:26px;height:26px;border-radius:5px;background:var(--cell);display:grid;place-items:center;position:relative}
+.g i.w::after,.g i.b::after{content:"";width:19px;height:19px;border-radius:50%}
+.g i.w::after{background:var(--ivory)}.g i.b::after{background:var(--coal);box-shadow:inset 0 0 0 1px #555}
+.g i.t{box-shadow:inset 0 0 0 2px var(--tor)}
+.g i.mv::before{content:"↑";position:absolute;top:-2px;left:2px;font-size:10px;color:var(--tor);font-weight:900}
+.g.tor{box-shadow:inset 0 0 0 2px var(--tor)}
+.draw{font-size:16px!important;color:var(--ink)!important}
 @media(max-width:900px){.game,.lobby{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:600px){.board{grid-template-columns:14px repeat(5,minmax(0,1fr)) 14px;grid-template-rows:14px repeat(5,auto) 14px;gap:3px}.gut{font-size:10px}.status{font-size:19px}}
+@media(max-width:600px){.board{grid-template-columns:24px repeat(5,minmax(0,1fr)) 24px;grid-template-rows:24px repeat(5,auto) 24px;gap:3px}.gut b{width:22px;height:22px;font-size:16px;line-height:22px}.status{font-size:19px}}
 @media(prefers-reduced-motion:reduce){.pc{transition:none}}
 </style>
 </head>
@@ -94,29 +127,41 @@ input{font:inherit;font-size:16px;min-height:44px;padding:0 12px;border-radius:1
 </main>
 
 <section class="band wrap" aria-labelledby="refh">
-  <div class="card">
+  <div class="refbox">
     <h2 id="refh">ルール早見表</h2>
-    <div class="ref">
-      <div><h3>勝ち方</h3><ul>
-        <li>相手のキングを挟んで公開する</li>
-        <li>相手のキング以外の4個がすべて公開される（相手が自分から公開したコマも数える）</li></ul></div>
-      <div><h3>手番の流れ</h3><ul>
-        <li>① 公開（任意）：自分の未公開コマを好きな数だけ公開。キングと4個目は不可</li>
-        <li>② 移動（必須）：1つを上下左右へ何マスでも。方向転換・飛び越し・通過なし</li>
-        <li>③ 挟んだ相手コマは自動で公開</li></ul></div>
-      <div><h3>挟み込み</h3><ul>
-        <li>縦横の一直線のみ。斜めと角のL字は不可</li>
-        <li>連続した相手コマはまとめて公開</li>
-        <li>トーラス列では端をまたいで挟める</li>
-        <li>自分から挟まれに入っても公開されない</li></ul></div>
-      <div><h3>コマ（各陣営5個）</h3><ul class="kinds">
-        <li><span class="mini">王</span>キング×1：自分から公開できない。公開されたら負け</li>
-        <li><span class="mini">押</span>パワー×2：進む先のコマを列ごと押す。トーラス列ではどちら回りも可、満杯なら列ごと回転</li>
-        <li><span class="mini">環</span>トーラス×2：自分のいる行と列の両端をつなぐ。一周移動も可</li></ul></div>
-      <div><h3>引き分け</h3><ul>
-        <li>手番のプレイヤーが動けない</li>
-        <li>同じ局面が3回現れた</li></ul></div>
+
+    <h3 class="rh">勝ち方 <span>どちらか1つで勝ち</span></h3>
+    <div class="wins">
+      <div class="tile"><span class="disc b big">王</span><div><b>相手のキングを挟む</b><p>キングは公開された瞬間に負け</p></div></div>
+      <div class="tile"><span class="pips"><i></i><i></i><i></i><i></i></span><div><b>キング以外の4個がすべて公開</b><p>相手が自分から公開した分も数える</p></div></div>
     </div>
+
+    <h3 class="rh">手番の流れ</h3>
+    <ol class="steps">
+      <li><span class="n">1</span><div><b>公開する</b><em>任意</em><p>自分の未公開コマを好きな数だけ公開。キングと4個目は不可</p></div></li>
+      <li><span class="n">2</span><div><b>1つ動かす</b><em>必須</em><p>上下左右へ何マスでも。方向転換・飛び越し・通過はできない</p></div></li>
+      <li><span class="n">3</span><div><b>挟んだら公開</b><em>自動</em><p>挟まれた相手のコマが表になる</p></div></li>
+    </ol>
+
+    <h3 class="rh">コマ <span>各陣営5個</span></h3>
+    <div class="kinds">
+      <div class="tile"><span class="disc w big">王</span><div><b>キング ×1</b><p>自分から公開できない</p></div></div>
+      <div class="tile"><span class="disc w big">押</span><div><b>パワー ×2</b><p>進む先のコマを列ごと押す。トーラス列では左右・上下どちら回りも可。満杯なら列ごと回転</p></div></div>
+      <div class="tile"><span class="disc w big">環</span><div><b>トーラス ×2</b><p>自分のいる行と列の両端をつなぐ。その列では一周移動も可</p></div></div>
+    </div>
+
+    <h3 class="rh">挟み込み <span>白が黒を挟む例</span></h3>
+    <div class="cases">
+      <figure class="ok"><div class="g g4"><i class="w"></i><i class="b t"></i><i class="b t"></i><i class="w"></i></div><figcaption><b>公開</b>縦横の一直線。並んだ分はまとめて</figcaption></figure>
+      <figure class="ok"><div class="g g4 tor"><i class="b t"></i><i class="w"></i><i></i><i class="w"></i></div><figcaption><b>公開</b>トーラス列は端をまたいで挟める</figcaption></figure>
+      <figure class="ok"><div class="g g3"><i class="w"></i><i class="b t mv"></i><i class="w"></i></div><figcaption><b>公開</b>挟まれていた黒が白に押されて動き、動いた後も挟まれている</figcaption></figure>
+      <figure class="ng"><div class="g g2x"><i class="b"></i><i class="w"></i><i class="w"></i><i></i></div><figcaption><b>公開しない</b>斜め・角のL字</figcaption></figure>
+      <figure class="ng"><div class="g g3"><i class="w"></i><i class="b mv"></i><i class="w"></i></div><figcaption><b>公開しない</b>黒が自分から間に入った（自分の手番で自分のコマが挟まれる形になっても公開しない）</figcaption></figure>
+      <figure class="ng"><div class="g g3"><i class="w"></i><i class="b"></i><i class="w"></i></div><figcaption><b>公開しない</b>前から挟まれていて、今回動いていない</figcaption></figure>
+    </div>
+
+    <h3 class="rh">引き分け</h3>
+    <p class="draw">同じ局面が3回現れたら引き分け</p>
   </div>
 </section>
 
@@ -279,7 +324,9 @@ input{font:inherit;font-size:16px;min-height:44px;padding:0 12px;border-radius:1
     const before = sandwiched(pieces, mover);
     const np = applyMove(pieces, mv);
     const after = sandwiched(np, mover);
-    const reveal = [...after].filter((id) => !before.has(id) && !np[id].rev);
+    // 新しく挟まれたコマに加え、挟まれた状態で動かされ（押され）、動いた後も挟まれている相手コマも公開する
+    const moved = new Set(Object.keys(mv.pos));
+    const reveal = [...after].filter((id) => !np[id].rev && (!before.has(id) || moved.has(id)));
     return { pieces: np, reveal };
   }
 
@@ -502,12 +549,17 @@ function canAct() {
 }
 function clickCell(r, c) {
   if (!canAct()) return;
-  const id = E.grid(game.pieces)[r][c];
-  if (id && game.pieces[id].o === viewer()) { sel = sel === id ? null : id; selDir = null; selK = 1; render(); return; }
-  if (sel && !id) {
-    const m = myMoves().find((m) => m.pos[sel] && m.pos[sel][0] === r && m.pos[sel][1] === c);
-    if (m) { selDir = m.d; selK = m.k; render(); }
+  // 選択中のコマの移動先なら、その手を選ぶ（押し出しで相手コマのいるマスも可）。同じマスに複数の手があれば押すたびに切り替える
+  if (sel) {
+    const cands = myMoves().filter((m) => m.pos[sel] && m.pos[sel][0] === r && m.pos[sel][1] === c);
+    if (cands.length) {
+      const i = cands.findIndex((m) => m.d === selDir && m.k === selK);
+      const m = cands[(i + 1) % cands.length];
+      selDir = m.d; selK = m.k; render(); return;
+    }
   }
+  const id = E.grid(game.pieces)[r][c];
+  if (id && game.pieces[id].o === viewer()) { sel = sel === id ? null : id; selDir = null; selK = 1; render(); }
 }
 function chooseDir(sd) {
   if (!sel || !canAct()) return;
@@ -572,14 +624,14 @@ function boardHTML() {
   const g = E.grid(pieces), tl = E.torusLines(pieces);
   const moved = new Set(pv ? Object.keys(pv.pos) : (game.last ? game.last.moved || [] : []));
   const willRev = new Set(res ? res.reveal : []);
-  const dests = new Set(sel && !pv && canAct() ? myMoves().filter((m) => m.pos[sel]).map((m) => m.pos[sel].join(',')) : []);
+  const dests = new Set(sel && canAct() ? myMoves().filter((m) => m.pos[sel]).map((m) => m.pos[sel].join(',')) : []);
   let h = '';
   for (let sr = -1; sr <= N; sr++) for (let sc = -1; sc <= N; sc++) {
     if (sr < 0 || sr >= N || sc < 0 || sc >= N) {
       if ((sr < 0 || sr >= N) && (sc < 0 || sc >= N)) { h += '<div class="gut"></div>'; continue; }
       let on, glyph;
       if (sr < 0 || sr >= N) { on = tl.cols.has(toBoard(0, sc)[1]); glyph = '↕'; } else { on = tl.rows.has(toBoard(sr, 0)[0]); glyph = '↔'; }
-      h += `<div class="gut${on ? ' on' : ''}" aria-hidden="true">${glyph}</div>`; continue;
+      h += `<div class="gut${on ? ' on' : ''}" aria-hidden="true"><b>∞</b></div>`; continue;
     }
     const [r, c] = toBoard(sr, sc), id = g[r][c], q = id && pieces[id];
     const tor = tl.rows.has(r) || tl.cols.has(c);
@@ -590,7 +642,7 @@ function boardHTML() {
       if (willRev.has(id)) inner += '<span class="badge">公開</span>';
       label += `、${CNAME[q.o]}の${q.rev ? NAME[q.t] + '（公開）' : known ? NAME[known] + '（未公開）' : 'コマ'}`;
     }
-    h += `<button class="cell${tor ? ' tor' : ''}${!id && dests.has(r + ',' + c) ? ' dest' : ''}${sel === id && id ? ' sel' : ''}${moved.has(id) ? ' moved' : ''}" data-r="${r}" data-c="${c}" aria-label="${esc(label)}">${inner}</button>`;
+    h += `<button class="cell${tor ? ' tor' : ''}${dests.has(r + ',' + c) ? ' dest' : ''}${sel === id && id ? ' sel' : ''}${moved.has(id) ? ' moved' : ''}" data-r="${r}" data-c="${c}" aria-label="${esc(label)}">${inner}</button>`;
   }
   return h;
 }
@@ -631,7 +683,7 @@ function controlsHTML() {
     ${!sel ? '<p>動かすコマ、または公開するコマを選んでください。</p>' : `
     <p>選択中：${q.rev ? NAME[q.t] : sec ? NAME[sec[sel]] + '（未公開）' : 'コマ'}</p>
     <div class="row"><button id="rev" ${canRev ? '' : 'disabled'}>① このコマを公開</button><span class="note">${esc(revWhy)}</span></div>
-    <p class="note" style="margin:12px 0 6px">② 向きを選び、距離を決めます（盤の光るマスを押しても可）</p>
+    <p class="note" style="margin:12px 0 6px">② 向きを選び、距離を決めます（盤の光るマスを押しても可。同じマスをもう一度押すと別の向きに切り替わります）</p>
     <div class="row" style="gap:16px">
       <div class="pad"><span></span>${dbtn('U', '↑')}<span></span>${dbtn('L', '←')}<span></span>${dbtn('R', '→')}<span></span>${dbtn('D', '↓')}<span></span></div>
       <div><div class="dist"><button id="km" ${selDir && selK > 1 ? '' : 'disabled'} aria-label="距離を減らす">−</button><b>${selDir ? selK + 'マス' : '—'}</b><button id="kp" ${selDir && selK < max ? '' : 'disabled'} aria-label="距離を増やす">＋</button></div>
@@ -644,7 +696,7 @@ function renderGame() {
   $('game').innerHTML = `
   <div class="row" style="justify-content:space-between;margin-bottom:12px"><span>${head}</span><button id="leave">${mode === 'p2p' ? 'ロビーへ' : '終了'}</button></div>
   <div class="game">
-    <div class="boardbox"><div class="board" id="board">${boardHTML()}</div></div>
+    <div><div class="boardbox"><div class="board" id="board">${boardHTML()}</div></div><div class="legend" aria-label="表示の意味"><span><i class="l4">∞</i>端がつながる行・列</span><span><i class="l5"></i>移動できるマス</span><span><i class="l3"></i>選択中</span><span><i class="l2"></i>直前に動いた</span><span><i class="l1"></i>公開済み</span></div></div>
     <div style="display:grid;gap:14px">
       <div class="card">${controlsHTML()}<p class="note" id="flash"></p></div>
       <div class="sides">${sideCard(E.other(viewer() || 'b'))}${sideCard(viewer() || 'b')}</div>
