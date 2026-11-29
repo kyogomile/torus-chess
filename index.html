@@ -38,13 +38,17 @@ input{font:inherit;font-size:16px;min-height:44px;padding:0 12px;border-radius:1
 .item{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 10px;border-radius:10px;background:var(--bg);border:1px solid var(--line)}
 .game{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(16px,3vw,36px);align-items:start}
 .boardbox{background:repeating-linear-gradient(100deg,#3a2213 0 7px,#432817 7px 13px,#3a2213 13px 22px);border-radius:16px;padding:clamp(6px,1.4vw,12px);box-shadow:0 24px 44px -20px rgba(30,15,5,.75),inset 0 0 0 2px #6b4a2a,inset 0 0 0 5px #2a170b,inset 0 1px 0 7px rgba(214,170,100,.18)}
-.board{display:grid;grid-template-columns:34px repeat(5,minmax(0,1fr)) 34px;grid-template-rows:34px repeat(5,auto) 34px;gap:4px;max-width:580px;margin:0 auto}
-.gut{display:grid;place-items:center}
-.gut b{display:none;width:28px;height:28px;border-radius:50%;background:var(--tor);color:#06302c;font-size:20px;font-weight:900;line-height:28px;text-align:center;box-shadow:0 0 0 3px rgba(46,196,182,.35)}
-.gut.on b{display:block}
+.board{display:grid;grid-template-columns:38px repeat(5,minmax(0,1fr)) 38px;grid-template-rows:38px repeat(5,auto) 38px;gap:4px;max-width:580px;margin:0 auto}
+.gut{position:relative;overflow:hidden}
+.gut .ghost{position:absolute;aspect-ratio:1;opacity:.7;pointer-events:none;cursor:default}
+.gut.L .ghost{right:0;top:0;height:100%}.gut.R .ghost{left:0;top:0;height:100%}
+.gut.T .ghost{bottom:0;left:0;width:100%}.gut.B .ghost{top:0;left:0;width:100%}
+.gut.L{-webkit-mask-image:linear-gradient(to left,#000 35%,transparent);mask-image:linear-gradient(to left,#000 35%,transparent);border-right:2px dashed #1fd1bf}
+.gut.R{-webkit-mask-image:linear-gradient(to right,#000 35%,transparent);mask-image:linear-gradient(to right,#000 35%,transparent);border-left:2px dashed #1fd1bf}
+.gut.T{-webkit-mask-image:linear-gradient(to top,#000 35%,transparent);mask-image:linear-gradient(to top,#000 35%,transparent);border-bottom:2px dashed #1fd1bf}
+.gut.B{-webkit-mask-image:linear-gradient(to bottom,#000 35%,transparent);mask-image:linear-gradient(to bottom,#000 35%,transparent);border-top:2px dashed #1fd1bf}
 .cell{aspect-ratio:1;border-radius:2px;border:0;padding:0;display:grid;place-items:center;position:relative;min-height:0;cursor:pointer}
 .cell.lt{background:linear-gradient(135deg,#f3e3c3,#e7d1a8)}.cell.dk{background:linear-gradient(135deg,#bf8b5c,#a87447)}
-.cell.tor{background-image:linear-gradient(rgba(46,196,182,.32),rgba(46,196,182,.32)),linear-gradient(135deg,#d9c4a0,#c9a77e)}
 .cell.moved{box-shadow:inset 0 0 0 100px rgba(255,214,58,.5)}
 .cell.dest::after{content:"";position:absolute;width:28%;height:28%;border-radius:50%;background:rgba(18,150,138,.75);pointer-events:none}
 .cell.dest.occ::after{width:100%;height:100%;border-radius:2px;background:linear-gradient(135deg,rgba(18,150,138,.9) 0 13%,transparent 13%),linear-gradient(225deg,rgba(18,150,138,.9) 0 13%,transparent 13%),linear-gradient(315deg,rgba(18,150,138,.9) 0 13%,transparent 13%),linear-gradient(45deg,rgba(18,150,138,.9) 0 13%,transparent 13%);z-index:1}
@@ -62,10 +66,21 @@ input{font:inherit;font-size:16px;min-height:44px;padding:0 12px;border-radius:1
 .cell.sel .pc{transform:translateY(-4px) scale(1.06)}
 .pc.pop{animation:pop .32s ease-out}@keyframes pop{0%{transform:scale(.7) translateY(-6px);opacity:.4}70%{transform:scale(1.06)}100%{transform:none;opacity:1}}
 .badge{position:absolute;top:2px;right:2px;font-size:11px;font-weight:700;background:var(--tor);color:#06302c;border-radius:6px;padding:0 5px;line-height:18px}
+.turnbar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:12px 16px;border-radius:14px;margin-bottom:14px;border:1px solid var(--line);background:var(--panel)}
+.turnbar b{font-size:clamp(20px,3vw,26px);line-height:1.2}
+.turnbar span:last-child{color:var(--mute);font-size:15px}
+.turnbar.mine{background:#ffd23f;border-color:#e0b400;color:#2a1c00}.turnbar.mine span:last-child{color:#5a4300}
+.turnbar.theirs{background:var(--panel)}
+.tdot{width:22px;height:22px;border-radius:50%;flex:none}.tdot.w{background:#f3e9d6;box-shadow:inset 0 0 0 2px #a8956f}.tdot.b{background:#2a2522;box-shadow:inset 0 0 0 2px #000}
+.boardbox.myturn{box-shadow:0 0 0 4px #ffd23f,0 24px 44px -20px rgba(30,15,5,.75),inset 0 0 0 2px #6b4a2a}
+.order{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:10px 0}
+.order p{margin:0 0 8px}
+.act{display:none}
+@media(max-width:900px){.act{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px;position:sticky;bottom:0;z-index:30;margin:10px -4px 0;padding:10px;background:var(--bg);border:1px solid var(--line);border-radius:14px;box-shadow:0 -6px 18px rgba(0,0,0,.12)}.act .dist{display:inline-flex;gap:4px}.act button{padding:0 12px}.act .dist b{min-width:3em}.okrow{display:none}}
 .legend{display:flex;flex-wrap:wrap;gap:6px 16px;margin:10px 4px 0;font-size:13px;color:var(--mute)}
 .legend span{display:inline-flex;align-items:center;gap:6px}
 .legend i{width:16px;height:16px;border-radius:3px;display:inline-grid;place-items:center;background:#e7d1a8}
-.legend .l1{border-radius:50%;background:#f3e9d6;box-shadow:0 0 0 2px #1fd1bf,0 0 6px 1px rgba(31,209,191,.7)}.legend .l2{background:#f3cf4c}.legend .l3{box-shadow:inset 0 0 0 3px #ff3b3b}.legend .l4{border-radius:50%;background:var(--tor);color:#06302c;font-style:normal;font-weight:900;font-size:12px;line-height:16px}.legend .l5::after{content:"";width:6px;height:6px;border-radius:50%;background:rgba(18,150,138,.9)}
+.legend .l1{border-radius:50%;background:#f3e9d6;box-shadow:0 0 0 2px #1fd1bf,0 0 6px 1px rgba(31,209,191,.7)}.legend .l2{background:#f3cf4c}.legend .l3{box-shadow:inset 0 0 0 3px #ff3b3b}.legend .l4{background:linear-gradient(90deg,transparent,#c9a77e);border-right:2px dashed #1fd1bf;border-radius:0}.legend .l5::after{content:"";width:6px;height:6px;border-radius:50%;background:rgba(18,150,138,.9)}
 .status{font-size:22px;font-weight:700;line-height:1.3;margin:0 0 4px}
 .pad{display:grid;grid-template-columns:repeat(3,56px);grid-template-rows:repeat(3,48px);gap:6px}
 .pad button{padding:0;font-size:20px}
@@ -101,24 +116,32 @@ input{font:inherit;font-size:16px;min-height:44px;padding:0 12px;border-radius:1
 .steps li{display:flex;gap:12px;background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:14px}
 .steps .n{width:34px;height:34px;border-radius:50%;background:var(--board);color:#fff;display:grid;place-items:center;font-weight:900;font-size:18px;flex:none}
 .steps em{font-style:normal;font-size:12px;font-weight:700;margin-left:8px;padding:2px 8px;border-radius:99px;background:var(--line);color:var(--ink);vertical-align:2px}
-.cases{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}@media(max-width:760px){.cases{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:400px){.cases{grid-template-columns:minmax(0,1fr)}}
 .cases figure{margin:0;background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:12px;display:grid;gap:10px;align-content:start}
 .cases figcaption{font-size:14px;line-height:1.5;color:var(--mute)}
 .cases figcaption b{display:block;font-size:15px}
 .cases .ok figcaption b{color:#11887d}.cases .ng figcaption b{color:var(--accent)}
 :root:not([data-theme=light]) .cases .ok figcaption b{color:light-dark(#11887d,var(--tor))}
-.g{display:grid;gap:3px;background:var(--board);padding:5px;border-radius:8px;width:max-content}
-.g3{grid-template-columns:repeat(3,26px)}.g4{grid-template-columns:repeat(4,26px)}
-.g2x{grid-template-columns:repeat(2,26px)}
-.g i{width:26px;height:26px;border-radius:5px;background:var(--cell);display:grid;place-items:center;position:relative}
-.g i.w::after,.g i.b::after{content:"";width:19px;height:19px;border-radius:50%}
-.g i.w::after{background:var(--ivory)}.g i.b::after{background:var(--coal);box-shadow:inset 0 0 0 1px #555}
-.g i.t{box-shadow:inset 0 0 0 2px var(--tor)}
-.g i.mv::before{content:"↑";position:absolute;top:-2px;left:2px;font-size:10px;color:var(--tor);font-weight:900}
-.g.tor{box-shadow:inset 0 0 0 2px var(--tor)}
+.cases{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:10px}
+.cases figure{position:relative}
+.g{display:grid;gap:3px;background:#3a2213;padding:5px;border-radius:8px;width:max-content}
+.g.tor{box-shadow:inset 3px 0 0 #1fd1bf,inset -3px 0 0 #1fd1bf}
+.g i{width:26px;height:26px;border-radius:3px;background:#e7d1a8;display:grid;place-items:center;position:relative}
+.g i:nth-child(even){background:#c0905f}
+.g b{width:21px;height:21px;border-radius:50%;display:grid;place-items:center;font:700 12px/1 "Cinzel",Georgia,serif;color:transparent;position:relative;z-index:1}
+.g b.w{background:#f3e9d6;box-shadow:0 2px 0 #a8956f}.g b.b{background:#2a2522;box-shadow:0 2px 0 #000}
+.g b.lvp{color:#efe2c6;box-shadow:0 0 0 2px #1fd1bf}
+.g b.w.rv{animation-name:revlw}
+@keyframes revlw{0%,46%{color:transparent;box-shadow:0 2px 0 #a8956f}54%,100%{color:#3d2516;box-shadow:0 0 0 3px #1fd1bf}}
+.g b.mvin{animation:slidein 3.2s infinite}
+.g b.rv{animation:revl 3.2s infinite}
+.nx{position:absolute;top:10px;right:12px;font-size:20px;font-weight:900;color:var(--accent);animation:nox 3.2s infinite}
+@keyframes slidein{0%,14%{transform:translate(calc(var(--dx)*29px),calc(var(--dy)*29px))}42%,100%{transform:none}}
+@keyframes revl{0%,46%{color:transparent;box-shadow:0 2px 0 #000}54%,100%{color:#efe2c6;box-shadow:0 0 0 3px #1fd1bf}}
+@keyframes nox{0%,46%{opacity:0;transform:scale(.6)}54%,92%{opacity:1;transform:none}100%{opacity:0}}
+@media(prefers-reduced-motion:reduce){.g b.mvin,.g b.rv,.nx{animation:none}.g b.rv{color:#efe2c6;box-shadow:0 0 0 3px #1fd1bf}.g b.w.rv{color:#3d2516}}
 .draw{font-size:16px!important;color:var(--ink)!important}
 @media(max-width:900px){.game,.lobby{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:600px){.board{grid-template-columns:24px repeat(5,minmax(0,1fr)) 24px;grid-template-rows:24px repeat(5,auto) 24px;gap:3px}.gut b{width:22px;height:22px;font-size:16px;line-height:22px}.status{font-size:19px}}
+@media(max-width:600px){.board{grid-template-columns:24px repeat(5,minmax(0,1fr)) 24px;grid-template-rows:24px repeat(5,auto) 24px;gap:3px}.status{font-size:19px}}
 @media(prefers-reduced-motion:reduce){.pc{transition:none}}
 </style>
 </head>
@@ -139,7 +162,7 @@ input{font:inherit;font-size:16px;min-height:44px;padding:0 12px;border-radius:1
 
     <h3 class="rh">勝ち方 <span>どちらか1つで勝ち</span></h3>
     <div class="wins">
-      <div class="tile"><span class="pc b"><span>K</span></span><div><b>相手のキングを挟む</b><p>キングは公開された瞬間に負け</p></div></div>
+      <div class="tile"><span class="pc w"><span>K</span></span><div><b>相手のキングを挟む</b><p>キングは公開された瞬間に負け</p></div></div>
       <div class="tile"><span class="pips"><i></i><i></i><i></i><i></i></span><div><b>キング以外の4個がすべて公開</b><p>相手が自分から公開した分も数える</p></div></div>
     </div>
 
@@ -152,20 +175,13 @@ input{font:inherit;font-size:16px;min-height:44px;padding:0 12px;border-radius:1
 
     <h3 class="rh">コマ <span>各陣営5個</span></h3>
     <div class="kinds">
-      <div class="tile"><span class="pc w"><span>K</span></span><div><b>キング ×1</b><p>自分から公開できない</p></div></div>
-      <div class="tile"><span class="pc w"><span>P</span></span><div><b>パワー ×2</b><p>進む先のコマを列ごと押す。トーラス列では左右・上下どちら回りも可。満杯なら列ごと回転</p></div></div>
-      <div class="tile"><span class="pc w"><span>T</span></span><div><b>トーラス ×2</b><p>自分のいる行と列の両端をつなぐ。その列では一周移動も可</p></div></div>
+      <div class="tile"><span class="pc b"><span>K</span></span><div><b>キング ×1</b><p>自分から公開できない</p></div></div>
+      <div class="tile"><span class="pc b"><span>P</span></span><div><b>パワー ×2</b><p>進む先のコマを列ごと押す。トーラス列では左右・上下どちら回りも可。満杯なら列ごと回転</p></div></div>
+      <div class="tile"><span class="pc b"><span>T</span></span><div><b>トーラス ×2</b><p>自分のいる行と列の両端をつなぐ。その列では一周移動も可</p></div></div>
     </div>
 
-    <h3 class="rh">挟み込み <span>白が黒を挟む例</span></h3>
-    <div class="cases">
-      <figure class="ok"><div class="g g4"><i class="w"></i><i class="b t"></i><i class="b t"></i><i class="w"></i></div><figcaption><b>公開</b>縦横の一直線。並んだ分はまとめて</figcaption></figure>
-      <figure class="ok"><div class="g g4 tor"><i class="b t"></i><i class="w"></i><i></i><i class="w"></i></div><figcaption><b>公開</b>トーラス列は端をまたいで挟める</figcaption></figure>
-      <figure class="ok"><div class="g g3"><i class="w"></i><i class="b t mv"></i><i class="w"></i></div><figcaption><b>公開</b>挟まれていた黒が白に押されて動き、動いた後も挟まれている</figcaption></figure>
-      <figure class="ng"><div class="g g2x"><i class="b"></i><i class="w"></i><i class="w"></i><i></i></div><figcaption><b>公開しない</b>斜め・角のL字</figcaption></figure>
-      <figure class="ng"><div class="g g3"><i class="w"></i><i class="b mv"></i><i class="w"></i></div><figcaption><b>公開しない</b>黒が自分から間に入った（自分の手番で自分のコマが挟まれる形になっても公開しない）</figcaption></figure>
-      <figure class="ng"><div class="g g3"><i class="w"></i><i class="b"></i><i class="w"></i></div><figcaption><b>公開しない</b>前から挟まれていて、今回動いていない</figcaption></figure>
-    </div>
+    <h3 class="rh">挟み込み <span>黒が白を挟む例。動きはくり返し再生されます</span></h3>
+    <div class="cases"><figure class="ok"><div class="g" style="grid-template-columns:repeat(5,26px)"><i><b class="b"></b></i><i><b class="w rv">P</b></i><i><b class="w rv">T</b></i><i><b class="b mvin" style="--dx:1;--dy:0"></b></i><i></i></div><figcaption><b>公開</b>縦横の一直線で挟む。並んだ分はまとめて公開</figcaption></figure><figure class="ok"><div class="g tor" style="grid-template-columns:repeat(4,26px)"><i><b class="w rv">P</b></i><i><b class="b mvin" style="--dx:1;--dy:0"></b></i><i></i><i><b class="b"></b></i></div><figcaption><b>公開</b>トーラス列は端をまたいで挟める（左端の白は右端の黒とも隣り合う）</figcaption></figure><figure class="ok"><div class="g" style="grid-template-columns:repeat(5,26px)"><i></i><i><b class="b mvin lvp" style="--dx:-1;--dy:0">P</b></i><i><b class="b mvin" style="--dx:-1;--dy:0"></b></i><i><b class="w mvin rv" style="--dx:-1;--dy:0">K</b></i><i><b class="b mvin" style="--dx:-1;--dy:0"></b></i></div><figcaption><b>公開</b>挟まれていた白が黒のパワーに押されて動き、動いた後も挟まれている</figcaption></figure><figure class="ng"><div class="g" style="grid-template-columns:repeat(2,26px)"><i><b class="w"></b></i><i><b class="b"></b></i><i><b class="b mvin" style="--dx:1;--dy:0"></b></i><i></i></div><figcaption><b>公開しない</b>斜め・角のL字は挟んだことにならない</figcaption><span class="nx" aria-hidden="true">×</span></figure><figure class="ng"><div class="g" style="grid-template-columns:repeat(3,26px)"><i><b class="b"></b></i><i><b class="w mvin" style="--dx:0;--dy:1"></b></i><i><b class="b"></b></i><i></i><i></i><i></i></div><figcaption><b>公開しない</b>白が自分から間に入った（自分の手番で自分のコマが挟まれる形になっても公開しない）</figcaption><span class="nx" aria-hidden="true">×</span></figure><figure class="ng"><div class="g" style="grid-template-columns:repeat(3,26px)"><i><b class="b"></b></i><i><b class="w"></b></i><i><b class="b"></b></i><i><b class="b mvin" style="--dx:2;--dy:0"></b></i><i></i><i></i></div><figcaption><b>公開しない</b>前から挟まれていて、今回は動いていない</figcaption><span class="nx" aria-hidden="true">×</span></figure><figure class="ng"><div class="g tor" style="grid-template-columns:repeat(4,26px)"><i><b class="b"></b></i><i><b class="b"></b></i><i><b class="b"></b></i><i><b class="w mvin" style="--dx:0;--dy:1"></b></i><i></i><i></i><i></i><i></i></div><figcaption><b>公開しない</b>1つのコマが輪の両側から挟む形。挟むには別々の2つのコマが必要</figcaption><span class="nx" aria-hidden="true">×</span></figure></div>
 
     <h3 class="rh">引き分け</h3>
     <p class="draw">同じ局面が3回現れたら引き分け</p>
@@ -308,7 +324,8 @@ input{font:inherit;font-size:16px;min-height:44px;padding:0 12px;border-radius:1
           if (os[i] !== O || os[(i - 1 + N) % N] === O) continue;
           let j = i; const run = [];
           while (os[j] === O) { run.push(cells[j]); j = (j + 1) % N; }
-          if (os[(i - 1 + N) % N] === mover && os[j] === mover) run.forEach((x) => out.add(x));
+          // 挟むには別々の2つのコマが必要（1つのコマが輪の両側から挟む形は無効）
+          if ((i - 1 + N) % N !== j && os[(i - 1 + N) % N] === mover && os[j] === mover) run.forEach((x) => out.add(x));
         }
       } else {
         let i = 0;
@@ -398,7 +415,7 @@ const addLog = (s) => (game.log || []).concat(s).slice(-40);
 function flash(msg) { const el = $('flash'); if (el) el.textContent = msg; }
 function newGame(extra) {
   return Object.assign({ created: Date.now(), status: 'waiting', ready: { w: false, b: false },
-    pieces: E.initialPieces(), turn: 'w', pending: [], winner: null, reason: '', reps: {}, last: null, moveNo: 0, log: [] }, extra);
+    pieces: E.initialPieces(), turn: 'w', first: 'w', pending: [], winner: null, reason: '', reps: {}, last: null, moveNo: 0, log: [] }, extra);
 }
 function send(msg) { if (conn && conn.open) { try { conn.send(msg); } catch (e) {} } }
 
@@ -524,7 +541,7 @@ async function afterChange() {
   acting = true;
   try {
     if (game.status === 'setup' && game.ready.w && game.ready.b && (mode === 'local' || myColor === 'w')) {
-      const first = Math.random() < 0.5 ? 'w' : 'b';
+      const first = game.first || (Math.random() < 0.5 ? 'w' : 'b');
       await commit({ status: 'playing', turn: first, log: addLog('対局開始。先手は' + CNAME[first]) }); return;
     }
     if (game.status !== 'playing' || game.turn !== act) return;
@@ -584,7 +601,7 @@ async function confirmMove() {
   const c = viewer(), res = E.resolveMove(game.pieces, mv, c), nt = E.other(c);
   const h = E.posHash(res.pieces, nt), reps = Object.assign({}, game.reps || {}); reps[h] = (reps[h] || 0) + 1;
   const patch = { pieces: res.pieces, pending: res.reveal, turn: nt, moveNo: (game.moveNo || 0) + 1, reps,
-    last: { id: mv.id, moved: Object.keys(mv.pos), rev: res.reveal },
+    last: { id: mv.id, d: mv.d, k: mv.k, moved: Object.keys(mv.pos), from: Object.keys(mv.pos).map((i) => [i, game.pieces[i].r, game.pieces[i].c]), rev: res.reveal },
     log: addLog(CNAME[c] + 'が' + mv.k + 'マス移動' + (Object.keys(mv.pos).length > 1 ? '（押し出し）' : '') + (res.reveal.length ? '、' + res.reveal.length + '個を挟んだ' : '')) };
   if (reps[h] >= 3 && !res.reveal.length) Object.assign(patch, { status: 'ended', winner: 'draw', reason: '同じ局面が3回現れました' });
   sel = null; selDir = null; selK = 1;
@@ -637,26 +654,83 @@ function boardHTML() {
   const moved = new Set(pv ? Object.keys(pv.pos) : (game.last ? game.last.moved || [] : []));
   const willRev = new Set(res ? res.reveal : []);
   const dests = new Set(sel && canAct() ? myMoves().filter((m) => m.pos[sel]).map((m) => m.pos[sel].join(',')) : []);
+  const pieceAt = (r, c) => {
+    const id = g[r][c], q = id && pieces[id];
+    if (!q) return { id: null, inner: '', label: '' };
+    const known = q.rev ? q.t : (!hideSec && sec && q.o === v ? sec[id] : null);
+    return { id, inner: pieceSVG(q.o, known, q.rev ? 'live' : known ? 'dim' : 'hid', id),
+      label: `、${CNAME[q.o]}の${q.rev ? NAME[q.t] + '（公開）' : known ? NAME[known] + '（未公開）' : 'コマ'}` };
+  };
+  // トーラス状態の行・列は、盤の外側に反対側のマスを少しだけ描く
+  const ghost = (side, sr, sc) => {
+    const [r, c] = toBoard(sr, sc), p = pieceAt(r, c);
+    const inner = p.inner.replace(/ data-id="[^"]*"/, '');
+    return `<div class="gut on ${side}" aria-hidden="true"><div class="ghost cell${(r + c) % 2 ? ' dk' : ' lt'} tor">${inner}</div></div>`;
+  };
   let h = '';
   for (let sr = -1; sr <= N; sr++) for (let sc = -1; sc <= N; sc++) {
     if (sr < 0 || sr >= N || sc < 0 || sc >= N) {
       if ((sr < 0 || sr >= N) && (sc < 0 || sc >= N)) { h += '<div class="gut"></div>'; continue; }
-      let on, glyph;
-      if (sr < 0 || sr >= N) { on = tl.cols.has(toBoard(0, sc)[1]); glyph = '↕'; } else { on = tl.rows.has(toBoard(sr, 0)[0]); glyph = '↔'; }
-      h += `<div class="gut${on ? ' on' : ''}" aria-hidden="true"><b>∞</b></div>`; continue;
+      if (sr < 0 || sr >= N) {
+        const on = tl.cols.has(toBoard(0, sc)[1]);
+        h += on ? ghost(sr < 0 ? 'T' : 'B', sr < 0 ? N - 1 : 0, sc) : '<div class="gut"></div>';
+      } else {
+        const on = tl.rows.has(toBoard(sr, 0)[0]);
+        h += on ? ghost(sc < 0 ? 'L' : 'R', sr, sc < 0 ? N - 1 : 0) : '<div class="gut"></div>';
+      }
+      continue;
     }
-    const [r, c] = toBoard(sr, sc), id = g[r][c], q = id && pieces[id];
+    const [r, c] = toBoard(sr, sc), p = pieceAt(r, c), id = p.id;
     const tor = tl.rows.has(r) || tl.cols.has(c);
-    let inner = '', label = `${r + 1}行${c + 1}列`;
-    if (q) {
-      const known = q.rev ? q.t : (!hideSec && sec && q.o === v ? sec[id] : null);
-      inner = pieceSVG(q.o, known, q.rev ? 'live' : known ? 'dim' : 'hid', id);
-      if (willRev.has(id)) inner += '<span class="badge">公開</span>';
-      label += `、${CNAME[q.o]}の${q.rev ? NAME[q.t] + '（公開）' : known ? NAME[known] + '（未公開）' : 'コマ'}`;
-    }
+    let inner = p.inner;
+    if (id && willRev.has(id)) inner += '<span class="badge">公開</span>';
+    const label = `${r + 1}行${c + 1}列${p.label}`;
     h += `<button class="cell${(r + c) % 2 ? ' dk' : ' lt'}${tor ? ' tor' : ''}${id ? ' occ' : ''}${dests.has(r + ',' + c) ? ' dest' : ''}${sel === id && id ? ' sel' : ''}${moved.has(id) ? ' moved' : ''}" data-r="${r}" data-c="${c}" aria-label="${esc(label)}">${inner}${sr === N - 1 ? `<span class="co cf">${'edcba'[c]}</span>` : ''}${sc === 0 ? `<span class="co cr">${r + 1}</span>` : ''}</button>`;
   }
   return h;
+}
+
+/* 直前の手のアニメーション：コマが1マスずつ進む。トーラスで端を越えるときは、端から抜けて反対側から入ってくる。
+   押されたコマは、パワーが届いた時点から動き出す。描画し直しても経過時間から続きを再生する。 */
+const STEP_MS = 190;
+let animState = null;
+function playLastMove() {
+  const L = game && game.last;
+  if (!L || !L.from || !L.d || !animState || animState.moveNo !== game.moveNo) return;
+  const elapsed = performance.now() - animState.t0;
+  if (elapsed > (L.k || N) * STEP_MS + 100) return;
+  const S = (r, c) => flip() ? [N - 1 - r, N - 1 - c] : [r, c];
+  const cellEl = (sr, sc) => { const [r, c] = toBoard(sr, sc); return document.querySelector(`#board .cell[data-r="${r}"][data-c="${c}"]`); };
+  const a = cellEl(0, 0), b = cellEl(0, 1), d = cellEl(1, 0);
+  if (!a || !b || !d) return;
+  const ra = a.getBoundingClientRect(), px = b.getBoundingClientRect().left - ra.left, py = d.getBoundingClientRect().top - ra.top;
+  const [dr, dc] = E.DIRS[L.d], sdr = flip() ? -dr : dr, sdc = flip() ? -dc : dc;
+  if (!Array.isArray(L.from)) return;
+  for (const [id, fr, fc] of L.from) {
+    const q = game.pieces[id], el = document.querySelector(`#board .pc[data-id="${id}"]`);
+    if (!q || !el || !el.animate) continue;
+    const n = (((dr ? (q.r - fr) * dr : (q.c - fc) * dc) % N) + N) % N || N;
+    let [y, x] = S(fr, fc);
+    const [ty, tx] = S(q.r, q.c);
+    const pts = [{ t: 0, x, y, o: 1 }];
+    for (let i = 0; i < n; i++) {
+      let ny = y + sdr, nx = x + sdc;
+      if (ny < 0 || ny >= N || nx < 0 || nx >= N) {
+        const wy = (ny + N) % N, wx = (nx + N) % N;
+        pts.push({ t: i + 0.5, x: x + sdc * 0.62, y: y + sdr * 0.62, o: 0 });
+        pts.push({ t: i + 0.5001, x: wx - sdc * 0.62, y: wy - sdr * 0.62, o: 0 });
+        ny = wy; nx = wx;
+      }
+      pts.push({ t: i + 1, x: nx, y: ny, o: 1 });
+      y = ny; x = nx;
+    }
+    const frames = pts.map((p) => ({ offset: p.t / n, opacity: p.o, transform: `translate(${(p.x - tx) * px}px, ${(p.y - ty) * py}px)` }));
+    const delay = Math.max(0, ((L.k || n) - n) * STEP_MS);
+    el.style.zIndex = 20;
+    const an = el.animate(frames, { duration: n * STEP_MS, delay, easing: 'linear', fill: 'backwards' });
+    an.currentTime = Math.min(elapsed, delay + n * STEP_MS);
+    an.onfinish = () => { el.style.zIndex = ''; };
+  }
 }
 function sideCard(c) {
   const n = E.revealedNonKing(game.pieces, c);
@@ -672,6 +746,7 @@ function controlsHTML() {
     const wait = mode === 'p2p' && game.status === 'waiting';
     return `${wait ? `<p class="status">友達の参加を待っています</p><p>このリンクを友達に送ってください。部屋コードは <b class="code" style="font-size:22px">${esc(code)}</b></p>
       <div class="row"><button class="pri" id="copy">招待リンクをコピー</button></div><p class="note" style="overflow-wrap:anywhere">${esc(link)}</p>` : `<p class="status">${CNAME[v]}の配置</p>`}
+      ${orderHTML()}
       ${done ? '<p>配置を終えました。相手を待っています。</p>' : `
       <p class="note">左が盤の左端です。2つ選ぶと入れ替わります。</p>
       <div class="setuprow">${setupOrder.map((t, i) => `<button class="${setupPick === i ? 'pick' : ''}" data-s="${i}" aria-label="${i + 1}列目 ${NAME[t]}">${pieceSVG(v, t, '')}</button>`).join('')}</div>
@@ -699,31 +774,67 @@ function controlsHTML() {
     <div class="row" style="gap:16px">
       <div class="pad"><span></span>${dbtn('U', '↑')}<span></span>${dbtn('L', '←')}<span></span>${dbtn('R', '→')}<span></span>${dbtn('D', '↓')}<span></span></div>
       <div><div class="dist"><button id="km" ${selDir && selK > 1 ? '' : 'disabled'} aria-label="距離を減らす">−</button><b>${selDir ? selK + 'マス' : '—'}</b><button id="kp" ${selDir && selK < max ? '' : 'disabled'} aria-label="距離を増やす">＋</button></div>
-      <div class="row" style="margin-top:8px"><button class="pri" id="ok" ${pv ? '' : 'disabled'}>この手で確定</button><button id="cancel">取り消し</button></div></div>
+      <div class="row okrow" style="margin-top:8px"><button class="pri" id="ok" ${pv ? '' : 'disabled'}>この手で確定</button><button id="cancel">取り消し</button></div></div>
     </div>`}`;
+}
+function orderHTML() {
+  const f = game.first || 'w', v = viewer();
+  const mine = mode === 'local' ? '' : `あなたは<b>${f === v ? '先手' : '後手'}</b>（${CNAME[v]}）です。`;
+  return `<div class="order"><p>${mine}先手：<b>${CNAME[f]}</b>　後手：<b>${CNAME[E.other(f)]}</b></p>
+    <div class="row"><button id="swapfirst">先手と後手を入れ替える</button><button id="randfirst">ランダムに決める</button></div></div>`;
+}
+function turnInfo() {
+  const v = viewer(), f = game.first || 'w';
+  const role = (c) => (c === f ? '先手' : '後手') + '・' + CNAME[c];
+  if (game.status === 'waiting' || game.status === 'setup') return { cls: 'wait', big: '配置中', small: mode === 'local' ? `先手は${CNAME[f]}` : `あなたは${role(v)}` };
+  if (game.status === 'ended') {
+    const res = game.winner === 'draw' ? '引き分け' : (mode === 'p2p' ? (game.winner === myColor ? 'あなたの勝ち' : 'あなたの負け') : CNAME[game.winner] + 'の勝ち');
+    return { cls: 'end', big: res, small: game.reason || '' };
+  }
+  if (mode === 'local') return { cls: 'mine', big: `${CNAME[game.turn]}の番`, small: role(game.turn) };
+  if (mode === 'p2p' && !(conn && conn.open)) return { cls: 'wait', big: '接続待ち', small: `あなたは${role(v)}` };
+  return game.turn === v ? { cls: 'mine', big: 'あなたの番', small: `あなたは${role(v)}` } : { cls: 'theirs', big: '相手の番', small: `あなたは${role(v)}` };
+}
+function actHTML() {
+  if (game.status !== 'playing' || !canAct()) return '';
+  if (!sel) return '<div class="act"><span>動かすコマを選んでください</span></div>';
+  const v = viewer(), sec = secretsFor(v), q = game.pieces[sel], pv = preview();
+  const max = selDir ? E.movesInDir(game.pieces, sel, selDir).length : 0;
+  const canRev = q && !q.rev && sec && sec[sel] !== 'K' && E.canSelfReveal(game.pieces, sel);
+  return `<div class="act">${canRev ? '<button data-act="rev">公開</button>' : ''}
+    <span class="dist"><button data-act="km" ${selDir && selK > 1 ? '' : 'disabled'} aria-label="距離を減らす">−</button><b>${selDir ? selK + 'マス' : '—'}</b><button data-act="kp" ${selDir && selK < max ? '' : 'disabled'} aria-label="距離を増やす">＋</button></span>
+    <button class="pri" data-act="ok" ${pv ? '' : 'disabled'}>確定</button><button data-act="cancel">取消</button></div>`;
 }
 function renderGame() {
   const head = mode === 'p2p' ? `部屋 <b>${esc(code)}</b>　<span class="note" id="connstate">${esc(connState)}</span>` : 'この端末で対戦中';
   if (!game) { $('game').innerHTML = `<div class="row" style="justify-content:space-between;margin-bottom:12px"><span>${head}</span><button id="leave">ロビーへ</button></div><div class="card"><p class="status">部屋に接続しています…</p><p class="note" id="flash"></p></div>`; $('leave').onclick = leave; return; }
+  const ti = turnInfo();
+  const log = game.log || [];
   $('game').innerHTML = `
   <div class="row" style="justify-content:space-between;margin-bottom:12px"><span>${head}</span><button id="leave">${mode === 'p2p' ? 'ロビーへ' : '終了'}</button></div>
+  <div class="turnbar ${ti.cls}" role="status"><span class="tdot ${game.status === 'playing' ? game.turn : viewer() || 'w'}"></span><b>${esc(ti.big)}</b><span>${esc(ti.small)}</span></div>
   <div class="game">
-    <div><div class="boardbox"><div class="board" id="board">${boardHTML()}</div></div><div class="legend" aria-label="表示の意味"><span><i class="l4">∞</i>端がつながる行・列</span><span><i class="l5"></i>移動できるマス（角の印は押し出し）</span><span><i class="l3"></i>選択中</span><span><i class="l2"></i>直前に動いた</span><span><i class="l1"></i>公開済み</span></div></div>
+    <div class="leftcol"><div class="boardbox ${ti.cls === 'mine' ? 'myturn' : ''}"><div class="board" id="board">${boardHTML()}</div></div>${actHTML()}<div class="legend" aria-label="表示の意味"><span><i class="l4"></i>盤の外の薄いマス：反対側とつながっている</span><span><i class="l5"></i>移動できるマス（角の印は押し出し）</span><span><i class="l3"></i>選択中</span><span><i class="l2"></i>直前に動いた</span><span><i class="l1"></i>公開済み</span></div></div>
     <div style="display:grid;gap:14px">
       <div class="card">${controlsHTML()}<p class="note" id="flash"></p></div>
       <div class="sides">${sideCard(E.other(viewer() || 'b'))}${sideCard(viewer() || 'b')}</div>
-      <div class="card"><b>記録</b><ol class="log">${(game.log || []).slice().reverse().map((s) => `<li>${esc(s)}</li>`).join('')}</ol></div>
+      <div class="card"><b>LOG</b><ol class="log" reversed start="${log.length}">${log.slice().reverse().map((s) => `<li>${esc(s)}</li>`).join('')}</ol></div>
     </div>
   </div>`;
   $('leave').onclick = leave;
-  if (game.moveNo !== lastAnim) { if (lastAnim !== null) document.querySelectorAll('#board .moved .pc').forEach((e) => e.classList.add('pop')); lastAnim = game.moveNo; }
+  if (game.moveNo !== lastAnim) { if (lastAnim !== null && game.last && game.last.from) animState = { moveNo: game.moveNo, t0: performance.now() }; lastAnim = game.moveNo; }
+  playLastMove();
   $('board').querySelectorAll('.cell').forEach((b) => b.onclick = () => clickCell(+b.dataset.r, +b.dataset.c));
   $('game').querySelectorAll('[data-s]').forEach((b) => b.onclick = () => setupClick(+b.dataset.s));
   $('game').querySelectorAll('[data-d]').forEach((b) => b.onclick = () => chooseDir(b.dataset.d));
   const on = (id, f) => { const el = $(id); if (el) el.onclick = f; };
+  const cancel = () => { sel = null; selDir = null; selK = 1; render(); };
   on('ready', ready); on('rev', selfReveal); on('ok', confirmMove); on('copy', copyLink);
-  on('km', () => changeK(-1)); on('kp', () => changeK(1));
-  on('cancel', () => { sel = null; selDir = null; selK = 1; render(); });
+  on('km', () => changeK(-1)); on('kp', () => changeK(1)); on('cancel', cancel);
+  on('swapfirst', () => commit({ first: E.other(game.first || 'w'), log: addLog('先手を' + CNAME[E.other(game.first || 'w')] + 'に変更') }));
+  on('randfirst', () => { const f = Math.random() < 0.5 ? 'w' : 'b'; commit({ first: f, log: addLog('ランダムで先手が' + CNAME[f] + 'に決定') }); });
+  const acts = { rev: selfReveal, ok: confirmMove, km: () => changeK(-1), kp: () => changeK(1), cancel };
+  $('game').querySelectorAll('[data-act]').forEach((b) => b.onclick = acts[b.dataset.act]);
 }
 document.addEventListener('keydown', (e) => {
   if (!game || $('game').hidden || e.target.tagName === 'INPUT') return;
