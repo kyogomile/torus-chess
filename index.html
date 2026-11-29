@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>トーラスチェス</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700&family=Zen+Kaku+Gothic+New:wght@400;500;700;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Zen+Kaku+Gothic+New:wght@400;500;700;900&display=swap" rel="stylesheet">
 <style>
 /* VOICE: 遊び場の卓。落ち着いた対局室、説明は短く。
    IDEA: 両端がつながった盤。端の外にリングの印が灯り、その行・列が輪になる。
@@ -77,6 +77,15 @@ input{font:inherit;font-size:16px;min-height:44px;padding:0 12px;border-radius:1
 .order p{margin:0 0 8px}
 .act{display:none}
 @media(max-width:900px){.act{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px;position:sticky;bottom:0;z-index:30;margin:10px -4px 0;padding:10px;background:var(--bg);border:1px solid var(--line);border-radius:14px;box-shadow:0 -6px 18px rgba(0,0,0,.12)}.act .dist{display:inline-flex;gap:4px}.act button{padding:0 12px}.act .dist b{min-width:3em}.okrow{display:none}}
+.logo{font-family:"Cinzel",Georgia,serif;font-weight:700;letter-spacing:.08em;font-size:clamp(34px,6vw,58px)}
+.sub2{font-weight:700;margin:14px 0 8px;font-size:15px}.sub2.okc{color:#11887d}.sub2.ngc{color:var(--accent)}
+.dots{display:flex;gap:6px;margin:8px 0 4px}
+.dots i{width:24px;height:24px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;font:700 12px/1 "Cinzel",Georgia,serif;font-style:normal;color:#fff}
+.dots i.on{background:var(--accent);border-color:var(--accent)}
+.chk{display:flex;gap:8px;align-items:center;margin:10px 0;font-size:15px;cursor:pointer}.chk input{width:20px;height:20px;min-height:0}
+.rbar{margin-top:10px;padding:12px;border:1px solid var(--line);border-radius:14px;background:var(--panel);display:grid;gap:8px}
+.rbar .rtext{font-size:15px}
+@media(max-width:900px){.rbar{position:sticky;bottom:0;z-index:30;box-shadow:0 -6px 18px rgba(0,0,0,.12)}.rbar button{padding:0 10px}}
 .legend{display:flex;flex-wrap:wrap;gap:6px 16px;margin:10px 4px 0;font-size:13px;color:var(--mute)}
 .legend span{display:inline-flex;align-items:center;gap:6px}
 .legend i{width:16px;height:16px;border-radius:3px;display:inline-grid;place-items:center;background:#e7d1a8}
@@ -90,7 +99,7 @@ input{font:inherit;font-size:16px;min-height:44px;padding:0 12px;border-radius:1
 .sides .card{padding:12px}
 .meter{height:8px;border-radius:4px;background:var(--line);overflow:hidden;margin-top:6px}
 .meter i{display:block;height:100%;background:var(--accent)}
-.log{font-size:14px;color:var(--mute);max-height:140px;overflow:auto;margin:0;padding-left:18px}
+.log{font-size:14px;color:var(--mute);max-height:140px;overflow:auto;margin:0;padding-left:2.6em}
 .overlay{position:fixed;inset:0;background:rgba(20,8,12,.92);display:grid;place-items:center;z-index:5;color:#fff;text-align:center;padding:20px}
 .overlay[hidden]{display:none}
 .code{font-size:28px;font-weight:900;letter-spacing:.15em}
@@ -124,21 +133,28 @@ input{font:inherit;font-size:16px;min-height:44px;padding:0 12px;border-radius:1
 .cases{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:10px}
 .cases figure{position:relative}
 .g{display:grid;gap:3px;background:#3a2213;padding:5px;border-radius:8px;width:max-content}
-.g.tor{box-shadow:inset 3px 0 0 #1fd1bf,inset -3px 0 0 #1fd1bf}
-.g i{width:26px;height:26px;border-radius:3px;background:#e7d1a8;display:grid;place-items:center;position:relative}
-.g i:nth-child(even){background:#c0905f}
+.g i{width:26px;height:26px;border-radius:3px;display:grid;place-items:center;position:relative}
+.g i.lt{background:#ecd8b2}.g i.dk{background:#c0905f}
+.g i.gx{width:14px;background:none}
+.g i.gh{width:14px;background:none;overflow:hidden;border-radius:0}
+.g i.gh.l{border-right:2px dashed #1fd1bf}.g i.gh.r{border-left:2px dashed #1fd1bf}
+.g i.gh>span{position:absolute;top:0;width:26px;height:26px;display:grid;place-items:center;opacity:.6;border-radius:3px}
+.g i.gh.l>span{right:0}.g i.gh.r>span{left:0}
+.g i.gh>span.lt{background:#ecd8b2}.g i.gh>span.dk{background:#c0905f}
 .g b{width:21px;height:21px;border-radius:50%;display:grid;place-items:center;font:700 12px/1 "Cinzel",Georgia,serif;color:transparent;position:relative;z-index:1}
 .g b.w{background:#f3e9d6;box-shadow:0 2px 0 #a8956f}.g b.b{background:#2a2522;box-shadow:0 2px 0 #000}
-.g b.lvp{color:#efe2c6;box-shadow:0 0 0 2px #1fd1bf}
-.g b.w.rv{animation-name:revlw}
-@keyframes revlw{0%,46%{color:transparent;box-shadow:0 2px 0 #a8956f}54%,100%{color:#3d2516;box-shadow:0 0 0 3px #1fd1bf}}
+.g b.lv{box-shadow:0 0 0 2px #1fd1bf}.g b.w.lv{color:#3d2516}.g b.b.lv{color:#efe2c6}
 .g b.mvin{animation:slidein 3.2s infinite}
-.g b.rv{animation:revl 3.2s infinite}
+.g b.b.rv{animation:revl 3.2s infinite}.g b.w.rv{animation:revlw 3.2s infinite}
+.g b.b.mvin.rv{animation:slidein 3.2s infinite,revl 3.2s infinite}.g b.w.mvin.rv{animation:slidein 3.2s infinite,revlw 3.2s infinite}
+.g b.gin{animation:gin 3.2s infinite}
 .nx{position:absolute;top:10px;right:12px;font-size:20px;font-weight:900;color:var(--accent);animation:nox 3.2s infinite}
 @keyframes slidein{0%,14%{transform:translate(calc(var(--dx)*29px),calc(var(--dy)*29px))}42%,100%{transform:none}}
 @keyframes revl{0%,46%{color:transparent;box-shadow:0 2px 0 #000}54%,100%{color:#efe2c6;box-shadow:0 0 0 3px #1fd1bf}}
+@keyframes revlw{0%,46%{color:transparent;box-shadow:0 2px 0 #a8956f}54%,100%{color:#3d2516;box-shadow:0 0 0 3px #1fd1bf}}
+@keyframes gin{0%,38%{opacity:0}46%,100%{opacity:1}}
 @keyframes nox{0%,46%{opacity:0;transform:scale(.6)}54%,92%{opacity:1;transform:none}100%{opacity:0}}
-@media(prefers-reduced-motion:reduce){.g b.mvin,.g b.rv,.nx{animation:none}.g b.rv{color:#efe2c6;box-shadow:0 0 0 3px #1fd1bf}.g b.w.rv{color:#3d2516}}
+@media(prefers-reduced-motion:reduce){.g b.mvin,.g b.rv,.g b.gin,.nx{animation:none!important}.g b.rv{box-shadow:0 0 0 3px #1fd1bf}.g b.b.rv{color:#efe2c6}.g b.w.rv{color:#3d2516}}
 .draw{font-size:16px!important;color:var(--ink)!important}
 @media(max-width:900px){.game,.lobby{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:600px){.board{grid-template-columns:24px repeat(5,minmax(0,1fr)) 24px;grid-template-rows:24px repeat(5,auto) 24px;gap:3px}.status{font-size:19px}}
@@ -147,8 +163,8 @@ input{font:inherit;font-size:16px;min-height:44px;padding:0 12px;border-radius:1
 </head>
 <body>
 <header class="band wrap">
-  <h1>トーラスチェス</h1>
-  <p class="sub">端がつながる5×5の盤で、相手のキングを暴く2人対戦。</p>
+  <h1 class="logo">TORUS CHESS</h1>
+  <p class="sub">トーラスチェス ― 端がつながる5×5の盤で、相手のキングを暴く2人対戦ゲーム</p>
 </header>
 
 <main class="band wrap" style="padding-top:0">
@@ -181,7 +197,7 @@ input{font:inherit;font-size:16px;min-height:44px;padding:0 12px;border-radius:1
     </div>
 
     <h3 class="rh">挟み込み <span>黒が白を挟む例。動きはくり返し再生されます</span></h3>
-    <div class="cases"><figure class="ok"><div class="g" style="grid-template-columns:repeat(5,26px)"><i><b class="b"></b></i><i><b class="w rv">P</b></i><i><b class="w rv">T</b></i><i><b class="b mvin" style="--dx:1;--dy:0"></b></i><i></i></div><figcaption><b>公開</b>縦横の一直線で挟む。並んだ分はまとめて公開</figcaption></figure><figure class="ok"><div class="g tor" style="grid-template-columns:repeat(4,26px)"><i><b class="w rv">P</b></i><i><b class="b mvin" style="--dx:1;--dy:0"></b></i><i></i><i><b class="b"></b></i></div><figcaption><b>公開</b>トーラス列は端をまたいで挟める（左端の白は右端の黒とも隣り合う）</figcaption></figure><figure class="ok"><div class="g" style="grid-template-columns:repeat(5,26px)"><i></i><i><b class="b mvin lvp" style="--dx:-1;--dy:0">P</b></i><i><b class="b mvin" style="--dx:-1;--dy:0"></b></i><i><b class="w mvin rv" style="--dx:-1;--dy:0">K</b></i><i><b class="b mvin" style="--dx:-1;--dy:0"></b></i></div><figcaption><b>公開</b>挟まれていた白が黒のパワーに押されて動き、動いた後も挟まれている</figcaption></figure><figure class="ng"><div class="g" style="grid-template-columns:repeat(2,26px)"><i><b class="w"></b></i><i><b class="b"></b></i><i><b class="b mvin" style="--dx:1;--dy:0"></b></i><i></i></div><figcaption><b>公開しない</b>斜め・角のL字は挟んだことにならない</figcaption><span class="nx" aria-hidden="true">×</span></figure><figure class="ng"><div class="g" style="grid-template-columns:repeat(3,26px)"><i><b class="b"></b></i><i><b class="w mvin" style="--dx:0;--dy:1"></b></i><i><b class="b"></b></i><i></i><i></i><i></i></div><figcaption><b>公開しない</b>白が自分から間に入った（自分の手番で自分のコマが挟まれる形になっても公開しない）</figcaption><span class="nx" aria-hidden="true">×</span></figure><figure class="ng"><div class="g" style="grid-template-columns:repeat(3,26px)"><i><b class="b"></b></i><i><b class="w"></b></i><i><b class="b"></b></i><i><b class="b mvin" style="--dx:2;--dy:0"></b></i><i></i><i></i></div><figcaption><b>公開しない</b>前から挟まれていて、今回は動いていない</figcaption><span class="nx" aria-hidden="true">×</span></figure><figure class="ng"><div class="g tor" style="grid-template-columns:repeat(4,26px)"><i><b class="b"></b></i><i><b class="b"></b></i><i><b class="b"></b></i><i><b class="w mvin" style="--dx:0;--dy:1"></b></i><i></i><i></i><i></i><i></i></div><figcaption><b>公開しない</b>1つのコマが輪の両側から挟む形。挟むには別々の2つのコマが必要</figcaption><span class="nx" aria-hidden="true">×</span></figure></div>
+    <p class="sub2 okc">公開されるとき</p><div class="cases"><figure class="ok"><div class="g" style="grid-template-columns:repeat(5,26px)"><i class="lt"><b class="b"></b></i><i class="dk"><b class="w rv">P</b></i><i class="lt"><b class="w rv">T</b></i><i class="dk"><b class="b mvin" style="--dx:1;--dy:0"></b></i><i class="lt"></i></div><figcaption><b>公開</b>縦横の一直線で挟む。並んだ分はまとめて公開</figcaption></figure><figure class="ok"><div class="g" style="grid-template-columns:14px repeat(4,26px) 14px"><i class="gh l"><span class="dk"><b class="b lv">T</b></span></i><i class="lt"><b class="w rv">P</b></i><i class="dk"><b class="b mvin" style="--dx:1;--dy:0"></b></i><i class="lt"></i><i class="dk"><b class="b lv">T</b></i><i class="gh r"><span class="lt"><b class="w">P</b></span></i></div><figcaption><b>公開</b>トーラス列は端をまたいで挟める。黒のTがいる行は両端がつながり、左端の白は右端の黒Tとも隣り合う</figcaption></figure><figure class="ok"><div class="g" style="grid-template-columns:repeat(5,26px)"><i class="lt"></i><i class="dk"><b class="b mvin lv" style="--dx:-1;--dy:0">P</b></i><i class="lt"><b class="b mvin" style="--dx:-1;--dy:0"></b></i><i class="dk"><b class="w mvin rv" style="--dx:-1;--dy:0">K</b></i><i class="lt"><b class="b mvin" style="--dx:-1;--dy:0"></b></i></div><figcaption><b>公開</b>挟まれていた白が黒のパワーに押されて動き、動いた後も挟まれている</figcaption></figure></div><p class="sub2 ngc">公開されないとき</p><div class="cases"><figure class="ng"><div class="g" style="grid-template-columns:repeat(2,26px)"><i class="lt"><b class="w"></b></i><i class="dk"><b class="b"></b></i><i class="dk"><b class="b mvin" style="--dx:1;--dy:0"></b></i><i class="lt"></i></div><figcaption><b>公開しない</b>斜め・角のL字は挟んだことにならない</figcaption><span class="nx" aria-hidden="true">×</span></figure><figure class="ng"><div class="g" style="grid-template-columns:repeat(3,26px)"><i class="lt"><b class="b"></b></i><i class="dk"><b class="w mvin" style="--dx:0;--dy:1"></b></i><i class="lt"><b class="b"></b></i><i class="dk"></i><i class="lt"></i><i class="dk"></i></div><figcaption><b>公開しない</b>白が自分から間に入った（自分の手番で自分のコマが挟まれる形になっても公開しない）</figcaption><span class="nx" aria-hidden="true">×</span></figure><figure class="ng"><div class="g" style="grid-template-columns:repeat(3,26px)"><i class="lt"><b class="b"></b></i><i class="dk"><b class="w"></b></i><i class="lt"><b class="b"></b></i><i class="dk"><b class="b mvin" style="--dx:2;--dy:0"></b></i><i class="lt"></i><i class="dk"></i></div><figcaption><b>公開しない</b>前から挟まれていて、今回は動いていない</figcaption><span class="nx" aria-hidden="true">×</span></figure><figure class="ng"><div class="g" style="grid-template-columns:14px repeat(4,26px) 14px"><i class="gh l"><span class="dk"><b class="b gin"></b></span></i><i class="lt"><b class="w lv">T</b></i><i class="dk"><b class="w"></b></i><i class="lt"><b class="w"></b></i><i class="dk"><b class="b mvin" style="--dx:0;--dy:1"></b></i><i class="gh r"><span class="lt"><b class="w lv">T</b></span></i><i class="gx"></i><i class="dk"></i><i class="lt"></i><i class="dk"></i><i class="lt"></i><i class="gx"></i></div><figcaption><b>公開しない</b>白のTがいるので行の両端がつながっている。黒1つが輪の両側から白を挟む形は無効で、別々の2つのコマが必要</figcaption><span class="nx" aria-hidden="true">×</span></figure></div>
 
     <h3 class="rh">引き分け</h3>
     <p class="draw">同じ局面が3回現れたら引き分け</p>
@@ -385,7 +401,7 @@ const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (m) => ({ '&': '&amp;', '
 const $ = (id) => document.getElementById(id);
 
 let mode = null, code = null, game = null, myColor = null, mySecret = null, localSecrets = null;
-let peer = null, conn = null, connState = '', acting = false;
+let peer = null, conn = null, connState = '', acting = false, hostOpts = null;
 let sel = null, selDir = null, selK = 1, setupOrder = ['P', 'T', 'K', 'T', 'P'], setupPick = null;
 let localSetupColor = 'w', passShownFor = null;
 
@@ -396,7 +412,7 @@ const store = {
   del(k) { try { localStorage.removeItem(k); } catch (e) {} },
   keys() { try { return Object.keys(localStorage).filter((k) => k.startsWith('torus-save-')); } catch (e) { return []; } },
 };
-const save = () => { if (mode === 'p2p' && code) store.set('torus-save-' + code + '-' + myColor, { code, myColor, mySecret, game, order: setupOrder, at: Date.now() }); };
+const save = () => { if (mode === 'p2p' && code) store.set('torus-save-' + code + '-' + myColor, { code, myColor, mySecret, game, order: setupOrder, at: Date.now(), pubOpts: myColor === 'w' ? hostOpts : null }); };
 
 /* ---------- 共通 ---------- */
 function deepMerge(t, s) {
@@ -411,6 +427,9 @@ const viewer = () => mode === 'local' ? (game.status === 'playing' ? game.turn :
 const flip = () => viewer() === 'w';
 const toBoard = (sr, sc) => flip() ? [N - 1 - sr, N - 1 - sc] : [sr, sc];
 const SCREEN2BOARD = (d) => flip() ? ({ U: 'D', D: 'U', L: 'R', R: 'L' }[d]) : d;
+const sq = (r, c) => 'edcba'[c] + (r + 1);
+const pl = (q) => CNAME[q.o] + (q.rev ? q.t : '');
+let myRound = null, replay = null;
 const addLog = (s) => (game.log || []).concat(s).slice(-40);
 function flash(msg) { const el = $('flash'); if (el) el.textContent = msg; }
 function newGame(extra) {
@@ -429,21 +448,24 @@ async function commit(patch) {
 function makeCode() { const a = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'; let s = ''; for (let i = 0; i < 6; i++) s += a[Math.floor(Math.random() * a.length)]; return s; }
 function setConn(s) { connState = s; const el = $('connstate'); if (el) el.textContent = s; }
 
-function hostRoom(existing) {
+function hostRoom(existing, opts) {
+  opts = opts || (existing && existing.pubOpts) || { pub: false, nick: '' };
+  hostOpts = opts;
   if (typeof Peer === 'undefined') { flash('通信ライブラリを読み込めませんでした。ネット接続を確認してください。'); return; }
   mode = 'p2p'; myColor = 'w';
+  myRound = existing ? (existing.game.round || 0) : null;
   if (existing) { code = existing.code; game = existing.game; mySecret = existing.mySecret; setupOrder = existing.order || setupOrder; }
   else { code = makeCode(); game = newGame({ code }); mySecret = null; setupOrder = ['P', 'T', 'K', 'T', 'P']; }
   save(); showGame(); setConn('部屋を準備中…');
   peer = new Peer(PREFIX + code);
-  peer.on('open', () => setConn(conn && conn.open ? '接続中' : '相手を待っています'));
+  peer.on('open', () => { setConn(conn && conn.open ? '接続中' : '相手を待っています'); if (opts.pub && game && game.status === 'waiting') setPublicRoom({ code, name: opts.nick || '' }); });
   peer.on('connection', (c) => {
     if (conn && conn.open) { c.on('open', () => { c.send({ t: 'full' }); setTimeout(() => c.close(), 500); }); return; }
     conn = c; wire(c);
   });
   peer.on('disconnected', () => { setConn('サーバーとの接続が切れました。再接続中…'); try { peer.reconnect(); } catch (e) {} });
   peer.on('error', (e) => {
-    if (e.type === 'unavailable-id') { if (!existing) { peer.destroy(); hostRoom(null); } else setConn('この部屋はほかの画面で開かれています。'); }
+    if (e.type === 'unavailable-id') { if (!existing) { peer.destroy(); hostRoom(null, opts); } else setConn('この部屋はほかの画面で開かれています。'); }
     else setConn('通信エラー：' + e.type);
   });
 }
@@ -452,6 +474,7 @@ function joinRoom(c0, existing) {
   const c = (c0 || '').trim().toUpperCase();
   if (!/^[A-Z0-9]{6}$/.test(c)) { flash('6文字の部屋コードを入れてください。'); return; }
   mode = 'p2p'; myColor = 'b'; code = c;
+  myRound = existing && existing.game ? (existing.game.round || 0) : null;
   if (existing) { game = existing.game; mySecret = existing.mySecret; setupOrder = existing.order || setupOrder; }
   else { game = null; mySecret = null; setupOrder = ['P', 'T', 'K', 'T', 'P']; }
   showGame(); setConn('接続中…');
@@ -463,7 +486,7 @@ function wire(c) {
   c.on('open', () => {
     setConn('接続中');
     if (myColor === 'w') {
-      if (game.status === 'waiting') { commit({ status: 'setup', log: addLog('黒が参加しました') }); }
+      if (game.status === 'waiting') { setPublicRoom(null); commit({ status: 'setup', log: addLog('黒が参加しました') }); }
       else send({ t: 'state', game });
     } else send({ t: 'hello', has: game ? game.rev_ || 0 : -1 });
   });
@@ -475,7 +498,8 @@ function wire(c) {
       if (game && (game.rev_ || 0) > (m.game.rev_ || 0)) { send({ t: 'state', game }); return; }
       const ng = JSON.parse(JSON.stringify(m.game));
       let lost = false;
-      if (game && game.ready && ng.ready) for (const c of ['w', 'b']) if (game.ready[c] && !ng.ready[c]) { ng.ready[c] = true; lost = true; }
+      if (game && game.secrets && (game.round || 0) === (ng.round || 0)) for (const c of ['w', 'b']) if (game.secrets[c] && !(ng.secrets && ng.secrets[c])) { ng.secrets = Object.assign({}, ng.secrets, { [c]: game.secrets[c] }); lost = true; }
+      if (game && game.ready && ng.ready && (game.round || 0) === (ng.round || 0)) for (const c of ['w', 'b']) if (game.ready[c] && !ng.ready[c]) { ng.ready[c] = true; lost = true; }
       game = ng;
       if (lost) { game.rev_ = (game.rev_ || 0) + 1; send({ t: 'state', game }); }
       save(); afterChange();
@@ -485,6 +509,51 @@ function wire(c) {
   c.on('error', () => setConn('接続エラー'));
 }
 
+
+/* ---------- 公開ロビー：最初に開いた誰かのブラウザが案内役になり、公開中の部屋の一覧を配る ---------- */
+const LOBBY_ID = PREFIX + 'lobby';
+const lob = { peer: null, isHost: false, conns: [], conn: null, rooms: {}, list: [], timer: null, state: '接続中…' };
+let myPublic = null;
+function lobbyStart() {
+  if (typeof Peer === 'undefined') { lob.state = '通信ライブラリを読み込めませんでした'; return; }
+  try { if (lob.peer) lob.peer.destroy(); } catch (e) {}
+  lob.isHost = false; lob.conns = []; lob.conn = null;
+  const p = new Peer(LOBBY_ID); lob.peer = p;
+  p.on('open', () => { lob.isHost = true; lob.state = ''; lob.rooms = {}; if (myPublic) lob.rooms[myPublic.code] = Object.assign({ at: Date.now() }, myPublic); lobbyPublish(); });
+  p.on('connection', (c) => {
+    lob.conns.push(c);
+    c.on('open', () => { try { c.send({ t: 'rooms', rooms: lobbyList() }); } catch (e) {} });
+    c.on('data', lobbyHostMsg);
+    c.on('close', () => { lob.conns = lob.conns.filter((x) => x !== c); });
+  });
+  p.on('error', (e) => { if (e.type === 'unavailable-id') { try { p.destroy(); } catch (x) {} lobbyJoin(); } });
+}
+function lobbyJoin() {
+  const p = new Peer(); lob.peer = p;
+  p.on('open', () => {
+    const c = p.connect(LOBBY_ID, { reliable: true }); lob.conn = c;
+    c.on('open', () => { lob.state = ''; if (myPublic) c.send({ t: 'reg', room: myPublic }); if (!mode) renderLobby(); });
+    c.on('data', (msg) => { if (msg && msg.t === 'rooms' && Array.isArray(msg.rooms)) { lob.list = cleanRooms(msg.rooms); if (!mode) renderLobby(); } });
+    c.on('close', lobbyRetry);
+  });
+  p.on('error', (e) => { if (e.type === 'peer-unavailable' || e.type === 'network' || e.type === 'server-error') lobbyRetry(); });
+}
+function lobbyRetry() { clearTimeout(lob.timer); lob.timer = setTimeout(lobbyStart, 600 + Math.random() * 1800); }
+const cleanRooms = (rs) => rs.filter((r) => r && /^[A-Z0-9]{6}$/.test(r.code)).map((r) => ({ code: r.code, name: String(r.name || '').slice(0, 16), at: +r.at || 0 })).slice(0, 30);
+function lobbyHostMsg(msg) {
+  if (!msg) return;
+  if (msg.t === 'reg' && msg.room && /^[A-Z0-9]{6}$/.test(msg.room.code)) { lob.rooms[msg.room.code] = { code: msg.room.code, name: String(msg.room.name || '').slice(0, 16), at: Date.now() }; lobbyPublish(); }
+  if (msg.t === 'unreg' && typeof msg.code === 'string') { delete lob.rooms[msg.code]; lobbyPublish(); }
+}
+function lobbyList() { const now = Date.now(); for (const k in lob.rooms) if (now - lob.rooms[k].at > 60000) delete lob.rooms[k]; return Object.values(lob.rooms).sort((a, b) => b.at - a.at).slice(0, 30); }
+function lobbyPublish() { const rooms = lobbyList(); lob.list = rooms; for (const c of lob.conns) if (c.open) { try { c.send({ t: 'rooms', rooms }); } catch (e) {} } if (!mode) renderLobby(); }
+function setPublicRoom(room) {
+  const prev = myPublic; myPublic = room;
+  if (lob.isHost) { if (prev) delete lob.rooms[prev.code]; if (room) lob.rooms[room.code] = Object.assign({ at: Date.now() }, room); lobbyPublish(); }
+  else if (lob.conn && lob.conn.open) { try { if (prev && (!room || prev.code !== room.code)) lob.conn.send({ t: 'unreg', code: prev.code }); if (room) lob.conn.send({ t: 'reg', room }); } catch (e) {} }
+}
+setInterval(() => { if (myPublic) setPublicRoom(myPublic); else if (lob.isHost) lobbyPublish(); }, 20000);
+
 /* ---------- ロビー ---------- */
 function renderLobby() {
   $('lobby').hidden = false; $('game').hidden = true;
@@ -493,8 +562,12 @@ function renderLobby() {
   <div class="lobby">
     <div class="card">
       <h2>オンラインで対戦</h2>
-      <p class="note">アカウント不要。部屋を作って、表示されるリンクかコードを友達に送ります。</p>
+      <p class="note">アカウント不要。部屋を作るとロビーに公開されます。友達だけと遊ぶときは「公開しない」にチェックを付けて、コードを送ってください。</p>
+      <div class="row"><input id="nick" maxlength="16" placeholder="表示名（任意）" aria-label="表示名" style="width:12em;text-transform:none" value="${esc(store.get('torus-nick') || '')}"></div>
+      <label class="chk"><input type="checkbox" id="priv"${store.get('torus-priv') ? ' checked' : ''}> 公開しない（コードを知っている友達だけが入れる）</label>
       <div class="row"><button class="pri" id="create">部屋を作る</button></div>
+      <h3 style="font-size:16px;margin:16px 0 0">公開中の部屋</h3>
+      <div class="list">${lob.list.filter((r) => !myPublic || r.code !== myPublic.code).length ? lob.list.filter((r) => !myPublic || r.code !== myPublic.code).map((r) => `<div class="item"><span>${r.name ? esc(r.name) + 'の部屋' : '名前なしの部屋'} ・ <b>${esc(r.code)}</b></span><button data-joinpub="${esc(r.code)}">参加する</button></div>`).join('') : `<p class="note">${esc(lob.state || 'いま公開中の部屋はありません。')}</p>`}</div>
       <div class="row" style="margin-top:12px"><input id="codein" maxlength="6" placeholder="部屋コード" aria-label="部屋コード" style="width:9em"><button id="joincode">コードで参加</button></div>
       ${saves.length ? `<h3 style="font-size:16px;margin:16px 0 0">この端末の対局</h3><div class="list">${saves.map((s) => `<div class="item"><span><b>${esc(s.code)}</b> ・ ${CNAME[s.myColor] || ''} ・ ${esc(statusText(s.game, s.myColor))}</span><span class="row"><button data-resume="${esc(s.code + '-' + s.myColor)}">再開</button><button data-del="${esc(s.code + '-' + s.myColor)}" aria-label="削除">×</button></span></div>`).join('')}</div>` : ''}
       <p class="note" id="flash"></p>
@@ -505,7 +578,12 @@ function renderLobby() {
       <p class="note">1台を交代で使います。手番が変わるたびに目隠し画面が出ます。</p>
     </div>
   </div>`;
-  $('create').onclick = () => hostRoom(null);
+  $('create').onclick = () => {
+    const nick = ($('nick').value || '').trim().slice(0, 16), priv = $('priv').checked;
+    store.set('torus-nick', nick); store.set('torus-priv', priv);
+    hostRoom(null, { pub: !priv, nick });
+  };
+  $('lobby').querySelectorAll('[data-joinpub]').forEach((b) => b.onclick = () => joinRoom(b.dataset.joinpub));
   $('local').onclick = startLocal;
   $('joincode').onclick = () => joinRoom($('codein').value);
   $('lobby').querySelectorAll('[data-resume]').forEach((b) => b.onclick = () => {
@@ -521,12 +599,13 @@ function statusText(g, c) {
   return g.turn === c ? 'あなたの番' : '相手の番';
 }
 function startLocal() {
-  mode = 'local'; code = null; sel = null; localSetupColor = 'w'; setupPick = null; passShownFor = null;
+  myRound = null; mode = 'local'; code = null; sel = null; localSetupColor = 'w'; setupPick = null; passShownFor = null;
   localSecrets = { w: null, b: null }; setupOrder = ['P', 'T', 'K', 'T', 'P'];
   game = newGame({ status: 'setup' }); myColor = null; showGame(); afterChange();
 }
 function showGame() { sel = null; selDir = null; setupPick = null; $('lobby').hidden = true; $('game').hidden = false; render(); }
 function leave() {
+  setPublicRoom(null); replay = null;
   if (peer) { try { peer.destroy(); } catch (e) {} } peer = null; conn = null;
   game = null; mode = null; $('pass').hidden = true;
   if (location.hash) history.replaceState(null, '', location.pathname + location.search);
@@ -535,6 +614,8 @@ function leave() {
 
 /* ---------- 自動処理 ---------- */
 async function afterChange() {
+  if (game && myRound !== null && (game.round || 0) !== myRound && mode === 'p2p') { mySecret = null; save(); }
+  if (game) myRound = game.round || 0;
   render();
   if (acting || !game) return;
   const act = viewer();
@@ -544,6 +625,7 @@ async function afterChange() {
       const first = game.first || (Math.random() < 0.5 ? 'w' : 'b');
       await commit({ status: 'playing', turn: first, log: addLog('対局開始。先手は' + CNAME[first]) }); return;
     }
+    if (game.status === 'ended' && mode === 'p2p' && mySecret && !(game.secrets && game.secrets[myColor])) { await commit({ secrets: { [myColor]: mySecret } }); return; }
     if (game.status !== 'playing' || game.turn !== act) return;
     const sec = secretsFor(act);
     const mine = (game.pending || []).filter((id) => game.pieces[id] && game.pieces[id].o === act);
@@ -552,7 +634,7 @@ async function afterChange() {
       const pp = {}, nm = [];
       for (const id of mine) { pp[id] = { rev: true, t: sec[id] }; nm.push(NAME[sec[id]]); }
       const np = JSON.parse(JSON.stringify(game.pieces)); deepMerge(np, pp);
-      const patch = { pieces: pp, pending: (game.pending || []).filter((id) => !mine.includes(id)), log: addLog(CNAME[act] + 'の' + nm.join('・') + 'が公開された') };
+      const patch = { pieces: pp, pending: (game.pending || []).filter((id) => !mine.includes(id)), log: addLog(CNAME[act] + 'の' + mine.map((id) => sec[id] + '（' + sq(game.pieces[id].r, game.pieces[id].c) + '）').join('・') + 'が公開された') };
       if (mine.some((id) => sec[id] === 'K')) Object.assign(patch, { status: 'ended', winner: E.other(act), reason: CNAME[act] + 'のキングが公開されました' });
       else if (E.revealedNonKing(np, act) >= 4) Object.assign(patch, { status: 'ended', winner: E.other(act), reason: CNAME[act] + 'のキング以外の4個がすべて公開されました' });
       await commit(patch); return;
@@ -596,13 +678,30 @@ function chooseDir(sd) {
   render();
 }
 function changeK(delta) { if (!selDir) return; const max = E.movesInDir(game.pieces, sel, selDir).length; selK = Math.max(1, Math.min(max, selK + delta)); render(); }
+function moveText(mv, res) {
+  const q = game.pieces[mv.id], to = mv.pos[mv.id];
+  const pushed = Object.keys(mv.pos).filter((i) => i !== mv.id);
+  let s = `${pl(q)} ${sq(q.r, q.c)}→${sq(to[0], to[1])}`;
+  if (pushed.length) s += `（押し出し：${pushed.map((i) => `${pl(game.pieces[i])} ${sq(game.pieces[i].r, game.pieces[i].c)}→${sq(mv.pos[i][0], mv.pos[i][1])}`).join('、')}）`;
+  if (res.reveal.length) s += `、${res.reveal.map((i) => sq(res.pieces[i].r, res.pieces[i].c)).join('・')}の${CNAME[E.other(q.o)]}を挟んだ`;
+  return s;
+}
+async function rematch() {
+  if (!game || game.status !== 'ended') return;
+  if (mode === 'local') { localSecrets = { w: null, b: null }; localSetupColor = 'w'; passShownFor = null; }
+  sel = null; selDir = null; selK = 1; setupPick = null;
+  const round = (game.round || 0) + 1;
+  game.pieces = E.initialPieces(); game.reps = {}; game.last = null; game.pending = []; game.hist = []; game.secrets = {}; replay = null;
+  await commit({ round, status: 'setup', ready: { w: false, b: false }, turn: game.first || 'w', winner: null, reason: '', moveNo: 0, log: ['再戦（' + (round + 1) + '局目）'] });
+}
 async function confirmMove() {
   const mv = preview(); if (!mv || !canAct()) return;
   const c = viewer(), res = E.resolveMove(game.pieces, mv, c), nt = E.other(c);
   const h = E.posHash(res.pieces, nt), reps = Object.assign({}, game.reps || {}); reps[h] = (reps[h] || 0) + 1;
   const patch = { pieces: res.pieces, pending: res.reveal, turn: nt, moveNo: (game.moveNo || 0) + 1, reps,
     last: { id: mv.id, d: mv.d, k: mv.k, moved: Object.keys(mv.pos), from: Object.keys(mv.pos).map((i) => [i, game.pieces[i].r, game.pieces[i].c]), rev: res.reveal },
-    log: addLog(CNAME[c] + 'が' + mv.k + 'マス移動' + (Object.keys(mv.pos).length > 1 ? '（押し出し）' : '') + (res.reveal.length ? '、' + res.reveal.length + '個を挟んだ' : '')) };
+    log: addLog(moveText(mv, res)),
+    hist: (game.hist || []).concat({ e: 'mv', c, id: mv.id, d: mv.d, k: mv.k, pos: mv.pos, from: Object.keys(mv.pos).map((i) => [i, game.pieces[i].r, game.pieces[i].c]), sw: res.reveal, text: moveText(mv, res) }) };
   if (reps[h] >= 3 && !res.reveal.length) Object.assign(patch, { status: 'ended', winner: 'draw', reason: '同じ局面が3回現れました' });
   sel = null; selDir = null; selK = 1;
   await commit(patch);
@@ -611,7 +710,7 @@ async function selfReveal() {
   const c = viewer(), sec = secretsFor(c);
   if (!sel || !sec || !canAct() || sec[sel] === 'K' || !E.canSelfReveal(game.pieces, sel)) return;
   const id = sel; sel = null; selDir = null;
-  await commit({ pieces: { [id]: { rev: true, t: sec[id] } }, log: addLog(CNAME[c] + 'が' + NAME[sec[id]] + 'を自分から公開') });
+  await commit({ pieces: { [id]: { rev: true, t: sec[id] } }, log: addLog(CNAME[c] + 'が' + sec[id] + '（' + sq(game.pieces[id].r, game.pieces[id].c) + '）を自分から公開'), hist: (game.hist || []).concat({ e: 'self', c, id, text: CNAME[c] + 'が' + sec[id] + '（' + sq(game.pieces[id].r, game.pieces[id].c) + '）を自分から公開' }) });
 }
 function setupClick(i) {
   if (setupPick === null) setupPick = i;
@@ -637,6 +736,42 @@ async function copyLink() {
   try { await navigator.clipboard.writeText(url); flash('招待リンクをコピーしました。'); } catch (e) { flash('コピーできませんでした。下のリンクを手で選んでコピーしてください。'); }
 }
 
+
+/* ---------- 棋譜の再生（対局後、両者の正体を見せて1手ずつ） ---------- */
+function allTypes() {
+  if (mode === 'local') return Object.assign({}, localSecrets.w, localSecrets.b);
+  const s = game.secrets || {}; return s.w && s.b ? Object.assign({}, s.w, s.b) : null;
+}
+function moveEvents() { return (game.hist || []).filter((h) => h.e === 'mv'); }
+function replayView(step) {
+  const types = allTypes(), hist = game.hist || [];
+  let pieces = E.initialPieces(), done = 0, last = null, sw = [], selfs = [];
+  for (const h of hist) {
+    if (h.e === 'self') { if (done < step) { pieces[h.id].rev = true; pieces[h.id].t = types[h.id]; selfs.push(h); } continue; }
+    if (done >= step) break;
+    pieces = E.applyMove(pieces, h);
+    sw = h.sw || [];
+    for (const id of sw) { pieces[id].rev = true; pieces[id].t = types[id]; }
+    done++; last = h; selfs = [];
+  }
+  for (const id in pieces) if (!pieces[id].rev) pieces[id].hidT = types[id];
+  return { pieces, last: last ? { id: last.id, d: last.d, k: last.k, moved: Object.keys(last.pos), from: last.from } : null, moveNo: step, sw, text: last ? last.text : '開始時の配置' };
+}
+function startReplay() { if (!allTypes()) { flash('相手の正体の情報を受け取っています。少し待ってからもう一度押してください。'); return; } replay = { step: 0 }; replay.view = replayView(0); animState = null; lastAnim = 'r0'; render(); }
+function replayGo(step) {
+  const n = moveEvents().length; step = Math.max(0, Math.min(n, step));
+  const fwd = step === replay.step + 1;
+  replay.step = step; replay.view = replayView(step);
+  animState = fwd && replay.view.last ? { moveNo: 'r' + step, t0: performance.now() } : null;
+  lastAnim = 'r' + step; render();
+}
+function replayHTML() {
+  if (!replay) return '';
+  const n = moveEvents().length, v = replay.view;
+  return `<div class="rbar"><div class="rtext"><b>${replay.step} / ${n}手</b>　${esc(v.text)}</div>
+    <div class="row"><button data-rp="first" aria-label="最初へ">⏮</button><button data-rp="prev">◀ 1手戻る</button><button class="pri" data-rp="next">1手進む ▶</button><button data-rp="last" aria-label="最後へ">⏭</button><button data-rp="close">再生を終える</button></div></div>`;
+}
+
 /* ---------- 描画 ---------- */
 function render() {
   if (!game && mode !== 'p2p') return;
@@ -649,15 +784,17 @@ function boardHTML() {
   if (!sec && v && (game.status === 'setup' || game.status === 'waiting')) { sec = {}; setupOrder.forEach((t, i) => { sec[v + i] = t; }); }
   const pv = canAct() ? preview() : null;
   const res = pv ? E.resolveMove(game.pieces, pv, v) : null;
-  const pieces = res ? res.pieces : game.pieces;
+  const R = replay && replay.view;
+  const pieces = R ? R.pieces : res ? res.pieces : game.pieces;
   const g = E.grid(pieces), tl = E.torusLines(pieces);
-  const moved = new Set(pv ? Object.keys(pv.pos) : (game.last ? game.last.moved || [] : []));
-  const willRev = new Set(res ? res.reveal : []);
+  const lastM = R ? R.last : game.last;
+  const moved = new Set(pv ? Object.keys(pv.pos) : (lastM ? lastM.moved || [] : []));
+  const willRev = new Set(R ? R.sw : res ? res.reveal : []);
   const dests = new Set(sel && canAct() ? myMoves().filter((m) => m.pos[sel]).map((m) => m.pos[sel].join(',')) : []);
   const pieceAt = (r, c) => {
     const id = g[r][c], q = id && pieces[id];
     if (!q) return { id: null, inner: '', label: '' };
-    const known = q.rev ? q.t : (!hideSec && sec && q.o === v ? sec[id] : null);
+    const known = q.rev ? q.t : q.hidT ? q.hidT : (!hideSec && sec && q.o === v ? sec[id] : null);
     return { id, inner: pieceSVG(q.o, known, q.rev ? 'live' : known ? 'dim' : 'hid', id),
       label: `、${CNAME[q.o]}の${q.rev ? NAME[q.t] + '（公開）' : known ? NAME[known] + '（未公開）' : 'コマ'}` };
   };
@@ -695,8 +832,8 @@ function boardHTML() {
 const STEP_MS = 190;
 let animState = null;
 function playLastMove() {
-  const L = game && game.last;
-  if (!L || !L.from || !L.d || !animState || animState.moveNo !== game.moveNo) return;
+  const G = replay ? replay.view : game, L = G && G.last;
+  if (!L || !L.from || !L.d || !animState || animState.moveNo !== (replay ? 'r' + replay.step : game.moveNo)) return;
   const elapsed = performance.now() - animState.t0;
   if (elapsed > (L.k || N) * STEP_MS + 100) return;
   const S = (r, c) => flip() ? [N - 1 - r, N - 1 - c] : [r, c];
@@ -707,7 +844,7 @@ function playLastMove() {
   const [dr, dc] = E.DIRS[L.d], sdr = flip() ? -dr : dr, sdc = flip() ? -dc : dc;
   if (!Array.isArray(L.from)) return;
   for (const [id, fr, fc] of L.from) {
-    const q = game.pieces[id], el = document.querySelector(`#board .pc[data-id="${id}"]`);
+    const q = G.pieces[id], el = document.querySelector(`#board .pc[data-id="${id}"]`);
     if (!q || !el || !el.animate) continue;
     const n = (((dr ? (q.r - fr) * dr : (q.c - fc) * dc) % N) + N) % N || N;
     let [y, x] = S(fr, fc);
@@ -736,7 +873,9 @@ function sideCard(c) {
   const n = E.revealedNonKing(game.pieces, c);
   const list = Object.values(game.pieces).filter((q) => q.o === c && q.rev).map((q) => NAME[q.t]).join('・') || 'なし';
   const who = mode === 'local' ? '' : (c === myColor ? 'あなた' : '相手');
-  return `<div class="card"><b>${CNAME[c]}　${who}</b><div class="note">公開 ${n}/4：${esc(list)}</div><div class="meter"><i style="width:${n * 25}%"></i></div></div>`;
+  const revd = Object.values(game.pieces).filter((q) => q.o === c && q.rev);
+  const dots = Array.from({ length: 5 }, (_, i) => revd[i] ? `<i class="on">${revd[i].t}</i>` : '<i></i>').join('');
+  return `<div class="card"><b>${CNAME[c]}　${who}</b><div class="dots" aria-label="公開${revd.length}個">${dots}</div><div class="note">公開 ${revd.length}/5：${esc(list)}</div></div>`;
 }
 function controlsHTML() {
   const v = viewer();
@@ -754,7 +893,7 @@ function controlsHTML() {
   }
   if (game.status === 'ended') {
     const res = game.winner === 'draw' ? '引き分け' : (mode === 'p2p' ? (game.winner === myColor ? 'あなたの勝ち' : 'あなたの負け') : CNAME[game.winner] + 'の勝ち');
-    return `<p class="status">${esc(res)}</p><p>${esc(game.reason)}</p>`;
+    return `<p class="status">${esc(res)}</p><p>${esc(game.reason)}</p><div class="row"><button class="pri" id="rematch">再戦する</button><button id="replaybtn">棋譜を再生</button></div><p class="note">同じ部屋のまま、配置からやり直します。</p>`;
   }
   if (!canAct()) {
     const off = mode === 'p2p' && !(conn && conn.open);
@@ -789,6 +928,7 @@ function turnInfo() {
   if (game.status === 'waiting' || game.status === 'setup') return { cls: 'wait', big: '配置中', small: mode === 'local' ? `先手は${CNAME[f]}` : `あなたは${role(v)}` };
   if (game.status === 'ended') {
     const res = game.winner === 'draw' ? '引き分け' : (mode === 'p2p' ? (game.winner === myColor ? 'あなたの勝ち' : 'あなたの負け') : CNAME[game.winner] + 'の勝ち');
+    if (replay) return { cls: 'end', big: '棋譜を再生中', small: res + '・両者のコマの正体を表示しています' };
     return { cls: 'end', big: res, small: game.reason || '' };
   }
   if (mode === 'local') return { cls: 'mine', big: `${CNAME[game.turn]}の番`, small: role(game.turn) };
@@ -814,7 +954,7 @@ function renderGame() {
   <div class="row" style="justify-content:space-between;margin-bottom:12px"><span>${head}</span><button id="leave">${mode === 'p2p' ? 'ロビーへ' : '終了'}</button></div>
   <div class="turnbar ${ti.cls}" role="status"><span class="tdot ${game.status === 'playing' ? game.turn : viewer() || 'w'}"></span><b>${esc(ti.big)}</b><span>${esc(ti.small)}</span></div>
   <div class="game">
-    <div class="leftcol"><div class="boardbox ${ti.cls === 'mine' ? 'myturn' : ''}"><div class="board" id="board">${boardHTML()}</div></div>${actHTML()}<div class="legend" aria-label="表示の意味"><span><i class="l4"></i>盤の外の薄いマス：反対側とつながっている</span><span><i class="l5"></i>移動できるマス（角の印は押し出し）</span><span><i class="l3"></i>選択中</span><span><i class="l2"></i>直前に動いた</span><span><i class="l1"></i>公開済み</span></div></div>
+    <div class="leftcol"><div class="boardbox ${ti.cls === 'mine' ? 'myturn' : ''}"><div class="board" id="board">${boardHTML()}</div></div>${actHTML()}${replayHTML()}<div class="legend" aria-label="表示の意味"><span><i class="l4"></i>盤の外の薄いマス：反対側とつながっている</span><span><i class="l5"></i>移動できるマス（角の印は押し出し）</span><span><i class="l3"></i>選択中</span><span><i class="l2"></i>直前に動いた</span><span><i class="l1"></i>公開済み</span></div></div>
     <div style="display:grid;gap:14px">
       <div class="card">${controlsHTML()}<p class="note" id="flash"></p></div>
       <div class="sides">${sideCard(E.other(viewer() || 'b'))}${sideCard(viewer() || 'b')}</div>
@@ -822,22 +962,26 @@ function renderGame() {
     </div>
   </div>`;
   $('leave').onclick = leave;
-  if (game.moveNo !== lastAnim) { if (lastAnim !== null && game.last && game.last.from) animState = { moveNo: game.moveNo, t0: performance.now() }; lastAnim = game.moveNo; }
+  if (!replay && game.moveNo !== lastAnim) { if (lastAnim !== null && game.last && game.last.from) animState = { moveNo: game.moveNo, t0: performance.now() }; lastAnim = game.moveNo; }
   playLastMove();
   $('board').querySelectorAll('.cell').forEach((b) => b.onclick = () => clickCell(+b.dataset.r, +b.dataset.c));
   $('game').querySelectorAll('[data-s]').forEach((b) => b.onclick = () => setupClick(+b.dataset.s));
   $('game').querySelectorAll('[data-d]').forEach((b) => b.onclick = () => chooseDir(b.dataset.d));
   const on = (id, f) => { const el = $(id); if (el) el.onclick = f; };
   const cancel = () => { sel = null; selDir = null; selK = 1; render(); };
-  on('ready', ready); on('rev', selfReveal); on('ok', confirmMove); on('copy', copyLink);
+  on('rematch', rematch); on('ready', ready); on('rev', selfReveal); on('ok', confirmMove); on('copy', copyLink);
   on('km', () => changeK(-1)); on('kp', () => changeK(1)); on('cancel', cancel);
   on('swapfirst', () => commit({ first: E.other(game.first || 'w'), log: addLog('先手を' + CNAME[E.other(game.first || 'w')] + 'に変更') }));
   on('randfirst', () => { const f = Math.random() < 0.5 ? 'w' : 'b'; commit({ first: f, log: addLog('ランダムで先手が' + CNAME[f] + 'に決定') }); });
+  const rps = { first: () => replayGo(0), prev: () => replayGo(replay.step - 1), next: () => replayGo(replay.step + 1), last: () => replayGo(moveEvents().length), close: () => { replay = null; animState = null; render(); } };
+  $('game').querySelectorAll('[data-rp]').forEach((b) => b.onclick = rps[b.dataset.rp]);
+  on('replaybtn', startReplay);
   const acts = { rev: selfReveal, ok: confirmMove, km: () => changeK(-1), kp: () => changeK(1), cancel };
   $('game').querySelectorAll('[data-act]').forEach((b) => b.onclick = acts[b.dataset.act]);
 }
 document.addEventListener('keydown', (e) => {
   if (!game || $('game').hidden || e.target.tagName === 'INPUT') return;
+  if (replay) { if (e.key === 'ArrowRight') replayGo(replay.step + 1); else if (e.key === 'ArrowLeft') replayGo(replay.step - 1); return; }
   const k = { ArrowUp: 'U', ArrowDown: 'D', ArrowLeft: 'L', ArrowRight: 'R' }[e.key];
   if (k && sel) { e.preventDefault(); chooseDir(k); }
   else if (e.key === 'Enter' && preview()) { e.preventDefault(); confirmMove(); }
@@ -846,6 +990,7 @@ document.addEventListener('keydown', (e) => {
 
 /* ---------- 起動：招待リンク（#コード）から来たら自動で参加 ---------- */
 renderLobby();
+lobbyStart();
 const h = location.hash.replace('#', '').toUpperCase();
 if (/^[A-Z0-9]{6}$/.test(h)) {
   const s = store.get('torus-save-' + h + '-b');
