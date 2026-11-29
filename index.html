@@ -86,6 +86,18 @@ input{font:inherit;font-size:16px;min-height:44px;padding:0 12px;border-radius:1
 .rbar{margin-top:10px;padding:12px;border:1px solid var(--line);border-radius:14px;background:var(--panel);display:grid;gap:8px}
 .rbar .rtext{font-size:15px}
 @media(max-width:900px){.rbar{position:sticky;bottom:0;z-index:30;box-shadow:0 -6px 18px rgba(0,0,0,.12)}.rbar button{padding:0 10px}}
+.homegrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:16px;max-width:960px}
+.hcard{display:grid;gap:6px;justify-items:start;text-align:left;padding:22px;min-height:170px;border-radius:18px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer;transition:transform .15s,box-shadow .15s}
+.hcard:hover{transform:translateY(-3px);box-shadow:0 12px 24px -14px rgba(30,15,5,.5)}
+.hcard b{font-size:22px}.hcard span{color:var(--mute);font-size:15px}
+.hcard .hic{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;background:var(--board);color:#f3e3c3;font-size:22px}
+.hcard.off{cursor:default;opacity:.55}.hcard.off:hover{transform:none;box-shadow:none}
+.plist{display:grid;gap:8px;max-width:720px;margin:12px 0}
+.pitem{display:flex;align-items:center;gap:14px;text-align:left;padding:12px 14px;min-height:60px;border-radius:14px}
+.pno{width:34px;height:34px;border-radius:50%;background:var(--board);color:#f3e3c3;display:grid;place-items:center;font-weight:700;flex:none}
+.pt{flex:1;display:grid}.pbad{font-style:normal;font-size:13px;color:var(--accent)}
+.pst{font-size:13px;color:var(--mute);border:1px solid var(--line);border-radius:99px;padding:2px 10px}.pst.on{background:#11887d;border-color:#11887d;color:#fff}
+.hints{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin-bottom:12px}.hints ul{margin:6px 0 0;padding-left:20px}
 .legend{display:flex;flex-wrap:wrap;gap:6px 16px;margin:10px 4px 0;font-size:13px;color:var(--mute)}
 .legend span{display:inline-flex;align-items:center;gap:6px}
 .legend i{width:16px;height:16px;border-radius:3px;display:inline-grid;place-items:center;background:#e7d1a8}
@@ -168,7 +180,9 @@ input{font:inherit;font-size:16px;min-height:44px;padding:0 12px;border-radius:1
 </header>
 
 <main class="band wrap" style="padding-top:0">
-  <section id="lobby"></section>
+  <section id="home"></section>
+  <section id="plist" hidden></section>
+  <section id="lobby" hidden></section>
   <section id="game" hidden></section>
 </main>
 
@@ -439,6 +453,7 @@ function newGame(extra) {
 function send(msg) { if (conn && conn.open) { try { conn.send(msg); } catch (e) {} } }
 
 async function commit(patch) {
+  if (mode === 'puzzle') { deepMerge(game, patch); puzzleResolve(); setTimeout(afterChange, 0); return; }
   deepMerge(game, patch);
   if (mode === 'p2p') { game.rev_ = (game.rev_ || 0) + 1; send({ t: 'state', game }); save(); }
   setTimeout(afterChange, 0);
@@ -532,8 +547,8 @@ function lobbyJoin() {
   const p = new Peer(); lob.peer = p;
   p.on('open', () => {
     const c = p.connect(LOBBY_ID, { reliable: true }); lob.conn = c;
-    c.on('open', () => { lob.state = ''; if (myPublic) c.send({ t: 'reg', room: myPublic }); if (!mode) renderLobby(); });
-    c.on('data', (msg) => { if (msg && msg.t === 'rooms' && Array.isArray(msg.rooms)) { lob.list = cleanRooms(msg.rooms); if (!mode) renderLobby(); } });
+    c.on('open', () => { lob.state = ''; if (myPublic) c.send({ t: 'reg', room: myPublic }); if (!mode && screen === 'lobby') renderLobby(); });
+    c.on('data', (msg) => { if (msg && msg.t === 'rooms' && Array.isArray(msg.rooms)) { lob.list = cleanRooms(msg.rooms); if (!mode && screen === 'lobby') renderLobby(); } });
     c.on('close', lobbyRetry);
   });
   p.on('error', (e) => { if (e.type === 'peer-unavailable' || e.type === 'network' || e.type === 'server-error') lobbyRetry(); });
@@ -546,7 +561,7 @@ function lobbyHostMsg(msg) {
   if (msg.t === 'unreg' && typeof msg.code === 'string') { delete lob.rooms[msg.code]; lobbyPublish(); }
 }
 function lobbyList() { const now = Date.now(); for (const k in lob.rooms) if (now - lob.rooms[k].at > 60000) delete lob.rooms[k]; return Object.values(lob.rooms).sort((a, b) => b.at - a.at).slice(0, 30); }
-function lobbyPublish() { const rooms = lobbyList(); lob.list = rooms; for (const c of lob.conns) if (c.open) { try { c.send({ t: 'rooms', rooms }); } catch (e) {} } if (!mode) renderLobby(); }
+function lobbyPublish() { const rooms = lobbyList(); lob.list = rooms; for (const c of lob.conns) if (c.open) { try { c.send({ t: 'rooms', rooms }); } catch (e) {} } if (!mode && screen === 'lobby') renderLobby(); }
 function setPublicRoom(room) {
   const prev = myPublic; myPublic = room;
   if (lob.isHost) { if (prev) delete lob.rooms[prev.code]; if (room) lob.rooms[room.code] = Object.assign({ at: Date.now() }, room); lobbyPublish(); }
@@ -554,14 +569,145 @@ function setPublicRoom(room) {
 }
 setInterval(() => { if (myPublic) setPublicRoom(myPublic); else if (lob.isHost) lobbyPublish(); }, 20000);
 
+
+/* ---------- 画面の切り替え（ホーム／ロビー／パズル一覧） ---------- */
+let screen = 'home';
+function showSection(id) { for (const s of ['home', 'plist', 'lobby', 'game']) { const el = $(s); if (el) el.hidden = s !== id; } }
+function renderHome() {
+  screen = 'home'; mode = null; game = null; showSection('home');
+  const cleared = Object.keys(store.get('torus-puzzle-clear') || {}).length;
+  $('home').innerHTML = `<div class="homegrid">
+    <button class="hcard" id="go-online"><span class="hic">⚔</span><b>オンライン対戦</b><span>部屋を作って友達や誰かと対戦</span></button>
+    <button class="hcard" id="go-puzzle"><span class="hic">◈</span><b>パズル</b><span>1ターンで勝つ手を探そう（クリア ${cleared}/${puzzles.length}）</span></button>
+    <div class="hcard off" aria-disabled="true"><span class="hic">✎</span><b>チュートリアル</b><span>準備中</span></div>
+  </div>`;
+  $('go-online').onclick = () => renderLobby();
+  $('go-puzzle').onclick = () => showPuzzleList();
+}
+
+/* ---------- パズル：問題データは puzzles.json（なければ内蔵の問題） ---------- */
+const DEFAULT_PUZZLES = [{"id": "p001", "title": "まずは挟もう", "player": "b", "board": [".   wP*  .   .   .", ".   .    wT  .   .", "wP* .    .   .   wT", ".   bP   .   wK  bT", "bK  .    bT  .   bP"], "hints": ["白のキングは4段目にいる。"], "solution": {"reveal": [], "move": "d4 右 1"}}, {"id": "p002", "title": "端をまたげ", "player": "b", "board": [".   .   wP* .   wT", ".   wP  .   .   .", "wK  bP  .   bT  .", ".   .   bT  .   .", "bK  .   .   wT  bP"], "hints": ["白のキングは3段目にいる。", "盤の端は、トーラスの力でつなげられる。"], "solution": {"reveal": ["b3"], "move": "b3 右 1"}}, {"id": "p003", "title": "どちらがキング？", "player": "b", "board": [".   wP* .   .   wT", "bP  wK  .   .   .", ".   .   .   wP  .", ".   .   .   wT  bP", "bK  .   bT  .   bT"], "hints": ["白のキングは、公開済みの白のパワー（P）と同じ縦の列にいる。"], "solution": {"reveal": [], "move": "c5 上 3"}}];
+let puzzles = DEFAULT_PUZZLES, puzzlesSrc = '内蔵の問題', P = null, pIndex = 0;
+async function loadPuzzles() {
+  try {
+    const r = await fetch('puzzles.json', { cache: 'no-store' });
+    if (!r.ok) return;
+    const j = await r.json(), arr = Array.isArray(j) ? j : j && j.puzzles;
+    if (Array.isArray(arr) && arr.length) { puzzles = arr; puzzlesSrc = 'puzzles.json'; if (screen === 'plist') showPuzzleList(); if (screen === 'home' && !mode) renderHome(); }
+  } catch (e) {}
+}
+const DIRJ = { '上': 'U', '下': 'D', '左': 'L', '右': 'R' };
+function parseCoord(s) {
+  const m = /^([a-e])([1-5])$/.exec(String(s || '').trim().toLowerCase());
+  return m ? [+m[2] - 1, 'edcba'.indexOf(m[1])] : null;
+}
+function parsePuzzle(p) {
+  const errors = [], player = p.player === 'w' ? 'w' : 'b', fl = player === 'w';
+  const pieces = {}, types = {}, cnt = { w: 0, b: 0 }, kings = { w: 0, b: 0 };
+  const rows = Array.isArray(p.board) ? p.board : [];
+  if (rows.length !== N) errors.push('board は5行にしてください');
+  rows.forEach((row, sr) => {
+    const toks = String(row).trim().split(/\s+/);
+    if (toks.length !== N) errors.push(`${sr + 1}行目のマスが5つではありません`);
+    toks.slice(0, N).forEach((tk, sc) => {
+      if (tk === '.') return;
+      const m = /^([wb])([KPT])(\*)?$/.exec(tk);
+      if (!m) { errors.push(`読めない記号「${tk}」`); return; }
+      const o = m[1], id = o + (cnt[o]++), r = fl ? N - 1 - sr : sr, c = fl ? N - 1 - sc : sc;
+      types[id] = m[2]; if (m[2] === 'K') kings[o]++;
+      pieces[id] = { id, o, r, c, rev: !!m[3] }; if (m[3]) pieces[id].t = m[2];
+      if (m[3] && m[2] === 'K') errors.push('キングを公開済みにはできません');
+    });
+  });
+  for (const o of ['w', 'b']) { if (kings[o] !== 1) errors.push(`${CNAME[o]}のキングはちょうど1つにしてください`); if (cnt[o] > 5) errors.push(`${CNAME[o]}のコマが5つを超えています`); }
+  return { id: String(p.id || ''), title: String(p.title || '無題'), player, pieces, types, hints: (Array.isArray(p.hints) ? p.hints : []).map(String), solution: p.solution || null, errors };
+}
+function findPieceAt(pieces, rc) { return rc && Object.values(pieces).find((q) => q.r === rc[0] && q.c === rc[1]); }
+function boardDir(player, sd) { return player === 'w' ? ({ U: 'D', D: 'U', L: 'R', R: 'L' }[sd]) : sd; }
+function solutionPlan(pz) {
+  const s = pz.solution; if (!s) return { err: '解法（solution）がありません' };
+  const reveals = [];
+  for (const cd of s.reveal || []) { const q = findPieceAt(pz.pieces, parseCoord(cd)); if (!q || q.o !== pz.player) return { err: `公開する「${cd}」に自分のコマがありません` }; reveals.push(q.id); }
+  const m = /^\s*([a-e][1-5])\s*(上|下|左|右)\s*(\d+)\s*$/i.exec(String(s.move || ''));
+  if (!m) return { err: 'move は「c5 上 3」の形で書いてください' };
+  const q = findPieceAt(pz.pieces, parseCoord(m[1]));
+  if (!q || q.o !== pz.player) return { err: `「${m[1]}」に自分のコマがありません` };
+  return { reveals, id: q.id, d: boardDir(pz.player, DIRJ[m[2]]), k: +m[3] };
+}
+function checkPuzzle(p) {
+  const pz = parsePuzzle(p);
+  if (pz.errors.length) return pz.errors[0];
+  const plan = solutionPlan(pz); if (plan.err) return plan.err;
+  let pieces = JSON.parse(JSON.stringify(pz.pieces));
+  for (const id of plan.reveals) {
+    if (pz.types[id] === 'K') return 'キングは自分から公開できません';
+    if (!E.canSelfReveal(pieces, id)) return '4個目は自分から公開できません';
+    pieces[id].rev = true; pieces[id].t = pz.types[id];
+  }
+  const mv = E.movesInDir(pieces, plan.id, plan.d)[plan.k - 1];
+  if (!mv) return '解法の移動ができません（向きかマス数を確認してください）';
+  const res = E.resolveMove(pieces, mv, pz.player), opp = E.other(pz.player);
+  for (const id of res.reveal) { res.pieces[id].rev = true; res.pieces[id].t = pz.types[id]; }
+  if (!res.reveal.some((id) => pz.types[id] === 'K') && E.revealedNonKing(res.pieces, opp) < 4) return '解法の手では勝てません';
+  return '';
+}
+function showPuzzleList() {
+  screen = 'plist'; mode = null; game = null; replay = null; showSection('plist');
+  const cl = store.get('torus-puzzle-clear') || {};
+  $('plist').innerHTML = `<div class="row" style="justify-content:space-between;margin-bottom:12px"><h2 style="margin:0">パズル</h2><button id="pl-home">ホームへ</button></div>
+    <p class="note">どれも「1ターンで勝つ」問題です。自分のコマの公開と移動の両方を行っても1ターンです。相手の未公開のコマはヒントから推理してください。</p>
+    <div class="plist">${puzzles.map((p, i) => { const pz = parsePuzzle(p), bad = checkPuzzle(p); return `<button class="pitem" data-pz="${i}"><span class="pno">${i + 1}</span><span class="pt"><b>${esc(pz.title)}</b>${bad ? `<em class="pbad">データの確認：${esc(bad)}</em>` : ''}</span><span class="pst ${cl[pz.id] ? 'on' : ''}">${cl[pz.id] ? 'クリア' : '未クリア'}</span></button>`; }).join('')}</div>
+    <p class="note">問題の読み込み元：${esc(puzzlesSrc)}</p>`;
+  $('pl-home').onclick = renderHome;
+  $('plist').querySelectorAll('[data-pz]').forEach((b) => b.onclick = () => startPuzzle(+b.dataset.pz));
+}
+function startPuzzle(i, answer) {
+  pIndex = i; P = parsePuzzle(puzzles[i]);
+  mode = 'puzzle'; myColor = P.player; replay = null; sel = null; selDir = null; selK = 1; lastAnim = null; animState = null;
+  mySecret = {}; for (const id in P.types) if (P.pieces[id].o === P.player) mySecret[id] = P.types[id];
+  game = { status: 'playing', pieces: JSON.parse(JSON.stringify(P.pieces)), turn: P.player, first: P.player, ready: { w: true, b: true },
+    pending: [], log: ['問題：' + P.title], hist: [], reps: {}, moveNo: 0, last: null, answer: !!answer };
+  screen = 'game'; showSection('game'); render();
+}
+function puzzleResolve() {
+  if (game.status !== 'playing' || game.turn === myColor) return;
+  const opp = E.other(myColor), pend = game.pending || [];
+  for (const id of pend) { game.pieces[id].rev = true; game.pieces[id].t = P.types[id]; }
+  game.pending = [];
+  const king = pend.some((id) => P.types[id] === 'K'), four = E.revealedNonKing(game.pieces, opp) >= 4, win = king || four;
+  game.status = 'ended'; game.winner = win ? myColor : opp; game.puzzleWin = win;
+  game.reason = win ? (king ? '相手のキングを公開しました' : '相手のキング以外の4個を公開しました')
+    : (pend.length ? '挟んだのは' + pend.map((id) => NAME[P.types[id]]).join('・') + 'でした' : '相手のコマを挟めていません');
+  if (pend.length) game.log = addLog(CNAME[opp] + 'の' + pend.map((id) => P.types[id] + '（' + sq(game.pieces[id].r, game.pieces[id].c) + '）').join('・') + 'が公開された');
+  if (win && !game.answer) { const cl = store.get('torus-puzzle-clear') || {}; cl[P.id] = true; store.set('torus-puzzle-clear', cl); }
+}
+async function showAnswer() {
+  const plan = solutionPlan(P);
+  if (plan.err) { flash('この問題の解法データが読めません：' + plan.err); return; }
+  startPuzzle(pIndex, true);
+  const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+  await wait(400);
+  for (const id of plan.reveals) { sel = id; render(); await wait(350); await selfReveal(); await wait(500); }
+  sel = plan.id; selDir = plan.d; selK = plan.k; render(); await wait(700);
+  await confirmMove();
+}
+function puzzleHeadHTML() {
+  return `<div class="hints"><b>ヒント</b>${P.hints.length ? `<ul>${P.hints.map((h) => `<li>${esc(h)}</li>`).join('')}</ul>` : '<p class="note">この問題にヒントはありません。</p>'}</div>`;
+}
+function puzzleResultHTML() {
+  const next = pIndex + 1 < puzzles.length;
+  return `<p class="status">${game.answer ? '模範解答' : game.puzzleWin ? '正解！' : '不正解'}</p><p>${esc(game.reason)}</p>
+    <div class="row"><button class="pri" id="pz-retry">もう一度</button><button id="pz-answer">答えを見る</button>${next ? '<button id="pz-next">次の問題へ</button>' : ''}<button id="pz-list">問題一覧</button></div>`;
+}
+
 /* ---------- ロビー ---------- */
 function renderLobby() {
-  $('lobby').hidden = false; $('game').hidden = true;
+  screen = 'lobby'; showSection('lobby');
   const saves = store.keys().map((k) => store.get(k)).filter((s) => s && s.game).sort((a, b) => b.at - a.at).slice(0, 6);
   $('lobby').innerHTML = `
   <div class="lobby">
     <div class="card">
-      <h2>オンラインで対戦</h2>
+      <div class="row" style="justify-content:space-between"><h2 style="margin:0">オンライン対戦</h2><button id="lb-home">ホームへ</button></div>
       <p class="note">アカウント不要。部屋を作るとロビーに公開されます。友達だけと遊ぶときは「公開しない」にチェックを付けて、コードを送ってください。</p>
       <div class="row"><input id="nick" maxlength="16" placeholder="表示名（任意）" aria-label="表示名" style="width:12em;text-transform:none" value="${esc(store.get('torus-nick') || '')}"></div>
       <label class="chk"><input type="checkbox" id="priv"${store.get('torus-priv') ? ' checked' : ''}> 公開しない（コードを知っている友達だけが入れる）</label>
@@ -580,6 +726,7 @@ function renderLobby() {
   };
   $('lobby').querySelectorAll('[data-joinpub]').forEach((b) => b.onclick = () => joinRoom(b.dataset.joinpub));
   $('joincode').onclick = () => joinRoom($('codein').value);
+  $('lb-home').onclick = renderHome;
   $('lobby').querySelectorAll('[data-resume]').forEach((b) => b.onclick = () => {
     const s = store.get('torus-save-' + b.dataset.resume); if (!s) return;
     if (s.myColor === 'w') hostRoom(s); else joinRoom(s.code, s);
@@ -597,8 +744,9 @@ function startLocal() {
   localSecrets = { w: null, b: null }; setupOrder = ['P', 'T', 'K', 'T', 'P'];
   game = newGame({ status: 'setup' }); myColor = null; showGame(); afterChange();
 }
-function showGame() { sel = null; selDir = null; setupPick = null; $('lobby').hidden = true; $('game').hidden = false; render(); }
+function showGame() { sel = null; selDir = null; setupPick = null; screen = 'game'; showSection('game'); render(); }
 function leave() {
+  if (mode === 'puzzle') { replay = null; showPuzzleList(); return; }
   setPublicRoom(null); replay = null;
   if (peer) { try { peer.destroy(); } catch (e) {} } peer = null; conn = null;
   game = null; mode = null; $('pass').hidden = true;
@@ -608,6 +756,7 @@ function leave() {
 
 /* ---------- 自動処理 ---------- */
 async function afterChange() {
+  if (mode === 'puzzle') { render(); return; }
   if (game && myRound !== null && (game.round || 0) !== myRound && mode === 'p2p') { mySecret = null; save(); }
   if (game) myRound = game.round || 0;
   render();
@@ -872,6 +1021,10 @@ function sideCard(c) {
   return `<div class="card"><b>${CNAME[c]}　${who}</b><div class="dots" aria-label="公開${revd.length}個">${dots}</div><div class="note">公開 ${revd.length}/5：${esc(list)}</div></div>`;
 }
 function controlsHTML() {
+  if (mode === 'puzzle') return puzzleHeadHTML() + (game.status === 'ended' ? puzzleResultHTML() : controlsCore());
+  return controlsCore();
+}
+function controlsCore() {
   const v = viewer();
   if (game.status === 'waiting' || game.status === 'setup') {
     const done = game.ready[v];
@@ -917,6 +1070,10 @@ function orderHTML() {
     <div class="row"><button id="swapfirst">先手と後手を入れ替える</button><button id="randfirst">ランダムに決める</button></div></div>`;
 }
 function turnInfo() {
+  if (mode === 'puzzle') {
+    if (game.status === 'ended') return game.answer ? { cls: 'end', big: '模範解答', small: P.title } : game.puzzleWin ? { cls: 'mine', big: '正解！', small: game.reason } : { cls: 'end', big: '不正解', small: game.reason };
+    return { cls: 'mine', big: '1ターンで勝て', small: P.title + '（あなたは' + CNAME[myColor] + '）' };
+  }
   const v = viewer(), f = game.first || 'w';
   const role = (c) => (c === f ? '先手' : '後手') + '・' + CNAME[c];
   if (game.status === 'waiting' || game.status === 'setup') return { cls: 'wait', big: '配置中', small: mode === 'local' ? `先手は${CNAME[f]}` : `あなたは${role(v)}` };
@@ -940,12 +1097,12 @@ function actHTML() {
     <button class="pri" data-act="ok" ${pv ? '' : 'disabled'}>確定</button><button data-act="cancel">取消</button></div>`;
 }
 function renderGame() {
-  const head = mode === 'p2p' ? `部屋 <b>${esc(code)}</b>　<span class="note" id="connstate">${esc(connState)}</span>` : 'この端末で対戦中';
+  const head = mode === 'p2p' ? `部屋 <b>${esc(code)}</b>　<span class="note" id="connstate">${esc(connState)}</span>` : mode === 'puzzle' ? `パズル ${pIndex + 1}　<b>${esc(P.title)}</b>` : 'この端末で対戦中';
   if (!game) { $('game').innerHTML = `<div class="row" style="justify-content:space-between;margin-bottom:12px"><span>${head}</span><button id="leave">ロビーへ</button></div><div class="card"><p class="status">部屋に接続しています…</p><p class="note" id="flash"></p></div>`; $('leave').onclick = leave; return; }
   const ti = turnInfo();
   const log = game.log || [];
   $('game').innerHTML = `
-  <div class="row" style="justify-content:space-between;margin-bottom:12px"><span>${head}</span><button id="leave">${mode === 'p2p' ? 'ロビーへ' : '終了'}</button></div>
+  <div class="row" style="justify-content:space-between;margin-bottom:12px"><span>${head}</span><button id="leave">${mode === 'p2p' ? 'ロビーへ' : mode === 'puzzle' ? '問題一覧へ' : '終了'}</button></div>
   <div class="turnbar ${ti.cls}" role="status"><span class="tdot ${game.status === 'playing' ? game.turn : viewer() || 'w'}"></span><b>${esc(ti.big)}</b><span>${esc(ti.small)}</span></div>
   <div class="game">
     <div class="leftcol"><div class="boardbox ${ti.cls === 'mine' ? 'myturn' : ''}"><div class="board" id="board">${boardHTML()}</div></div>${actHTML()}${replayHTML()}<div class="legend" aria-label="表示の意味"><span><i class="l4"></i>盤の外の薄いマス：反対側とつながっている</span><span><i class="l5"></i>移動できるマス（角の印は押し出し）</span><span><i class="l3"></i>選択中</span><span><i class="l2"></i>直前に動いた</span><span><i class="l1"></i>公開済み</span></div></div>
@@ -963,6 +1120,7 @@ function renderGame() {
   $('game').querySelectorAll('[data-d]').forEach((b) => b.onclick = () => chooseDir(b.dataset.d));
   const on = (id, f) => { const el = $(id); if (el) el.onclick = f; };
   const cancel = () => { sel = null; selDir = null; selK = 1; render(); };
+  on('pz-retry', () => startPuzzle(pIndex)); on('pz-answer', showAnswer); on('pz-next', () => startPuzzle(pIndex + 1)); on('pz-list', showPuzzleList);
   on('rematch', rematch); on('ready', ready); on('rev', selfReveal); on('ok', confirmMove); on('copy', copyLink);
   on('km', () => changeK(-1)); on('kp', () => changeK(1)); on('cancel', cancel);
   on('swapfirst', () => commit({ first: E.other(game.first || 'w'), log: addLog('先手を' + CNAME[E.other(game.first || 'w')] + 'に変更') }));
@@ -983,7 +1141,8 @@ document.addEventListener('keydown', (e) => {
 });
 
 /* ---------- 起動：招待リンク（#コード）から来たら自動で参加 ---------- */
-renderLobby();
+renderHome();
+loadPuzzles();
 lobbyStart();
 const h = location.hash.replace('#', '').toUpperCase();
 if (/^[A-Z0-9]{6}$/.test(h)) {

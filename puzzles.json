@@ -1,0 +1,53 @@
+{
+  "puzzles": [
+    {
+      "id": "p001",
+      "title": "まずは挟もう",
+      "player": "b",
+      "board": [
+        ".   wP*  .   .   .",
+        ".   .    wT  .   .",
+        "wP* .    .   .   wT",
+        ".   bP   .   wK  bT",
+        "bK  .    bT  .   bP"
+      ],
+      "hints": [
+        "白のキングは4段目にいる。"
+      ],
+      "solution": { "reveal": [], "move": "d4 右 1" }
+    },
+    {
+      "id": "p002",
+      "title": "端をまたげ",
+      "player": "b",
+      "board": [
+        ".   .   wP* .   wT",
+        ".   wP  .   .   .",
+        "wK  bP  .   bT  .",
+        ".   .   bT  .   .",
+        "bK  .   .   wT  bP"
+      ],
+      "hints": [
+        "白のキングは3段目にいる。",
+        "盤の端は、トーラスの力でつなげられる。"
+      ],
+      "solution": { "reveal": ["b3"], "move": "b3 右 1" }
+    },
+    {
+      "id": "p003",
+      "title": "どちらがキング？",
+      "player": "b",
+      "board": [
+        ".   wP* .   .   wT",
+        "bP  wK  .   .   .",
+        ".   .   .   wP  .",
+        ".   .   .   wT  bP",
+        "bK  .   bT  .   bT"
+      ],
+      "hints": [
+        "白のキングは、公開済みの白のパワー（P）と同じ縦の列にいる。"
+      ],
+      "solution": { "reveal": [], "move": "c5 上 3" }
+    }
+  ]
+}
