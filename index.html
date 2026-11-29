@@ -33,7 +33,7 @@ input{font:inherit;font-size:16px;min-height:44px;padding:0 12px;border-radius:1
 .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 .note{font-size:14px;color:var(--mute)}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px}
-.lobby{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+.lobby{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;max-width:640px}
 .list{display:grid;gap:8px;margin-top:8px}
 .item{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 10px;border-radius:10px;background:var(--bg);border:1px solid var(--line)}
 .game{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(16px,3vw,36px);align-items:start}
@@ -572,11 +572,6 @@ function renderLobby() {
       ${saves.length ? `<h3 style="font-size:16px;margin:16px 0 0">この端末の対局</h3><div class="list">${saves.map((s) => `<div class="item"><span><b>${esc(s.code)}</b> ・ ${CNAME[s.myColor] || ''} ・ ${esc(statusText(s.game, s.myColor))}</span><span class="row"><button data-resume="${esc(s.code + '-' + s.myColor)}">再開</button><button data-del="${esc(s.code + '-' + s.myColor)}" aria-label="削除">×</button></span></div>`).join('')}</div>` : ''}
       <p class="note" id="flash"></p>
     </div>
-    <div class="card">
-      <h2>この端末で遊ぶ</h2>
-      <div class="row"><button id="local">この端末で2人で遊ぶ</button></div>
-      <p class="note">1台を交代で使います。手番が変わるたびに目隠し画面が出ます。</p>
-    </div>
   </div>`;
   $('create').onclick = () => {
     const nick = ($('nick').value || '').trim().slice(0, 16), priv = $('priv').checked;
@@ -584,7 +579,6 @@ function renderLobby() {
     hostRoom(null, { pub: !priv, nick });
   };
   $('lobby').querySelectorAll('[data-joinpub]').forEach((b) => b.onclick = () => joinRoom(b.dataset.joinpub));
-  $('local').onclick = startLocal;
   $('joincode').onclick = () => joinRoom($('codein').value);
   $('lobby').querySelectorAll('[data-resume]').forEach((b) => b.onclick = () => {
     const s = store.get('torus-save-' + b.dataset.resume); if (!s) return;
@@ -888,7 +882,7 @@ function controlsHTML() {
       ${orderHTML()}
       ${done ? '<p>配置を終えました。相手を待っています。</p>' : `
       <p class="note">左が盤の左端です。2つ選ぶと入れ替わります。</p>
-      <div class="setuprow">${setupOrder.map((t, i) => `<button class="${setupPick === i ? 'pick' : ''}" data-s="${i}" aria-label="${i + 1}列目 ${NAME[t]}">${pieceSVG(v, t, '')}</button>`).join('')}</div>
+      <div class="setuprow">${(flip() ? [4, 3, 2, 1, 0] : [0, 1, 2, 3, 4]).map((i) => { const t = setupOrder[i]; return `<button class="${setupPick === i ? 'pick' : ''}" data-s="${i}" aria-label="${'edcba'[i]}列 ${NAME[t]}">${pieceSVG(v, t, '')}</button>`; }).join('')}</div>
       <div class="row" style="margin-top:12px"><button class="pri" id="ready">この配置で準備完了</button></div>`}`;
   }
   if (game.status === 'ended') {
