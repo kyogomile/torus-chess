@@ -593,10 +593,20 @@ function makeHardAI() {
     const revealIdx = [-1];
     let nkRev = revNK(root, 0);
     for (let i = 0; i < NP; i++) if (side[i] === 0 && !root.rev[i] && root.ty[i] !== K && nkRev < 3) revealIdx.push(i);
+    // 自分から公開するのは、その手で能力を使うとき（公開しないとできない手、または挟んだ結果が変わる手）だけ
+    const plain = new Map();
+    const sig = (ch, x) => ch.i + ':' + ch.d + ':' + ch.k + ':' + Array.from(ch.st.cell).join(',');
+    const res = (x, ri) => x.term !== null ? 'T' + x.term : x.p + ':' + (revMask(x.st) & ~(ri >= 0 ? 1 << ri : 0));
     for (const ri of revealIdx) {
       const s = copy(root); if (ri >= 0) s.rev[ri] = 1;
       const before = sandwich(s, 0);
-      for (const ch of gen(s, 0)) options.push({ ri, ch, x: apply(s, 0, ch, before), base: s });
+      for (const ch of gen(s, 0)) {
+        const x = apply(s, 0, ch, before);
+        if (ri < 0) { plain.set(sig(ch, x), res(x, -1)); options.push({ ri, ch, x, base: s }); continue; }
+        const k = sig(ch, x);
+        if (plain.has(k) && plain.get(k) === res(x, ri)) continue;
+        options.push({ ri, ch, x, base: s });
+      }
     }
     if (!options.length) return null;
     let bestIdx = 0, depthDone = 0;
@@ -996,10 +1006,16 @@ const clonePieces = (p) => JSON.parse(JSON.stringify(p));
 function cpuChoose() {
   const me = cpuColor, op = myColor, P0 = game.pieces, options = [];
   const revs = [null, ...Object.keys(P0).filter((id) => P0[id].o === me && !P0[id].rev && cpuSecret[id] !== 'K' && E.canSelfReveal(P0, id))];
+  // 自分から公開するのは、その手で能力を使うとき（公開しないとできない手、または挟んだ結果が変わる手）だけ
+  const plain = new Map(), key = (mv) => mv.id + mv.d + mv.k + JSON.stringify(mv.pos);
+  for (const mv of E.legalMoves(P0, me)) plain.set(key(mv), E.resolveMove(P0, mv, me).reveal.sort().join());
   for (const rid of revs) {
     const pcs = clonePieces(P0);
     if (rid) { pcs[rid].rev = true; pcs[rid].t = cpuSecret[rid]; }
-    for (const mv of E.legalMoves(pcs, me)) options.push({ rid, pcs, mv });
+    for (const mv of E.legalMoves(pcs, me)) {
+      if (rid && plain.has(key(mv)) && plain.get(key(mv)) === E.resolveMove(pcs, mv, me).reveal.sort().join()) continue;
+      options.push({ rid, pcs, mv });
+    }
   }
   if (!options.length) return null;
   const hidden = Object.values(P0).filter((q) => q.o === op && !q.rev).length || 1;
