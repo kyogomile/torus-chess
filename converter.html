@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>パズル変換ツール</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#121113);--ink:light-dark(#1d1a1c,#efeae6);--mute:light-dark(#6b6468,#a69ea2);--line:light-dark(#e6e0e2,#2c282b);--panel:light-dark(#f7f4f5,#1b191b);--wood:#3d2516}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Zen Kaku Gothic New",system-ui,sans-serif}
+.wrap{max-width:1000px;margin:0 auto;padding:clamp(20px,3vw,40px) max(4vw,16px)}
+h1{font:700 clamp(26px,4vw,38px)/1.1 "Cinzel",Georgia,serif;letter-spacing:.06em;margin:0}
+h1 small{display:block;font:500 16px/1.5 "Zen Kaku Gothic New",sans-serif;letter-spacing:0;color:var(--mute);margin-top:6px}
+h2{font-size:19px;margin:28px 0 10px}
+.drop{margin-top:20px;border:2px dashed var(--line);border-radius:16px;padding:28px;text-align:center;background:var(--panel)}
+.drop.over{border-color:#1fd1bf}
+.drop input{font:inherit}
+button{font:inherit;min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
+button.pri{background:var(--wood);color:#f3e3c3;border-color:var(--wood)}
+button:focus-visible{outline:3px solid #1fd1bf;outline-offset:2px}
+.note{color:var(--mute);font-size:14px}
+#summary{font-weight:700;margin:16px 0 0}
+table{width:100%;border-collapse:collapse;margin-top:10px}
+td{border-top:1px solid var(--line);padding:12px 8px;vertical-align:top}
+td:first-child{width:150px}
+.err{color:light-dark(#b0233a,#ff8a9e);font-size:14px}.wrn{color:light-dark(#8a5a00,#f3c35b);font-size:14px}.okk{color:light-dark(#11887d,#3fd8c6);font-size:14px}
+.mb{display:grid;grid-template-columns:repeat(5,24px);gap:2px;background:#3a2213;padding:4px;border-radius:6px;width:max-content}
+.mb i{width:24px;height:24px;display:grid;place-items:center;border-radius:2px}.mb i.lt{background:#ecd8b2}.mb i.dk{background:#c0905f}
+.mb b{width:19px;height:19px;border-radius:50%;display:grid;place-items:center;font:700 10px/1 "Cinzel",Georgia,serif}
+.mb b.w{background:#f3e9d6;color:#3d2516}.mb b.b{background:#2a2522;color:#efe2c6}.mb b.lv{box-shadow:0 0 0 2px #1fd1bf}
+textarea{width:100%;min-height:260px;font:13px/1.5 ui-monospace,Menlo,monospace;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);padding:12px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:10px 0}
+.spec{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px 20px}
+.spec table td{padding:6px 8px;font-size:15px}.spec table td:first-child{width:auto;white-space:nowrap;font-weight:700}
+code{font-family:ui-monospace,Menlo,monospace;background:var(--panel);border:1px solid var(--line);border-radius:5px;padding:0 4px}
+@media(max-width:600px){td:first-child{width:auto}tr{display:grid}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>TORUS CHESS<small>パズル変換ツール：Excel の問題シートを puzzles.json にする</small></h1>
+
+  <div class="drop" id="drop">
+    <p><b>問題を書いた Excel（.xlsx）をここにドロップ</b><br><span class="note">または</span></p>
+    <input type="file" id="file" accept=".xlsx">
+    <p class="note" id="fname"></p>
+  </div>
+  <p id="summary" role="status"></p>
+
+  <div id="out" hidden>
+    <h2>読み込んだ問題</h2>
+    <table><tbody id="rows"></tbody></table>
+    <h2>puzzles.json</h2>
+    <div class="row"><button class="pri" id="dl">puzzles.json をダウンロード</button><button id="cp">中身をコピー</button><span class="note" id="cpmsg"></span></div>
+    <textarea id="json" readonly aria-label="puzzles.json の中身"></textarea>
+    <p class="note">ダウンロードした puzzles.json を、GitHub のリポジトリで index.html と同じ場所にアップロードすると、ゲームのパズルに反映されます。</p>
+  </div>
+
+  <h2>Excel の書き方</h2>
+  <div class="spec">
+    <p>1シートに1問です。A列に項目名、B列に値を書きます。A列に「board」がないシートは読み飛ばします（メモ用のシートを置いても大丈夫です）。</p>
+    <table>
+      <tr><td>id</td><td>問題の番号。シートどうしで重複しないようにします</td></tr>
+      <tr><td>difficulty</td><td><code>1</code>＝EASY、<code>2</code>＝NORMAL、<code>3</code>＝HARD。パズル画面のタブ分けに使います</td></tr>
+      <tr><td>title</td><td>問題の名前</td></tr>
+      <tr><td>player</td><td>プレイヤーの色。<code>b</code>（黒）か <code>w</code>（白）</td></tr>
+      <tr><td>board</td><td>この行のすぐ下の5行×A〜E列が盤面です。プレイヤーから見て、上の行が奥の段です。空きマスは空欄にします</td></tr>
+    </table>
+    <p><b>コマの書き方：</b>1文字目が陣営（<code>w</code> 白・<code>b</code> 黒）、2文字目が種類（<code>k</code> キング・<code>p</code> パワー・<code>t</code> トーラス）。<b>1文字目を大文字にすると公開済み</b>です（例：<code>wk</code> 白の未公開キング、<code>Wt</code> 白の公開済みトーラス）。</p>
+    <p><b>答えは書かなくて大丈夫です。</b>このツールが「自分から公開＋移動1回」のすべての組み合わせを試して、1ターンで勝てる手があるかを確かめます。勝てる手が何通りあるかも表示するので、答えが1つに絞れているかの確認に使ってください。</p>
+  </div>
+</div>
+<script>
+/* トーラスチェス ルールエンジン（純粋関数）。盤は5×5、白は0行目、黒は4行目から開始。 */
+(function (root) {
+  const N = 5;
+  const DIRS = { U: [-1, 0], D: [1, 0], L: [0, -1], R: [0, 1] };
+  const other = (c) => (c === 'w' ? 'b' : 'w');
+
+  function initialPieces() {
+    const p = {};
+    for (let i = 0; i < N; i++) {
+      p['w' + i] = { id: 'w' + i, o: 'w', r: 0, c: i, rev: false };
+      p['b' + i] = { id: 'b' + i, o: 'b', r: N - 1, c: i, rev: false };
+    }
+    return p;
+  }
+
+  function grid(pieces) {
+    const g = Array.from({ length: N }, () => Array(N).fill(null));
+    for (const id in pieces) { const q = pieces[id]; g[q.r][q.c] = id; }
+    return g;
+  }
+
+  function torusLines(pieces) {
+    const rows = new Set(), cols = new Set();
+    for (const id in pieces) {
+      const q = pieces[id];
+      if (q.rev && q.t === 'T') { rows.add(q.r); cols.add(q.c); }
+    }
+    return { rows, cols };
+  }
+
+  // 1マス進めた座標。盤外かつ非トーラスなら null。
+  function step(r, c, d, wrap) {
+    const [dr, dc] = DIRS[d];
+    let nr = r + dr, nc = c + dc;
+    if (nr < 0 || nr >= N || nc < 0 || nc >= N) {
+      if (!wrap) return null;
+      nr = (nr + N) % N; nc = (nc + N) % N;
+    }
+    return [nr, nc];
+  }
+
+  const lineWraps = (tl, q, d) => (d === 'L' || d === 'R') ? tl.rows.has(q.r) : tl.cols.has(q.c);
+
+  // 1つのコマの、1方向の合法手（距離k=1,2,...）を返す。各手は動いたコマの新座標 pos を持つ。
+  function movesInDir(pieces, id, d) {
+    const q = pieces[id];
+    const tl = torusLines(pieces);
+    const wrap = lineWraps(tl, q, d);
+    const out = [];
+    const isPower = q.rev && q.t === 'P';
+    if (!isPower) {
+      let r = q.r, c = q.c, g = grid(pieces);
+      for (let k = 1; k <= N; k++) {
+        const n = step(r, c, d, wrap);
+        if (!n) break;
+        if (n[0] === q.r && n[1] === q.c) break; // 一周して元の位置に戻る
+        if (g[n[0]][n[1]]) break;
+        r = n[0]; c = n[1];
+        out.push({ id, d, k, pos: { [id]: [r, c] } });
+      }
+      return out;
+    }
+    // パワー：進行方向のコマの列を押す
+    let pos = {};
+    for (const k in pieces) pos[k] = [pieces[k].r, pieces[k].c];
+    const seen = new Set([lineKey(pos, q, d)]);
+    for (let k = 1; k <= N * N; k++) {
+      const g = Array.from({ length: N }, () => Array(N).fill(null));
+      for (const k2 in pos) g[pos[k2][0]][pos[k2][1]] = k2;
+      const chain = [id];
+      let [r, c] = pos[id];
+      let blocked = false;
+      for (;;) {
+        const n = step(r, c, d, wrap);
+        if (!n) { blocked = true; break; }
+        const occ = g[n[0]][n[1]];
+        if (occ === id) break; // 行・列が全部埋まっている→全体が回転
+        if (occ) { chain.push(occ); r = n[0]; c = n[1]; continue; }
+        break; // 空きマス
+      }
+      if (blocked) break;
+      const np = Object.assign({}, pos);
+      for (const m of chain) np[m] = step(pos[m][0], pos[m][1], d, wrap);
+      pos = np;
+      const key = lineKey(pos, q, d);
+      if (seen.has(key)) break;
+      seen.add(key);
+      const moved = {};
+      for (const m in pos) if (pos[m][0] !== pieces[m].r || pos[m][1] !== pieces[m].c) moved[m] = pos[m];
+      moved[id] = pos[id]; // 一周して元のマスに戻った場合も、動かしたコマとして扱う
+      out.push({ id, d, k, pos: moved });
+    }
+    return out;
+  }
+
+  function lineKey(pos, q, d) {
+    const horiz = d === 'L' || d === 'R';
+    const parts = [];
+    for (const m in pos) {
+      const [r, c] = pos[m];
+      if (horiz ? r === q.r : c === q.c) parts.push(m + ':' + r + ',' + c);
+    }
+    return parts.sort().join('|');
+  }
+
+  function legalMoves(pieces, color) {
+    const out = [];
+    for (const id in pieces) {
+      if (pieces[id].o !== color) continue;
+      for (const d of 'UDLR') out.push(...movesInDir(pieces, id, d));
+    }
+    return out;
+  }
+
+  function applyMove(pieces, mv) {
+    const np = {};
+    for (const id in pieces) np[id] = Object.assign({}, pieces[id]);
+    for (const id in mv.pos) { np[id].r = mv.pos[id][0]; np[id].c = mv.pos[id][1]; }
+    return np;
+  }
+
+  // mover の色のコマに挟まれている相手コマ（公開済み含む）の id 集合
+  function sandwiched(pieces, mover) {
+    const g = grid(pieces), tl = torusLines(pieces), out = new Set();
+    const owner = (id) => (id ? pieces[id].o : null);
+    const scan = (cells, circ) => {
+      const os = cells.map(owner), O = other(mover);
+      if (circ) {
+        if (os.every((x) => x === O)) return;
+        for (let i = 0; i < N; i++) {
+          if (os[i] !== O || os[(i - 1 + N) % N] === O) continue;
+          let j = i; const run = [];
+          while (os[j] === O) { run.push(cells[j]); j = (j + 1) % N; }
+          // 挟むには別々の2つのコマが必要（1つのコマが輪の両側から挟む形は無効）
+          if ((i - 1 + N) % N !== j && os[(i - 1 + N) % N] === mover && os[j] === mover) run.forEach((x) => out.add(x));
+        }
+      } else {
+        let i = 0;
+        while (i < N) {
+          if (os[i] !== O) { i++; continue; }
+          let j = i; const run = [];
+          while (j < N && os[j] === O) { run.push(cells[j]); j++; }
+          if (i - 1 >= 0 && j < N && os[i - 1] === mover && os[j] === mover) run.forEach((x) => out.add(x));
+          i = j;
+        }
+      }
+    };
+    for (let r = 0; r < N; r++) scan(g[r], tl.rows.has(r));
+    for (let c = 0; c < N; c++) scan(g.map((row) => row[c]), tl.cols.has(c));
+    return out;
+  }
+
+  // 手を指した結果：新しい配置と、新たに挟まれて公開される相手コマ
+  function resolveMove(pieces, mv, mover) {
+    const before = sandwiched(pieces, mover);
+    const np = applyMove(pieces, mv);
+    const after = sandwiched(np, mover);
+    // 新しく挟まれたコマに加え、挟まれた状態で動かされ（押され）、動いた後も挟まれている相手コマも公開する
+    const moved = new Set(Object.keys(mv.pos));
+    const reveal = [...after].filter((id) => !np[id].rev && (!before.has(id) || moved.has(id)));
+    return { pieces: np, reveal };
+  }
+
+  const revealedNonKing = (pieces, color) =>
+    Object.values(pieces).filter((q) => q.o === color && q.rev && q.t !== 'K').length;
+
+  const canSelfReveal = (pieces, id) => {
+    const q = pieces[id];
+    return !q.rev && revealedNonKing(pieces, q.o) < 3;
+  };
+
+  const posHash = (pieces, turn) =>
+    turn + '#' + Object.keys(pieces).sort().map((id) => {
+      const q = pieces[id]; return id + q.r + q.c + (q.rev ? q.t : '-');
+    }).join('');
+
+  root.TorusEngine = { N, DIRS, other, initialPieces, grid, torusLines, movesInDir, legalMoves,
+    applyMove, sandwiched, resolveMove, revealedNonKing, canSelfReveal, posHash };
+})(typeof window !== 'undefined' ? window : globalThis);
+
+</script>
+<script>
+{
+const E = window.TorusEngine, N = 5;
+const CNAME = { w: '白', b: '黒' };
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (m) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+const $ = (id) => document.getElementById(id);
+const DIRJ = { '上': 'U', '下': 'D', '左': 'L', '右': 'R' };
+function parseCoord(s) {
+  const m = /^([a-e])([1-5])$/.exec(String(s || '').trim().toLowerCase());
+  return m ? [+m[2] - 1, 'edcba'.indexOf(m[1])] : null;
+}
+function parsePuzzle(p) {
+  const errors = [], player = p.player === 'w' ? 'w' : 'b', fl = player === 'w';
+  const pieces = {}, types = {}, cnt = { w: 0, b: 0 }, kings = { w: 0, b: 0 };
+  const rows = Array.isArray(p.board) ? p.board : [];
+  if (rows.length !== N) errors.push('board は5行にしてください');
+  rows.forEach((row, sr) => {
+    const toks = String(row).trim().split(/\s+/);
+    if (toks.length !== N) errors.push(`${sr + 1}行目のマスが5つではありません`);
+    toks.slice(0, N).forEach((tk, sc) => {
+      if (tk === '.') return;
+      const m = /^([wb])([KPT])(\*)?$/.exec(tk);
+      if (!m) { errors.push(`読めない記号「${tk}」`); return; }
+      const o = m[1], id = o + (cnt[o]++), r = fl ? N - 1 - sr : sr, c = fl ? N - 1 - sc : sc;
+      types[id] = m[2]; if (m[2] === 'K') kings[o]++;
+      pieces[id] = { id, o, r, c, rev: !!m[3] }; if (m[3]) pieces[id].t = m[2];
+      if (m[3] && m[2] === 'K') errors.push('キングを公開済みにはできません');
+    });
+  });
+  for (const o of ['w', 'b']) { if (kings[o] !== 1) errors.push(`${CNAME[o]}のキングはちょうど1つにしてください`); if (cnt[o] > 5) errors.push(`${CNAME[o]}のコマが5つを超えています`); }
+  return { id: String(p.id || ''), title: String(p.title || '無題'), player, pieces, types, hints: (Array.isArray(p.hints) ? p.hints : []).map(String), solution: p.solution || null, errors };
+}
+function findPieceAt(pieces, rc) { return rc && Object.values(pieces).find((q) => q.r === rc[0] && q.c === rc[1]); }
+function boardDir(player, sd) { return player === 'w' ? ({ U: 'D', D: 'U', L: 'R', R: 'L' }[sd]) : sd; }
+function solutionPlan(pz) {
+  const s = pz.solution; if (!s) return { err: '解法（solution）がありません' };
+  const reveals = [];
+  for (const cd of s.reveal || []) { const q = findPieceAt(pz.pieces, parseCoord(cd)); if (!q || q.o !== pz.player) return { err: `公開する「${cd}」に自分のコマがありません` }; reveals.push(q.id); }
+  const m = /^\s*([a-e][1-5])\s*(上|下|左|右)\s*(\d+)\s*$/i.exec(String(s.move || ''));
+  if (!m) return { err: 'move は「c5 上 3」の形で書いてください' };
+  const q = findPieceAt(pz.pieces, parseCoord(m[1]));
+  if (!q || q.o !== pz.player) return { err: `「${m[1]}」に自分のコマがありません` };
+  return { reveals, id: q.id, d: boardDir(pz.player, DIRJ[m[2]]), k: +m[3] };
+}
+// 1ターン（自分から公開＋移動1回）で勝てる手をすべて探す。少ない公開で済む手から順に並べる
+function solvePuzzle(pz) {
+  const own = Object.keys(pz.pieces).filter((id) => pz.pieces[id].o === pz.player && !pz.pieces[id].rev && pz.types[id] !== 'K');
+  const opp = E.other(pz.player), sols = [], n = own.length;
+  const masks = Array.from({ length: 1 << n }, (_, i) => i).sort((a, b) => bits(a) - bits(b));
+  for (const mask of masks) {
+    const pieces = JSON.parse(JSON.stringify(pz.pieces)), reveals = [];
+    let ok = true;
+    for (let i = 0; i < n; i++) if (mask & (1 << i)) {
+      const id = own[i];
+      if (!E.canSelfReveal(pieces, id)) { ok = false; break; }
+      pieces[id].rev = true; pieces[id].t = pz.types[id]; reveals.push(id);
+    }
+    if (!ok) continue;
+    for (const mv of E.legalMoves(pieces, pz.player)) {
+      const res = E.resolveMove(pieces, mv, pz.player);
+      for (const id of res.reveal) { res.pieces[id].rev = true; res.pieces[id].t = pz.types[id]; }
+      if (res.reveal.some((id) => pz.types[id] === 'K') || E.revealedNonKing(res.pieces, opp) >= 4) sols.push({ reveals, id: mv.id, d: mv.d, k: mv.k });
+    }
+  }
+  return sols;
+}
+function bits(x) { let c = 0; while (x) { c += x & 1; x >>= 1; } return c; }
+const winningMoves = (sols) => new Set(sols.map((s) => s.id + s.d + s.k)).size;
+function checkPuzzle(p) {
+  const pz = parsePuzzle(p);
+  if (pz.errors.length) return pz.errors[0];
+  if (!pz.solution) return solvePuzzle(pz).length ? '' : '1ターンで勝てる手がありません';
+  return checkSolution(pz);
+}
+function checkSolution(pz) {
+  const plan = solutionPlan(pz); if (plan.err) return plan.err;
+  let pieces = JSON.parse(JSON.stringify(pz.pieces));
+  for (const id of plan.reveals) {
+    if (pz.types[id] === 'K') return 'キングは自分から公開できません';
+    if (!E.canSelfReveal(pieces, id)) return '4個目は自分から公開できません';
+    pieces[id].rev = true; pieces[id].t = pz.types[id];
+  }
+  const mv = E.movesInDir(pieces, plan.id, plan.d)[plan.k - 1];
+  if (!mv) return '解法の移動ができません（向きかマス数を確認してください）';
+  const res = E.resolveMove(pieces, mv, pz.player), opp = E.other(pz.player);
+  for (const id of res.reveal) { res.pieces[id].rev = true; res.pieces[id].t = pz.types[id]; }
+  if (!res.reveal.some((id) => pz.types[id] === 'K') && E.revealedNonKing(res.pieces, opp) < 4) return '解法の手では勝てません';
+  return '';
+}
+
+
+/* ---------- xlsx を読む（外部ライブラリなし：zip を展開して XML を読む） ---------- */
+async function unzip(buf) {
+  const dv = new DataView(buf), u8 = new Uint8Array(buf), files = {};
+  let eocd = -1;
+  for (let i = buf.byteLength - 22; i >= Math.max(0, buf.byteLength - 66000); i--) if (dv.getUint32(i, true) === 0x06054b50) { eocd = i; break; }
+  if (eocd < 0) throw new Error('xlsx ファイルとして読めませんでした');
+  const count = dv.getUint16(eocd + 10, true);
+  let p = dv.getUint32(eocd + 16, true);
+  const dec = new TextDecoder();
+  for (let n = 0; n < count; n++) {
+    if (dv.getUint32(p, true) !== 0x02014b50) break;
+    const method = dv.getUint16(p + 10, true), csize = dv.getUint32(p + 20, true);
+    const nlen = dv.getUint16(p + 28, true), xlen = dv.getUint16(p + 30, true), clen = dv.getUint16(p + 32, true), off = dv.getUint32(p + 42, true);
+    const name = dec.decode(u8.subarray(p + 46, p + 46 + nlen));
+    const lnl = dv.getUint16(off + 26, true), lxl = dv.getUint16(off + 28, true), start = off + 30 + lnl + lxl;
+    const data = u8.slice(start, start + csize);
+    files[name] = { method, data };
+    p += 46 + nlen + xlen + clen;
+  }
+  return files;
+}
+async function readText(files, name) {
+  const f = files[name]; if (!f) return null;
+  if (f.method === 0) return new TextDecoder().decode(f.data);
+  const stream = new Blob([f.data]).stream().pipeThrough(new DecompressionStream('deflate-raw'));
+  return await new Response(stream).text();
+}
+const xml = (s) => new DOMParser().parseFromString(s, 'application/xml');
+const tags = (node, name) => Array.from(node.getElementsByTagName(name));
+const colIdx = (ref) => { const m = /^([A-Z]+)(\d+)$/.exec(ref); let c = 0; for (const ch of m[1]) c = c * 26 + ch.charCodeAt(0) - 64; return [+m[2], c]; };
+async function readWorkbook(buf) {
+  const files = await unzip(buf);
+  const shared = [];
+  const ss = await readText(files, 'xl/sharedStrings.xml');
+  if (ss) for (const si of tags(xml(ss), 'si')) shared.push(tags(si, 't').filter((t) => !t.closest || !t.closest('rPh')).map((t) => t.textContent).join(''));
+  const wb = xml(await readText(files, 'xl/workbook.xml'));
+  const rels = xml(await readText(files, 'xl/_rels/workbook.xml.rels'));
+  const target = {}; for (const r of tags(rels, 'Relationship')) target[r.getAttribute('Id')] = r.getAttribute('Target');
+  const sheets = [];
+  for (const sh of tags(wb, 'sheet')) {
+    let t = target[sh.getAttribute('r:id')] || ''; t = t.startsWith('/') ? t.slice(1) : 'xl/' + t;
+    const doc = xml(await readText(files, t) || '<x/>'), cells = {};
+    for (const c of tags(doc, 'c')) {
+      const ref = c.getAttribute('r'), type = c.getAttribute('t'), v = tags(c, 'v')[0];
+      let val = null;
+      if (type === 's') val = v ? shared[+v.textContent] : null;
+      else if (type === 'inlineStr') val = tags(c, 't').map((x) => x.textContent).join('');
+      else if (v) val = v.textContent;
+      if (val !== null && val !== '') cells[ref] = String(val);
+    }
+    sheets.push({ name: sh.getAttribute('name'), cells });
+  }
+  return sheets;
+}
+
+/* ---------- シート → 問題データ ---------- */
+const LABELS = { id: 'id', title: 'title', 'タイトル': 'title', player: 'player', '手番': 'player', difficulty: 'difficulty', '難易度': 'difficulty', board: 'board', '盤面': 'board', reveal: 'reveal', '公開': 'reveal', move: 'move', '移動': 'move' };
+const COLS = 'ABCDE';
+function tokenOf(raw) {
+  const s = String(raw || '').trim();
+  if (!s || s === '.' || s === '・') return { tok: '.' };
+  const m = /^([wbWB])([kptKPT])(\*)?$/.exec(s);
+  if (!m) return { tok: null, bad: s };
+  const revealed = m[1] === m[1].toUpperCase() || !!m[3];
+  return { tok: m[1].toLowerCase() + m[2].toUpperCase() + (revealed ? '*' : '') };
+}
+function sheetToPuzzle(sh) {
+  const rows = {}, warn = [];
+  for (const ref in sh.cells) { const [r, c] = colIdx(ref); (rows[r] = rows[r] || {})[c] = sh.cells[ref]; }
+  const found = {};
+  for (const r of Object.keys(rows).map(Number).sort((a, b) => a - b)) {
+    const key = LABELS[String(rows[r][1] || '').trim().toLowerCase()] || LABELS[String(rows[r][1] || '').trim()];
+    if (key && !(key in found)) found[key] = r;
+  }
+  if (!('board' in found)) return null;
+  const val = (k) => (k in found && rows[found[k]][2] != null) ? String(rows[found[k]][2]).trim() : '';
+  const board = [];
+  for (let i = 1; i <= N; i++) {
+    const row = rows[found.board + i] || {}, toks = [];
+    for (let c = 1; c <= N; c++) { const t = tokenOf(row[c]); if (t.tok === null) { warn.push(`${COLS[c - 1]}${found.board + i} の「${t.bad}」が読めません`); toks.push('.'); } else toks.push(t.tok); }
+    board.push(toks.map((t) => t.padEnd(3)).join(' ').trimEnd());
+  }
+  let id = val('id'); if (/^\d+(\.0+)?$/.test(id)) id = String(parseInt(id, 10));
+  const draw = val('difficulty');
+  let difficulty = ({ 1: 'EASY', 2: 'NORMAL', 3: 'HARD' })[parseInt(draw, 10)] || draw.toUpperCase();
+  if (!['EASY', 'NORMAL', 'HARD'].includes(difficulty)) { warn.push(draw ? `難易度「${draw}」は 1・2・3 のどれかにしてください（2：NORMAL として出力）` : '難易度がありません（2：NORMAL として出力）'); difficulty = 'NORMAL'; }
+  const player = val('player').toLowerCase() === 'w' ? 'w' : 'b';
+  if (val('player') && !['w', 'b'].includes(val('player').toLowerCase())) warn.push('player は b か w にしてください（b として出力）');
+  const reveal = val('reveal').split(/[\s,、，]+/).map((x) => x.trim().toLowerCase()).filter(Boolean);
+  const move = val('move').replace(/\s+/g, ' ');
+  const p = { id: id || sh.name, title: val('title') || sh.name, difficulty, player, board };
+  if (move) p.solution = { reveal, move };
+  return { p, warn, sheet: sh.name };
+}
+
+function planText(pz, s) {
+  const sq = (r, c) => 'edcba'[c] + (r + 1), q = pz.pieces[s.id];
+  const sd = pz.player === 'w' ? ({ U: 'D', D: 'U', L: 'R', R: 'L' }[s.d]) : s.d;
+  const rv = s.reveals.map((id) => sq(pz.pieces[id].r, pz.pieces[id].c) + 'を公開');
+  return [...rv, `${sq(q.r, q.c)} を${({ U: '上', D: '下', L: '左', R: '右' })[sd]}へ${s.k}マス`].join('、');
+}
+/* ---------- 画面 ---------- */
+let result = [];
+function miniBoard(p) {
+  const cells = p.board.flatMap((row) => row.trim().split(/\s+/));
+  return `<div class="mb">${cells.map((t, i) => {
+    const r = Math.floor(i / 5), c = i % 5, m = /^([wb])([KPT])(\*)?$/.exec(t);
+    return `<i class="${(r + c) % 2 ? 'dk' : 'lt'}">${m ? `<b class="${m[1]}${m[3] ? ' lv' : ''}">${m[2]}</b>` : ''}</i>`;
+  }).join('')}</div>`;
+}
+function jsonText() {
+  const ps = result.filter((x) => x).map((x) => x.p);
+  const body = ps.map((p) => {
+    const lines = [`      "id": ${JSON.stringify(p.id)},`, `      "title": ${JSON.stringify(p.title)},`, `      "difficulty": ${JSON.stringify(p.difficulty)},`, `      "player": ${JSON.stringify(p.player)},`,
+      `      "board": [\n${p.board.map((r) => '        ' + JSON.stringify(r)).join(',\n')}\n      ]${p.solution ? ',' : ''}`];
+    if (p.solution) lines.push(`      "solution": ${JSON.stringify(p.solution)}`);
+    return '    {\n' + lines.join('\n') + '\n    }';
+  }).join(',\n');
+  return '{\n  "puzzles": [\n' + body + '\n  ]\n}\n';
+}
+function render() {
+  const ok = result.filter((x) => x);
+  const ids = {}; ok.forEach((x) => { ids[x.p.id] = (ids[x.p.id] || 0) + 1; });
+  const levels = ['EASY', 'NORMAL', 'HARD'].map((lv) => `${lv} ${ok.filter((x) => x.p.difficulty === lv).length}問`).join('　');
+  let errCount = 0;
+  const rows = result.map((x, i) => {
+    if (!x) return '';
+    const errs = [], bad = checkPuzzle(x.p);
+    if (bad) errs.push(bad);
+    let info = '';
+    if (!bad) { const pz = parsePuzzle(x.p), sols = solvePuzzle(pz), n = winningMoves(sols); info = `<div class="okk">✓ 1ターンで勝てる手：${n}通り（例：${esc(planText(pz, sols[0]))}）</div>`; }
+    if (ids[x.p.id] > 1) errs.push(`id「${x.p.id}」がほかのシートと重複しています`);
+    if (errs.length) errCount++;
+    return `<tr><td>${miniBoard(x.p)}</td><td><b>${esc(x.p.title)}</b><div class="note">シート「${esc(x.sheet)}」・id ${esc(x.p.id)}・${x.p.difficulty}・${CNAME[x.p.player]}の番</div>
+      ${errs.map((e) => `<div class="err">✕ ${esc(e)}</div>`).join('')}${x.warn.map((e) => `<div class="wrn">！ ${esc(e)}</div>`).join('')}${info}</td></tr>`;
+  }).join('');
+  $('out').hidden = !ok.length;
+  $('summary').textContent = ok.length ? `${ok.length}問を読み込みました（${levels}）。${errCount ? `${errCount}問にエラーがあります。` : 'すべて1ターンで勝てることを確認しました。'}` : '問題のシートが見つかりませんでした。A列に「board」と書いた行があるシートを問題として読みます。';
+  $('rows').innerHTML = rows;
+  $('json').value = ok.length ? jsonText() : '';
+}
+async function handle(file) {
+  $('summary').textContent = '読み込み中…'; $('out').hidden = true;
+  try {
+    const sheets = await readWorkbook(await file.arrayBuffer());
+    result = sheets.map(sheetToPuzzle);
+    $('fname').textContent = file.name; render();
+  } catch (e) { $('summary').textContent = '読み込めませんでした：' + (e && e.message || e); }
+}
+$('file').onchange = (e) => { if (e.target.files[0]) handle(e.target.files[0]); };
+const dz = $('drop');
+dz.ondragover = (e) => { e.preventDefault(); dz.classList.add('over'); };
+dz.ondragleave = () => dz.classList.remove('over');
+dz.ondrop = (e) => { e.preventDefault(); dz.classList.remove('over'); if (e.dataTransfer.files[0]) handle(e.dataTransfer.files[0]); };
+$('dl').onclick = () => {
+  const url = URL.createObjectURL(new Blob([$('json').value], { type: 'application/json' }));
+  const a = document.createElement('a'); a.href = url; a.download = 'puzzles.json'; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+};
+$('cp').onclick = async () => { try { await navigator.clipboard.writeText($('json').value); $('cpmsg').textContent = 'コピーしました'; } catch (e) { $('json').select(); $('cpmsg').textContent = '選択しました。Ctrl+C でコピーしてください'; } };
+}
+
+</script>
+</body>
+</html>
