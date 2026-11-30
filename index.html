@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ja">
+<html lang="ja" data-theme="dark">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -107,6 +107,11 @@ input{font:inherit;font-size:16px;min-height:44px;padding:0 12px;border-radius:1
 .ranklist .rk{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-weight:700;background:var(--line);flex:none}
 .ranklist li:nth-child(1) .rk{background:#e8c04a;color:#3a2a00}.ranklist li:nth-child(2) .rk{background:#c9ccd2;color:#25282d}.ranklist li:nth-child(3) .rk{background:#c98a52;color:#2e1a08}
 .ranklist .rn{flex:1;overflow-wrap:anywhere}.ranklist .rb{font-weight:700;white-space:nowrap}
+.lvrow{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;width:100%;margin-top:8px}
+.lvbtn{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 16px;min-height:46px;font-weight:700;font-size:14px;letter-spacing:0;color:light-dark(#3d2516,#f0dcb8);background:light-dark(#fff,#241f1c);border:2px solid light-dark(#3d2516,#b08a5e);border-radius:12px;box-shadow:0 3px 0 light-dark(#3d2516,#7a5a3a);cursor:pointer;transition:transform .1s,box-shadow .1s,background .15s}
+.lvbtn i{font-style:normal;font-size:12px;letter-spacing:3px;opacity:.75}
+.lvbtn:hover{background:light-dark(#3d2516,#b08a5e);color:light-dark(#f3e3c3,#1b1410)}
+.lvbtn:active{transform:translateY(3px);box-shadow:0 0 0 transparent}
 .legend{display:flex;flex-wrap:wrap;gap:6px 16px;margin:10px 4px 0;font-size:13px;color:var(--mute)}
 .legend span{display:inline-flex;align-items:center;gap:6px}
 .legend i{width:16px;height:16px;border-radius:3px;display:inline-grid;place-items:center;background:#e7d1a8}
@@ -832,7 +837,7 @@ function renderHome() {
   $('home').innerHTML = `<div class="homegrid">
     <button class="hcard" id="go-online"><span class="hic">⚔</span><b>オンライン対戦</b><span>部屋を作って友達や誰かと対戦</span></button>
     <button class="hcard" id="go-puzzle"><span class="hic">◈</span><b>パズル</b><span>1ターンで勝つ手を探そう（クリア ${cleared}/${puzzles.length}）</span></button>
-    <div class="hcard cpu"><span class="hic">♟</span><b>CPU戦</b><span>通信なしでCPUと対戦。強さを選んでください（HARDは数手先まで読みます）</span><div class="row"><button id="cpu-easy">EASY</button><button id="cpu-normal">NORMAL</button><button class="pri" id="cpu-hard">HARD</button></div></div>
+    <div class="hcard cpu"><span class="hic">♟</span><b>CPU戦</b><span>通信なしでCPUと対戦。強さを選んでください</span><div class="lvrow"><button class="lvbtn" id="cpu-easy">EASY<i>●○○</i></button><button class="lvbtn" id="cpu-normal">NORMAL<i>●●○</i></button><button class="lvbtn" id="cpu-hard">HARD<i>●●●</i></button></div></div>
     <div class="hcard off" aria-disabled="true"><span class="hic">✎</span><b>チュートリアル</b><span>準備中</span></div>
   </div>`;
   $('go-online').onclick = () => renderNameScreen();
