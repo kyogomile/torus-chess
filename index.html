@@ -100,6 +100,13 @@ input{font:inherit;font-size:16px;min-height:44px;padding:0 12px;border-radius:1
 .pst{font-size:13px;color:var(--mute);border:1px solid var(--line);border-radius:99px;padding:2px 10px}.pst.on{background:#11887d;border-color:#11887d;color:#fff}
 .hints{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin-bottom:12px}.hints ul{margin:6px 0 0;padding-left:20px}
 .tabs{display:flex;gap:6px;margin:8px 0 4px;flex-wrap:wrap}.tab{min-width:110px;font-weight:700;letter-spacing:.06em;display:inline-flex;gap:8px;align-items:center;justify-content:center}.tab span{font-weight:500;font-size:13px;color:var(--mute)}.tab.on{background:var(--board);color:#f3e3c3;border-color:var(--board)}.tab.on span{color:#d9c4a0}
+.rank h2{font-size:20px}
+.ranklist{list-style:none;margin:10px 0;padding:0;display:grid;gap:6px}
+.ranklist li{display:flex;align-items:center;gap:12px;padding:8px 12px;border-radius:10px;background:var(--bg);border:1px solid var(--line)}
+.ranklist li.me{border-color:#ffd23f;box-shadow:inset 0 0 0 1px #ffd23f}
+.ranklist .rk{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-weight:700;background:var(--line);flex:none}
+.ranklist li:nth-child(1) .rk{background:#e8c04a;color:#3a2a00}.ranklist li:nth-child(2) .rk{background:#c9ccd2;color:#25282d}.ranklist li:nth-child(3) .rk{background:#c98a52;color:#2e1a08}
+.ranklist .rn{flex:1;overflow-wrap:anywhere}.ranklist .rb{font-weight:700;white-space:nowrap}
 .legend{display:flex;flex-wrap:wrap;gap:6px 16px;margin:10px 4px 0;font-size:13px;color:var(--mute)}
 .legend span{display:inline-flex;align-items:center;gap:6px}
 .legend i{width:16px;height:16px;border-radius:3px;display:inline-grid;place-items:center;background:#e7d1a8}
@@ -710,7 +717,7 @@ function hostRoom(existing, opts) {
   mode = 'p2p'; myColor = 'w';
   myRound = existing ? (existing.game.round || 0) : null;
   if (existing) { code = existing.code; game = existing.game; mySecret = existing.mySecret; setupOrder = existing.order || setupOrder; }
-  else { code = makeCode(); game = newGame({ code }); mySecret = null; setupOrder = ['P', 'T', 'K', 'T', 'P']; }
+  else { code = makeCode(); game = newGame({ code, names: { w: myName() } }); mySecret = null; setupOrder = ['P', 'T', 'K', 'T', 'P']; }
   save(); showGame(); setConn('部屋を準備中…');
   peer = new Peer(PREFIX + code);
   peer.on('open', () => { setConn(conn && conn.open ? '接続中' : '相手を待っています'); if (opts.pub && game && game.status === 'waiting') setPublicRoom({ code, name: opts.nick || '' }); });
@@ -753,6 +760,8 @@ function wire(c) {
       if (game && (game.rev_ || 0) > (m.game.rev_ || 0)) { send({ t: 'state', game }); return; }
       const ng = JSON.parse(JSON.stringify(m.game));
       let lost = false;
+      if (game && game.names) for (const c of ['w', 'b']) if (game.names[c] !== undefined && !(ng.names && ng.names[c] !== undefined)) { ng.names = Object.assign({}, ng.names, { [c]: game.names[c] }); lost = true; }
+      if (ng.names) for (const c of ['w', 'b']) if (ng.names[c] !== undefined) ng.names[c] = cleanName(ng.names[c]);
       if (game && game.secrets && (game.round || 0) === (ng.round || 0)) for (const c of ['w', 'b']) if (game.secrets[c] && !(ng.secrets && ng.secrets[c])) { ng.secrets = Object.assign({}, ng.secrets, { [c]: game.secrets[c] }); lost = true; }
       if (game && game.ready && ng.ready && (game.round || 0) === (ng.round || 0)) for (const c of ['w', 'b']) if (game.ready[c] && !ng.ready[c]) { ng.ready[c] = true; lost = true; }
       game = ng;
@@ -777,7 +786,7 @@ function lobbyStart() {
   p.on('open', () => { lob.isHost = true; lob.state = ''; lob.rooms = {}; if (myPublic) lob.rooms[myPublic.code] = Object.assign({ at: Date.now() }, myPublic); lobbyPublish(); });
   p.on('connection', (c) => {
     lob.conns.push(c);
-    c.on('open', () => { try { c.send({ t: 'rooms', rooms: lobbyList() }); } catch (e) {} });
+    c.on('open', () => { try { c.send({ t: 'rooms', rooms: lobbyList() }); c.send({ t: 'rank', recs: rankList() }); } catch (e) {} });
     c.on('data', lobbyHostMsg);
     c.on('close', () => { lob.conns = lob.conns.filter((x) => x !== c); });
   });
@@ -787,8 +796,11 @@ function lobbyJoin() {
   const p = new Peer(); lob.peer = p;
   p.on('open', () => {
     const c = p.connect(LOBBY_ID, { reliable: true }); lob.conn = c;
-    c.on('open', () => { lob.state = ''; if (myPublic) c.send({ t: 'reg', room: myPublic }); if (!mode && screen === 'lobby') renderLobby(); });
-    c.on('data', (msg) => { if (msg && msg.t === 'rooms' && Array.isArray(msg.rooms)) { lob.list = cleanRooms(msg.rooms); if (!mode && screen === 'lobby') renderLobby(); } });
+    c.on('open', () => { lob.state = ''; if (myPublic) c.send({ t: 'reg', room: myPublic }); try { c.send({ t: 'recs', recs: rankList() }); } catch (e) {} if (!mode && screen === 'lobby') renderLobby(); });
+    c.on('data', (msg) => {
+      if (msg && msg.t === 'rooms' && Array.isArray(msg.rooms)) { lob.list = cleanRooms(msg.rooms); if (!mode && screen === 'lobby') renderLobby(); }
+      if (msg && msg.t === 'rank' && Array.isArray(msg.recs)) { mergeRecs(msg.recs.slice(0, 60)); if (!mode && screen === 'lobby') renderLobby(); }
+    });
     c.on('close', lobbyRetry);
   });
   p.on('error', (e) => { if (e.type === 'peer-unavailable' || e.type === 'network' || e.type === 'server-error') lobbyRetry(); });
@@ -799,6 +811,7 @@ function lobbyHostMsg(msg) {
   if (!msg) return;
   if (msg.t === 'reg' && msg.room && /^[A-Z0-9]{6}$/.test(msg.room.code)) { lob.rooms[msg.room.code] = { code: msg.room.code, name: String(msg.room.name || '').slice(0, 16), at: Date.now() }; lobbyPublish(); }
   if (msg.t === 'unreg' && typeof msg.code === 'string') { delete lob.rooms[msg.code]; lobbyPublish(); }
+  if (msg.t === 'recs' && Array.isArray(msg.recs)) { mergeRecs(msg.recs.slice(0, 60)); shareRank(); }
 }
 function lobbyList() { const now = Date.now(); for (const k in lob.rooms) if (now - lob.rooms[k].at > 60000) delete lob.rooms[k]; return Object.values(lob.rooms).sort((a, b) => b.at - a.at).slice(0, 30); }
 function lobbyPublish() { const rooms = lobbyList(); lob.list = rooms; for (const c of lob.conns) if (c.open) { try { c.send({ t: 'rooms', rooms }); } catch (e) {} } if (!mode && screen === 'lobby') renderLobby(); }
@@ -822,7 +835,7 @@ function renderHome() {
     <div class="hcard cpu"><span class="hic">♟</span><b>CPU戦</b><span>通信なしでCPUと対戦。強さを選んでください（HARDは数手先まで読みます）</span><div class="row"><button id="cpu-easy">EASY</button><button id="cpu-normal">NORMAL</button><button class="pri" id="cpu-hard">HARD</button></div></div>
     <div class="hcard off" aria-disabled="true"><span class="hic">✎</span><b>チュートリアル</b><span>準備中</span></div>
   </div>`;
-  $('go-online').onclick = () => renderLobby();
+  $('go-online').onclick = () => renderNameScreen();
   $('go-puzzle').onclick = () => showPuzzleList();
   $('cpu-easy').onclick = () => startCpu('easy');
   $('cpu-normal').onclick = () => startCpu('normal');
@@ -1093,8 +1106,83 @@ function scheduleCpu() {
   }, cpuLevel === 'hard' ? 350 : 700);
 }
 
+
+/* ---------- 名前（オンライン対戦で相手に表示する） ---------- */
+const NAME_MAX = 12;
+const cleanName = (s) => Array.from(String(s ?? '').replace(/[\u0000-\u001f\u007f]/g, '').trim()).slice(0, NAME_MAX).join('');
+const myName = () => cleanName(store.get('torus-name') || '');
+const shownName = (n) => cleanName(n) || 'unknown';
+function renderNameScreen() {
+  screen = 'name'; mode = null; game = null; showSection('lobby');
+  $('lobby').innerHTML = `<div class="lobby"><div class="card">
+    <div class="row" style="justify-content:space-between"><h2 style="margin:0">オンライン対戦</h2><button id="nm-home">ホームへ</button></div>
+    <p>対戦相手に表示する名前を決めてください。</p>
+    <form id="nmform" class="row"><input id="nmin" maxlength="${NAME_MAX * 2}" placeholder="名前（${NAME_MAX}文字まで）" aria-label="名前" style="width:16em;text-transform:none" value="${esc(myName())}">
+      <button class="pri" type="submit">決定</button></form>
+    <p class="note" id="nmcount"></p>
+    <div class="row"><button id="nmnone">名前を設定しない（unknown と表示）</button></div>
+  </div></div>`;
+  const inp = $('nmin'), count = () => { const n = Array.from(inp.value.trim()).length; $('nmcount').textContent = n > NAME_MAX ? `${NAME_MAX}文字までです（いま${n}文字）` : `${n} / ${NAME_MAX}文字`; };
+  inp.oninput = count; count(); inp.focus();
+  $('nmform').onsubmit = (e) => { e.preventDefault(); if (Array.from(inp.value.trim()).length > NAME_MAX) { count(); return; } store.set('torus-name', cleanName(inp.value)); renderLobby(); };
+  $('nmnone').onclick = () => { store.set('torus-name', ''); renderLobby(); };
+  $('nm-home').onclick = renderHome;
+}
+const oppName = () => mode === 'cpu' ? 'CPU' : game && game.names ? shownName(game.names[E.other(myColor)]) : '…';
+
+
+/* ---------- 連勝ランキング（サーバーなし：各自の記録をロビーで見せ合い、受け取った一覧を各端末にも保存する） ---------- */
+let rankOpen = false;
+const myPid = (() => { let p = store.get('torus-pid'); if (!/^[a-z0-9]{8,40}$/.test(p || '')) { p = Math.random().toString(36).slice(2, 10) + Date.now().toString(36); store.set('torus-pid', p); } return p; })();
+function myRecord() { const r = store.get('torus-streak') || {}; return { pid: myPid, name: myName(), best: +r.best || 0, cur: +r.cur || 0, at: +r.at || 0 }; }
+const cleanRec = (r) => r && /^[a-z0-9]{8,40}$/.test(r.pid) ? { pid: r.pid, name: cleanName(r.name), best: Math.max(0, Math.min(9999, parseInt(r.best, 10) || 0)), at: +r.at || 0 } : null;
+function mergeRecs(list) {
+  const cache = {}; for (const r of store.get('torus-rank') || []) { const c = cleanRec(r); if (c) cache[c.pid] = c; }
+  let changed = false;
+  for (const raw of list) {
+    const r = cleanRec(raw); if (!r || (r.best < 1 && r.pid !== myPid)) continue;
+    const o = cache[r.pid];
+    if (!o || r.best > o.best || (r.best === o.best && r.at > o.at) || (r.at === o.at && r.name !== o.name && r.best >= o.best)) { cache[r.pid] = r; changed = true; }
+  }
+  const top = Object.values(cache).filter((r) => r.best > 0).sort((a, b) => b.best - a.best || a.at - b.at).slice(0, 50);
+  store.set('torus-rank', top);
+  return changed;
+}
+function rankList() { mergeRecs([myRecord()]); return (store.get('torus-rank') || []).map(cleanRec).filter(Boolean); }
+function shareRank() {
+  const recs = rankList();
+  if (lob.isHost) { for (const c of lob.conns) if (c.open) { try { c.send({ t: 'rank', recs }); } catch (e) {} } }
+  else if (lob.conn && lob.conn.open) { try { lob.conn.send({ t: 'recs', recs }); } catch (e) {} }
+  if (!mode && screen === 'lobby') renderLobby();
+}
+// オンライン対戦が終わったら、自分の連勝を更新する（1局につき1回だけ）
+function noteResult() {
+  if (mode !== 'p2p' || !game || game.status !== 'ended' || !myColor) return;
+  const key = code + ':' + (game.round || 0) + ':' + myColor, done = store.get('torus-results') || [];
+  if (done.includes(key)) return;
+  store.set('torus-results', done.concat(key).slice(-200));
+  if (game.winner === 'draw') return;
+  const r = store.get('torus-streak') || { best: 0, cur: 0, at: 0 };
+  if (game.winner === myColor) { r.cur = (r.cur || 0) + 1; if (r.cur > (r.best || 0)) { r.best = r.cur; r.at = Date.now(); } }
+  else r.cur = 0;
+  store.set('torus-streak', r);
+  shareRank();
+}
+function rankHTML() {
+  const me = myRecord();
+  if (!rankOpen) return `<div class="card rank"><div class="row" style="justify-content:space-between"><h2 style="margin:0">連勝ランキング</h2><button id="rank-open">ランキングを表示</button></div>
+    <p class="note">あなたの最高連勝：<b>${me.best}</b>（いま ${me.cur}連勝中）</p></div>`;
+  const list = rankList().slice(0, 10);
+  return `<div class="card rank"><h2 style="margin:0 0 8px">連勝ランキング</h2>
+    <p class="note">あなたの最高連勝：<b>${me.best}</b>（いま ${me.cur}連勝中）</p>
+    ${list.length ? `<ol class="ranklist">${list.map((r, i) => `<li class="${r.pid === myPid ? 'me' : ''}"><span class="rk">${i + 1}</span><span class="rn">${esc(shownName(r.name))}${r.pid === myPid ? '（あなた）' : ''}</span><span class="rb">${r.best}連勝</span></li>`).join('')}</ol>` : '<p class="note">まだ記録がありません。オンライン対戦で勝つと載ります。</p>'}
+    <p class="note">ランキングは、このサイトを開いている人どうしで記録を見せ合って作っています。</p>
+    <div class="row"><button id="rank-close">閉じる</button></div></div>`;
+}
+
 /* ---------- ロビー ---------- */
 function renderLobby() {
+  const keepCode = $('codein') ? $('codein').value : '', keepPriv = $('priv') ? $('priv').checked : null;
   screen = 'lobby'; showSection('lobby');
   const saves = store.keys().map((k) => store.get(k)).filter((s) => s && s.game).sort((a, b) => b.at - a.at).slice(0, 6);
   $('lobby').innerHTML = `
@@ -1102,7 +1190,7 @@ function renderLobby() {
     <div class="card">
       <div class="row" style="justify-content:space-between"><h2 style="margin:0">オンライン対戦</h2><button id="lb-home">ホームへ</button></div>
       <p class="note">アカウント不要。部屋を作るとロビーに公開されます。友達だけと遊ぶときは「公開しない」にチェックを付けて、コードを送ってください。</p>
-      <div class="row"><input id="nick" maxlength="16" placeholder="表示名（任意）" aria-label="表示名" style="width:12em;text-transform:none" value="${esc(store.get('torus-nick') || '')}"></div>
+      <div class="row"><span>あなたの名前：<b>${esc(shownName(myName()))}</b></span><button id="nmchange">名前を変える</button></div>
       <label class="chk"><input type="checkbox" id="priv"${store.get('torus-priv') ? ' checked' : ''}> 公開しない（コードを知っている友達だけが入れる）</label>
       <div class="row"><button class="pri" id="create">部屋を作る</button></div>
       <h3 style="font-size:16px;margin:16px 0 0">公開中の部屋</h3>
@@ -1111,15 +1199,20 @@ function renderLobby() {
       ${saves.length ? `<h3 style="font-size:16px;margin:16px 0 0">この端末の対局</h3><div class="list">${saves.map((s) => `<div class="item"><span><b>${esc(s.code)}</b> ・ ${CNAME[s.myColor] || ''} ・ ${esc(statusText(s.game, s.myColor))}</span><span class="row"><button data-resume="${esc(s.code + '-' + s.myColor)}">再開</button><button data-del="${esc(s.code + '-' + s.myColor)}" aria-label="削除">×</button></span></div>`).join('')}</div>` : ''}
       <p class="note" id="flash"></p>
     </div>
+    ${rankHTML()}
   </div>`;
+  { const ro = $('rank-open'), rc = $('rank-close'); if (ro) ro.onclick = () => { rankOpen = true; renderLobby(); }; if (rc) rc.onclick = () => { rankOpen = false; renderLobby(); }; }
   $('create').onclick = () => {
-    const nick = ($('nick').value || '').trim().slice(0, 16), priv = $('priv').checked;
-    store.set('torus-nick', nick); store.set('torus-priv', priv);
+    const nick = myName(), priv = $('priv').checked;
+    store.set('torus-priv', priv);
     hostRoom(null, { pub: !priv, nick });
   };
   $('lobby').querySelectorAll('[data-joinpub]').forEach((b) => b.onclick = () => joinRoom(b.dataset.joinpub));
   $('joincode').onclick = () => joinRoom($('codein').value);
+  if (keepCode) $('codein').value = keepCode;
+  if (keepPriv !== null) $('priv').checked = keepPriv;
   $('lb-home').onclick = renderHome;
+  $('nmchange').onclick = renderNameScreen;
   $('lobby').querySelectorAll('[data-resume]').forEach((b) => b.onclick = () => {
     const s = store.get('torus-save-' + b.dataset.resume); if (!s) return;
     if (s.myColor === 'w') hostRoom(s); else joinRoom(s.code, s);
@@ -1163,6 +1256,8 @@ async function afterChange() {
       const first = game.first || (Math.random() < 0.5 ? 'w' : 'b');
       await commit({ status: 'playing', turn: first, log: addLog('対局開始。先手は' + CNAME[first]) }); return;
     }
+    if (mode === 'p2p' && myColor && conn && conn.open && (game.names || {})[myColor] !== myName()) { await commit({ names: { [myColor]: myName() } }); return; }
+    if (game.status === 'ended' && mode === 'p2p') noteResult();
     if (game.status === 'ended' && mode === 'p2p' && mySecret && !(game.secrets && game.secrets[myColor])) { await commit({ secrets: { [myColor]: mySecret } }); return; }
     if (game.status !== 'playing' || game.turn !== act) return;
     const sec = secretsFor(act);
@@ -1417,7 +1512,7 @@ function playLastMove() {
 function sideCard(c) {
   const n = E.revealedNonKing(game.pieces, c);
   const list = Object.values(game.pieces).filter((q) => q.o === c && q.rev).map((q) => NAME[q.t]).join('・') || 'なし';
-  const who = mode === 'local' ? '' : (c === myColor ? 'あなた' : mode === 'cpu' ? 'CPU' : '相手');
+  const who = mode === 'local' ? '' : c === myColor ? (mode === 'p2p' ? `あなた（${esc(shownName(myName()))}）` : 'あなた') : mode === 'cpu' ? 'CPU' : esc(oppName());
   const revd = Object.values(game.pieces).filter((q) => q.o === c && q.rev);
   const dots = Array.from({ length: 5 }, (_, i) => revd[i] ? `<i class="on">${revd[i].t}</i>` : '<i></i>').join('');
   return `<div class="card"><b>${CNAME[c]}　${who}</b><div class="dots" aria-label="公開${revd.length}個">${dots}</div><div class="note">公開 ${revd.length}/5：${esc(list)}</div></div>`;
@@ -1487,7 +1582,7 @@ function turnInfo() {
   if (mode === 'local') return { cls: 'mine', big: `${CNAME[game.turn]}の番`, small: role(game.turn) };
   if (mode === 'p2p' && !(conn && conn.open)) return { cls: 'wait', big: '接続待ち', small: `あなたは${role(v)}` };
   if (mode === 'cpu' && game.turn !== v) return { cls: 'theirs', big: 'CPUの番', small: '考えています…' };
-  return game.turn === v ? { cls: 'mine', big: 'あなたの番', small: `あなたは${role(v)}` } : { cls: 'theirs', big: '相手の番', small: `あなたは${role(v)}` };
+  return game.turn === v ? { cls: 'mine', big: 'あなたの番', small: `あなたは${role(v)}・対戦相手：${oppName()}` } : { cls: 'theirs', big: `${oppName()}の番`, small: `あなたは${role(v)}` };
 }
 function actHTML() {
   if (game.status !== 'playing' || !canAct()) return '';
@@ -1500,7 +1595,7 @@ function actHTML() {
     <button class="pri" data-act="ok" ${pv ? '' : 'disabled'}>確定</button><button data-act="cancel">取消</button></div>`;
 }
 function renderGame() {
-  const head = mode === 'cpu' ? `CPU戦（${CPU_LABEL[cpuLevel]}）` : mode === 'p2p' ? `部屋 <b>${esc(code)}</b>　<span class="note" id="connstate">${esc(connState)}</span>` : mode === 'puzzle' ? `パズル ${levelOf(puzzles[pIndex])} ${tabList(levelOf(puzzles[pIndex])).indexOf(pIndex) + 1}　<b>${esc(P.title)}</b>` : 'この端末で対戦中';
+  const head = mode === 'cpu' ? `CPU戦（${CPU_LABEL[cpuLevel]}）` : mode === 'p2p' ? `部屋 <b>${esc(code)}</b>　対戦相手：<b>${esc(oppName())}</b>　<span class="note" id="connstate">${esc(connState)}</span>` : mode === 'puzzle' ? `パズル ${levelOf(puzzles[pIndex])} ${tabList(levelOf(puzzles[pIndex])).indexOf(pIndex) + 1}　<b>${esc(P.title)}</b>` : 'この端末で対戦中';
   if (!game) { $('game').innerHTML = `<div class="row" style="justify-content:space-between;margin-bottom:12px"><span>${head}</span><button id="leave">ロビーへ</button></div><div class="card"><p class="status">部屋に接続しています…</p><p class="note" id="flash"></p></div>`; $('leave').onclick = leave; return; }
   const ti = turnInfo();
   const log = game.log || [];
