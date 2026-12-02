@@ -24,6 +24,8 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Zen Kaku Goth
 h1{font-size:clamp(30px,5vw,44px);line-height:1.05;margin:0;font-weight:900;letter-spacing:.02em}
 h2{font-size:20px;margin:0 0 10px}
 .sub{color:var(--mute);margin:6px 0 0}
+.sub:has(#conn:empty){display:none}
+.kicker{margin:0 0 6px;font-size:13px;font-weight:700;letter-spacing:.42em;color:var(--mute)}
 button{font:inherit;min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
 button:focus-visible,input:focus-visible{outline:3px solid var(--tor);outline-offset:2px}
 button.pri{background:var(--board);color:#fff;border-color:var(--board)}
@@ -199,8 +201,8 @@ body.abyss-bg{background:radial-gradient(ellipse at 50% -10%,#3a2258 0%,#1d1028 
 </head>
 <body>
 <header class="band wrap">
+  <p class="kicker">トーラスチェス</p>
   <h1 class="logo">TORUS CHESS</h1>
-  <p class="sub">トーラスチェス ― 端がつながる5×5の盤で、相手のキングを暴く2人対戦ゲーム</p>
 </header>
 
 <main class="band wrap" style="padding-top:0">
@@ -1140,10 +1142,10 @@ function lobbyJoin() {
   const p = new Peer(); lob.peer = p;
   p.on('open', () => {
     const c = p.connect(LOBBY_ID, { reliable: true }); lob.conn = c;
-    c.on('open', () => { lob.state = ''; if (myPublic) c.send({ t: 'reg', room: myPublic }); try { c.send({ t: 'recs', recs: rankList() }); } catch (e) {} if (!mode && screen === 'lobby') renderLobby(); });
+    c.on('open', () => { lob.state = ''; if (myPublic) c.send({ t: 'reg', room: myPublic }); try { c.send({ t: 'recs', recs: rankList() }); } catch (e) {} refreshLobbyView(); });
     c.on('data', (msg) => {
-      if (msg && msg.t === 'rooms' && Array.isArray(msg.rooms)) { lob.list = cleanRooms(msg.rooms); if (!mode && screen === 'lobby') renderLobby(); }
-      if (msg && msg.t === 'rank' && Array.isArray(msg.recs)) { mergeRecs(msg.recs.slice(0, 60)); if (!mode && screen === 'lobby') renderLobby(); }
+      if (msg && msg.t === 'rooms' && Array.isArray(msg.rooms)) { lob.list = cleanRooms(msg.rooms); refreshLobbyView(); }
+      if (msg && msg.t === 'rank' && Array.isArray(msg.recs)) { mergeRecs(msg.recs.slice(0, 60)); refreshLobbyView(); }
     });
     c.on('close', lobbyRetry);
   });
@@ -1158,7 +1160,7 @@ function lobbyHostMsg(msg) {
   if (msg.t === 'recs' && Array.isArray(msg.recs)) { mergeRecs(msg.recs.slice(0, 60)); shareRank(); }
 }
 function lobbyList() { const now = Date.now(); for (const k in lob.rooms) if (now - lob.rooms[k].at > 60000) delete lob.rooms[k]; return Object.values(lob.rooms).sort((a, b) => b.at - a.at).slice(0, 30); }
-function lobbyPublish() { const rooms = lobbyList(); lob.list = rooms; for (const c of lob.conns) if (c.open) { try { c.send({ t: 'rooms', rooms }); } catch (e) {} } if (!mode && screen === 'lobby') renderLobby(); }
+function lobbyPublish() { const rooms = lobbyList(); lob.list = rooms; for (const c of lob.conns) if (c.open) { try { c.send({ t: 'rooms', rooms }); } catch (e) {} } refreshLobbyView(); }
 function setPublicRoom(room) {
   const prev = myPublic; myPublic = room;
   if (lob.isHost) { if (prev) delete lob.rooms[prev.code]; if (room) lob.rooms[room.code] = Object.assign({ at: Date.now() }, room); lobbyPublish(); }
@@ -1501,7 +1503,7 @@ function setNG(lines) { NG = [...new Set(lines.map((l) => l.trim()).filter((l) =
 setNG(["しね", "死ね", "氏ね", "ころす", "殺す", "ころしてやる", "きえろ", "消えろ", "くたばれ", "うざい", "きもい", "ぶす", "ばか", "あほ", "くず", "ごみ", "ざこ", "のうなし", "むのう", "無能", "低能", "ていのう", "きちがい", "気違い", "基地外", "がいじ", "池沼", "ちしょう", "かたわ", "めくら", "つんぼ", "しな人", "しなじん", "支那", "ほも", "おかま", "れずび", "ぶらく", "ひにん", "にがー", "nigger", "nigga", "faggot", "fag", "retard", "tranny", "chink", "kike", "ちんこ", "ちんぽ", "ちんちん", "まんこ", "おまんこ", "せっくす", "えっち", "えろ", "おっぱい", "ぱいぱん", "ふぇら", "くんに", "なかだし", "中出し", "しゃせい", "射精", "せいえき", "精液", "おなにー", "れいぷ", "強姦", "ごうかん", "ちかん", "痴漢", "売春", "ばいしゅん", "援交", "えんこう", "ぱぱかつ", "av女優", "sex", "porn", "fuck", "dick", "pussy", "cunt", "penis", "vagina", "boobs", "tits", "whore", "slut", "rape", "hentai", "くそ", "糞", "うんこ", "うんち", "shit", "bitch", "bastard", "asshole", "運営", "うんえい", "公式", "こうしき", "管理人", "かんりにん", "admin", "administrator", "moderator", "official", "staff", "system", "nazi", "hitler", "ひとらー", "なちす", "てろ", "覚醒剤", "かくせいざい", "大麻"]);
 const isNG = (name) => { const a = normName(name), b = leet(a); return !!a && NG.some((w) => a.includes(w) || b.includes(w)); };
 async function loadNG() {
-  try { const r = await fetch('ngwords.txt', { cache: 'no-store' }); if (r.ok) { setNG((await r.text()).split(/\r?\n/)); if (!mode) { if (screen === 'lobby') renderLobby(); } else if (game) render(); } } catch (e) {}
+  try { const r = await fetch('ngwords.txt', { cache: 'no-store' }); if (r.ok) { setNG((await r.text()).split(/\r?\n/)); if (!mode) refreshLobbyView(); else if (game) render(); } } catch (e) {}
 }
 
 /* ---------- 名前（オンライン対戦で相手に表示する） ---------- */
@@ -1510,7 +1512,7 @@ const cleanName = (s) => Array.from(String(s ?? '').replace(/[\u0000-\u001f\u007
 const myName = () => { const c = cleanName(store.get('torus-name') || ''); return isNG(c) ? '' : c; };
 const shownName = (n) => { const c = cleanName(n); return c && !isNG(c) ? c : 'unknown'; };
 function renderNameScreen() {
-  const keepNm = $('nmin') && screen === 'name' ? $('nmin').value : null;
+  const again = screen === 'name' && !!$('nmin'), keepNm = again ? $('nmin').value : null, keepPriv = again && $('priv') ? $('priv').checked : null, hadFocus = again && document.activeElement === $('nmin');
   screen = 'name'; mode = null; game = null; showSection('lobby');
   $('lobby').innerHTML = `<div class="lobby"><div class="card">
     <div class="row" style="justify-content:space-between"><h2 style="margin:0">オンライン対戦</h2><button id="nm-home">ホームへ</button></div>
@@ -1519,11 +1521,25 @@ function renderNameScreen() {
       <button class="pri" type="submit">決定</button></form>
     <p class="note" id="nmcount"></p>
     <div class="row"><button id="nmnone">名前を設定しない（unknown と表示）</button></div>
+    <div class="row" style="margin-top:16px"><button class="pri" id="create">部屋を作る</button></div>
+    <label class="chk"><input type="checkbox" id="priv"${store.get('torus-priv') ? ' checked' : ''}> 公開しない（コードを知っている友達だけが入れる）</label>
+    <h3 style="font-size:16px;margin:16px 0 0">公開中の部屋</h3>
+    <div class="list">${roomListHTML()}</div>
   </div>
   ${rankOpen ? rankHTML() : '<button class="card rankmini" id="rank-open"><h2>連勝ランキング</h2><span>タップで表示 ▾</span></button>'}</div>`;
   { const ro = $('rank-open'), rc = $('rank-close'); if (ro) ro.onclick = () => { rankOpen = true; renderNameScreen(); }; if (rc) rc.onclick = () => { rankOpen = false; renderNameScreen(); }; }
   const inp = $('nmin'), count = () => { const n = Array.from(inp.value.trim()).length; $('nmcount').textContent = n > NAME_MAX ? `${NAME_MAX}文字までです（いま${n}文字）` : `${n} / ${NAME_MAX}文字`; };
-  inp.oninput = count; count(); inp.focus();
+  inp.oninput = count; count(); if (!again || hadFocus) inp.focus();
+  if (keepPriv !== null) $('priv').checked = keepPriv;
+  // 名前を決めずに部屋を作る・参加する：入力済みの名前があれば使い、空なら unknown
+  const takeName = () => {
+    const v = inp.value.trim();
+    if (Array.from(v).length > NAME_MAX) { count(); inp.focus(); return false; }
+    if (v && isNG(v)) { $('nmcount').textContent = 'この名前には使えない言葉が含まれています。別の名前にしてください。'; inp.focus(); return false; }
+    store.set('torus-name', cleanName(v)); return true;
+  };
+  $('create').onclick = () => { if (!takeName()) return; const priv = $('priv').checked; store.set('torus-priv', priv); hostRoom(null, { pub: !priv, nick: myName() }); };
+  $('lobby').querySelectorAll('[data-joinpub]').forEach((b) => b.onclick = () => { if (takeName()) joinRoom(b.dataset.joinpub); });
   $('nmform').onsubmit = (e) => { e.preventDefault(); if (Array.from(inp.value.trim()).length > NAME_MAX) { count(); return; } if (isNG(inp.value)) { $('nmcount').textContent = 'この名前には使えない言葉が含まれています。別の名前にしてください。'; return; } store.set('torus-name', cleanName(inp.value)); renderLobby(); };
   $('nmnone').onclick = () => { store.set('torus-name', ''); renderLobby(); };
   $('nm-home').onclick = renderHome;
@@ -1553,7 +1569,7 @@ function shareRank() {
   const recs = rankList();
   if (lob.isHost) { for (const c of lob.conns) if (c.open) { try { c.send({ t: 'rank', recs }); } catch (e) {} } }
   else if (lob.conn && lob.conn.open) { try { lob.conn.send({ t: 'recs', recs }); } catch (e) {} }
-  if (!mode && screen === 'lobby') renderLobby();
+  refreshLobbyView();
 }
 // オンライン対戦が終わったら、自分の連勝を更新する（1局につき1回だけ）
 function noteResult() {
@@ -1580,6 +1596,11 @@ function rankHTML() {
 }
 
 /* ---------- ロビー ---------- */
+function roomListHTML() {
+  const rs = lob.list.filter((r) => !myPublic || r.code !== myPublic.code);
+  return rs.length ? rs.map((r) => `<div class="item"><span>${r.name && !isNG(r.name) ? esc(r.name) + 'の部屋' : 'unknownの部屋'} ・ <b>${esc(r.code)}</b></span><button data-joinpub="${esc(r.code)}">参加する</button></div>`).join('') : `<p class="note">${esc(lob.state || 'いま公開中の部屋はありません。')}</p>`;
+}
+function refreshLobbyView() { if (mode) return; if (screen === 'lobby') renderLobby(); else if (screen === 'name') renderNameScreen(); }
 function renderLobby() {
   const keepCode = $('codein') ? $('codein').value : '', keepPriv = $('priv') ? $('priv').checked : null;
   screen = 'lobby'; showSection('lobby');
@@ -1593,7 +1614,7 @@ function renderLobby() {
       <div class="row"><button class="pri" id="create">部屋を作る</button></div>
       <label class="chk"><input type="checkbox" id="priv"${store.get('torus-priv') ? ' checked' : ''}> 公開しない（コードを知っている友達だけが入れる）</label>
       <h3 style="font-size:16px;margin:16px 0 0">公開中の部屋</h3>
-      <div class="list">${lob.list.filter((r) => !myPublic || r.code !== myPublic.code).length ? lob.list.filter((r) => !myPublic || r.code !== myPublic.code).map((r) => `<div class="item"><span>${r.name && !isNG(r.name) ? esc(r.name) + 'の部屋' : 'unknownの部屋'} ・ <b>${esc(r.code)}</b></span><button data-joinpub="${esc(r.code)}">参加する</button></div>`).join('') : `<p class="note">${esc(lob.state || 'いま公開中の部屋はありません。')}</p>`}</div>
+      <div class="list">${roomListHTML()}</div>
       <div class="row" style="margin-top:12px"><input id="codein" maxlength="6" placeholder="部屋コード" aria-label="部屋コード" style="width:9em"><button id="joincode">コードで参加</button></div>
       ${saves.length ? `<h3 style="font-size:16px;margin:16px 0 0">この端末の対局</h3><div class="list">${saves.map((s) => `<div class="item"><span><b>${esc(s.code)}</b> ・ ${CNAME[s.myColor] || ''} ・ ${esc(statusText(s.game, s.myColor))}</span><span class="row"><button data-resume="${esc(s.code + '-' + s.myColor)}">再開</button><button data-del="${esc(s.code + '-' + s.myColor)}" aria-label="削除">×</button></span></div>`).join('')}</div>` : ''}
       <p class="note" id="flash"></p>
