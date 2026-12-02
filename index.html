@@ -219,6 +219,7 @@ body.abyss-bg{background:radial-gradient(ellipse at 50% -10%,#3a2258 0%,#1d1028 
       <div class="tile"><span class="pc w"><span>K</span></span><div><b>相手のキングを挟む</b><p>キングは公開された瞬間に負け</p></div></div>
       <div class="tile"><span class="pips"><i></i><i></i><i></i><i></i></span><div><b>キング以外の4個がすべて公開</b><p>相手が自分から公開した分も数える</p></div></div>
     </div>
+    <p class="draw">同じ局面が3回現れたら引き分け</p>
 
     <h3 class="rh">手番の流れ</h3>
     <ol class="steps">
@@ -237,8 +238,6 @@ body.abyss-bg{background:radial-gradient(ellipse at 50% -10%,#3a2258 0%,#1d1028 
     <h3 class="rh">挟み込み <span>黒が白を挟む例</span></h3>
     <p class="sub2 okc">公開されるとき</p><div class="cases"><figure class="ok"><div class="g" style="grid-template-columns:repeat(5,26px)"><i class="lt"><b class="b"></b></i><i class="dk"><b class="w rv">P</b></i><i class="lt"><b class="w rv">T</b></i><i class="dk"><b class="b mvin" style="--dx:1;--dy:0"></b></i><i class="lt"></i></div><figcaption><b>公開</b>縦横の一直線で挟む。並んだ分はまとめて公開</figcaption></figure><figure class="ok"><div class="g" style="grid-template-columns:14px repeat(4,26px) 14px"><i class="gh l"><span class="dk"><b class="b lv">T</b></span></i><i class="lt"><b class="w rv">P</b></i><i class="dk"><b class="b mvin" style="--dx:1;--dy:0"></b></i><i class="lt"></i><i class="dk"><b class="b lv">T</b></i><i class="gh r"><span class="lt"><b class="w">P</b></span></i></div><figcaption><b>公開</b>トーラス列は端をまたいで挟める。黒のTがいる行は両端がつながり、左端の白は右端の黒Tとも隣り合う</figcaption></figure><figure class="ok"><div class="g" style="grid-template-columns:repeat(5,26px)"><i class="lt"></i><i class="dk"><b class="b mvin lv" style="--dx:-1;--dy:0">P</b></i><i class="lt"><b class="b mvin" style="--dx:-1;--dy:0"></b></i><i class="dk"><b class="w mvin rv" style="--dx:-1;--dy:0">K</b></i><i class="lt"><b class="b mvin" style="--dx:-1;--dy:0"></b></i></div><figcaption><b>公開</b>挟まれていた白が黒のパワーに押されて動き、動いた後も挟まれている</figcaption></figure></div><p class="sub2 ngc">公開されないとき</p><div class="cases"><figure class="ng"><div class="g" style="grid-template-columns:repeat(2,26px)"><i class="lt"><b class="w"></b></i><i class="dk"><b class="b"></b></i><i class="dk"><b class="b mvin" style="--dx:1;--dy:0"></b></i><i class="lt"></i></div><figcaption><b>公開しない</b>斜め・角のL字は挟んだことにならない</figcaption></figure><figure class="ng"><div class="g" style="grid-template-columns:repeat(3,26px)"><i class="lt"><b class="b"></b></i><i class="dk"><b class="w mvin" style="--dx:0;--dy:1"></b></i><i class="lt"><b class="b"></b></i><i class="dk"></i><i class="lt"></i><i class="dk"></i></div><figcaption><b>公開しない</b>白が自分から間に入った（自分の手番で自分のコマが挟まれる形になっても公開しない）</figcaption></figure><figure class="ng"><div class="g" style="grid-template-columns:repeat(3,26px)"><i class="lt"><b class="b"></b></i><i class="dk"><b class="w"></b></i><i class="lt"><b class="b"></b></i><i class="dk"><b class="b mvin" style="--dx:2;--dy:0"></b></i><i class="lt"></i><i class="dk"></i></div><figcaption><b>公開しない</b>前から挟まれていて、今回は動いていない</figcaption></figure><figure class="ng"><div class="g" style="grid-template-columns:14px repeat(4,26px) 14px"><i class="gh l"><span class="dk"><b class="b gin"></b></span></i><i class="lt"><b class="w lv">T</b></i><i class="dk"><b class="w"></b></i><i class="lt"><b class="w"></b></i><i class="dk"><b class="b mvin" style="--dx:0;--dy:1"></b></i><i class="gh r"><span class="lt"><b class="w lv">T</b></span></i><i class="gx"></i><i class="dk"></i><i class="lt"></i><i class="dk"></i><i class="lt"></i><i class="gx"></i></div><figcaption><b>公開しない</b>白のTがいるので行の両端がつながっている。黒1つが輪の両側から白を挟む形は無効で、別々の2つのコマが必要</figcaption></figure></div>
 
-    <h3 class="rh">引き分け</h3>
-    <p class="draw">同じ局面が3回現れたら引き分け</p>
   </details>
 </section>
 
@@ -1516,7 +1515,7 @@ function renderNameScreen() {
   $('lobby').innerHTML = `<div class="lobby"><div class="card">
     <div class="row" style="justify-content:space-between"><h2 style="margin:0">オンライン対戦</h2><button id="nm-home">ホームへ</button></div>
     <p>対戦相手に表示する名前を決めてください。</p>
-    <form id="nmform" class="row"><input id="nmin" maxlength="${NAME_MAX * 2}" placeholder="名前（${NAME_MAX}文字まで）" aria-label="名前" style="width:16em;text-transform:none" value="${esc(keepNm != null ? keepNm : myName())}">
+    <form id="nmform" class="row"><input id="nmin" maxlength="${NAME_MAX * 2}" aria-label="名前" style="width:16em;text-transform:none" value="${esc(keepNm != null ? keepNm : myName())}">
       <button class="pri" type="submit">決定</button></form>
     <p class="note" id="nmcount"></p>
     <div class="row"><button id="nmnone">名前を設定しない（unknown と表示）</button></div>
@@ -1577,7 +1576,6 @@ function rankHTML() {
   return `<div class="card rank"><h2 style="margin:0 0 8px">連勝ランキング</h2>
     <p class="note">あなたの最高連勝：<b>${me.best}</b>（いま ${me.cur}連勝中）</p>
     ${list.length ? `<ol class="ranklist">${list.map((r, i) => `<li class="${r.pid === myPid ? 'me' : ''}"><span class="rk">${i + 1}</span><span class="rn">${esc(shownName(r.name))}${r.pid === myPid ? '（あなた）' : ''}</span><span class="rb">${r.best}連勝</span></li>`).join('')}</ol>` : '<p class="note">まだ記録がありません。オンライン対戦で勝つと載ります。</p>'}
-    <p class="note">ランキングは、このサイトを開いている人どうしで記録を見せ合って作っています。</p>
     <div class="row"><button id="rank-close">閉じる</button></div></div>`;
 }
 
