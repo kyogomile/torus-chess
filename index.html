@@ -1110,7 +1110,7 @@ function wire(c) {
       if (ng.names) for (const c of ['w', 'b']) if (ng.names[c] !== undefined) ng.names[c] = cleanName(ng.names[c]);
       if (game && game.secrets && (game.round || 0) === (ng.round || 0)) for (const c of ['w', 'b']) if (game.secrets[c] && !(ng.secrets && ng.secrets[c])) { ng.secrets = Object.assign({}, ng.secrets, { [c]: game.secrets[c] }); lost = true; }
       if (game && game.ready && ng.ready && (game.round || 0) === (ng.round || 0)) for (const c of ['w', 'b']) if (game.ready[c] && !ng.ready[c]) { ng.ready[c] = true; lost = true; }
-      game = ng;
+      game = ng; syncPend();
       if (lost) { game.rev_ = (game.rev_ || 0) + 1; send({ t: 'state', game }); }
       save(); afterChange();
     }
@@ -1311,7 +1311,7 @@ function showPuzzleList() {
 const nextInTab = () => { const l = tabList(levelOf(puzzles[pIndex])), k = l.indexOf(pIndex); return k >= 0 && k + 1 < l.length ? l[k + 1] : -1; };
 function startPuzzle(i, answer) {
   pIndex = i; P = parsePuzzle(puzzles[i]);
-  mode = 'puzzle'; myColor = P.player; replay = null; sel = null; selDir = null; selK = 1; lastAnim = null; animState = null;
+  mode = 'puzzle'; myColor = P.player; replay = null; sel = null; selDir = null; selK = 1; lastAnim = null; animState = null; pendRev = []; revAnim = null;
   mySecret = {}; for (const id in P.types) if (P.pieces[id].o === P.player) mySecret[id] = P.types[id];
   game = { status: 'playing', pieces: JSON.parse(JSON.stringify(P.pieces)), turn: P.player, first: P.player, ready: { w: true, b: true },
     pending: [], log: ['問題：' + P.title], hist: [], reps: {}, moveNo: 0, last: null, answer: !!answer };
@@ -1361,9 +1361,9 @@ function randomArrangement(c) {
   const t = {}; a.forEach((x, i) => { t[c + i] = x; }); return t;
 }
 function startCpu(level) {
-  cpuHistory = new Map(); cpuSeenMove = -1; cpuObs = {};
+  cpuHistory = new Map(); cpuSeenMove = -1; cpuObs = {}; pendRev = [];
   mode = 'cpu'; cpuLevel = level; myColor = 'b'; cpuColor = 'w'; cpuSecret = randomArrangement(cpuColor); cpuBusy = false;
-  mySecret = null; code = null; replay = null; sel = null; selDir = null; selK = 1; setupPick = null; lastAnim = null; animState = null; myRound = null;
+  mySecret = null; code = null; replay = null; sel = null; selDir = null; selK = 1; setupPick = null; lastAnim = null; animState = null; pendRev = []; revAnim = null; myRound = null;
   setupOrder = ['P', 'T', 'K', 'T', 'P'];
   game = { status: 'setup', ready: { w: true, b: false }, pieces: E.initialPieces(), turn: 'b', first: 'b', pending: [], winner: null, reason: '',
     reps: {}, last: null, moveNo: 0, log: ['CPU戦（' + CPU_LABEL[level] + '）'], hist: [], round: 0 };
@@ -1478,8 +1478,9 @@ function scheduleCpu() {
       if (o.rid) {
         const id = o.rid, t = cpuSecret[id], txt = CNAME[cpuColor] + 'が' + t + '（' + sq(game.pieces[id].r, game.pieces[id].c) + '）を自分から公開';
         deepMerge(game, { pieces: { [id]: { rev: true, t } }, log: addLog(txt), hist: (game.hist || []).concat({ e: 'self', c: cpuColor, id, text: txt }) });
+        revAnim = { ids: [id], t0: performance.now(), delay: 0 };
         render();
-        await new Promise((r) => setTimeout(r, 600));
+        await new Promise((r) => setTimeout(r, REV_MS + 250));
         if (mode !== 'cpu' || !game || game.turn !== cpuColor) return;
       }
       const mv = E.movesInDir(game.pieces, o.mv.id, o.mv.d)[o.mv.k - 1];
@@ -1746,6 +1747,7 @@ async function rematch() {
   if (!game || game.status !== 'ended') return;
   if (mode === 'local') { localSecrets = { w: null, b: null }; localSetupColor = 'w'; passShownFor = null; }
   if (mode === 'cpu') { cpuSecret = randomArrangement(cpuColor); mySecret = null; cpuBusy = false; cpuHistory = new Map(); cpuSeenMove = -1; cpuObs = {}; }
+  pendRev = [];
   sel = null; selDir = null; selK = 1; setupPick = null;
   const round = (game.round || 0) + 1;
   game.pieces = E.initialPieces(); game.reps = {}; game.last = null; game.pending = []; game.hist = []; game.secrets = {}; replay = null;
@@ -1757,21 +1759,65 @@ async function confirmMove() {
 }
 async function applyMove(mv, c) {
   observeHuman(mv, c);
+  const selfIds = pendRev.length && pendMove === game.moveNo && c === viewer() ? pendRev.filter((id) => game.pieces[id] && game.pieces[id].rev) : [];
+  for (const id of selfIds) {
+    const q = game.pieces[id], txt = CNAME[c] + 'が' + q.t + '（' + sq(q.r, q.c) + '）を自分から公開';
+    game.log = addLog(txt); game.hist = (game.hist || []).concat({ e: 'self', c, id, text: txt });
+  }
+  pendRev = [];
   const res = E.resolveMove(game.pieces, mv, c), nt = E.other(c);
   const h = E.posHash(res.pieces, nt), reps = Object.assign({}, game.reps || {}); reps[h] = (reps[h] || 0) + 1;
   const patch = { pieces: res.pieces, pending: res.reveal, turn: nt, moveNo: (game.moveNo || 0) + 1, reps,
-    last: { id: mv.id, d: mv.d, k: mv.k, moved: Object.keys(mv.pos), from: Object.keys(mv.pos).map((i) => [i, game.pieces[i].r, game.pieces[i].c]), rev: res.reveal },
+    last: { id: mv.id, d: mv.d, k: mv.k, moved: Object.keys(mv.pos), from: Object.keys(mv.pos).map((i) => [i, game.pieces[i].r, game.pieces[i].c]), rev: res.reveal, self: selfIds },
     log: addLog(moveText(mv, res)),
     hist: (game.hist || []).concat({ e: 'mv', c, id: mv.id, d: mv.d, k: mv.k, pos: mv.pos, from: Object.keys(mv.pos).map((i) => [i, game.pieces[i].r, game.pieces[i].c]), sw: res.reveal, text: moveText(mv, res) }) };
   if (reps[h] >= 3 && !res.reveal.length) Object.assign(patch, { status: 'ended', winner: 'draw', reason: '同じ局面が3回現れました' });
   sel = null; selDir = null; selK = 1;
   await commit(patch);
 }
+// 自分から公開：コマを動かして確定するまでは手元だけ（相手には送らない）。確定前なら取り消せる
+let pendRev = [], pendMove = -1;
+function syncPend() {
+  if (!pendRev.length) return;
+  if (!game || game.status !== 'playing' || game.moveNo !== pendMove || !canAct()) { pendRev = []; return; }
+  const sec = secretsFor(viewer());
+  for (const id of pendRev) if (game.pieces[id] && sec) { game.pieces[id].rev = true; game.pieces[id].t = sec[id]; }
+}
 async function selfReveal() {
   const c = viewer(), sec = secretsFor(c);
   if (!sel || !sec || !canAct() || sec[sel] === 'K' || !E.canSelfReveal(game.pieces, sel)) return;
-  const id = sel; sel = null; selDir = null;
-  await commit({ pieces: { [id]: { rev: true, t: sec[id] } }, log: addLog(CNAME[c] + 'が' + sec[id] + '（' + sq(game.pieces[id].r, game.pieces[id].c) + '）を自分から公開'), hist: (game.hist || []).concat({ e: 'self', c, id, text: CNAME[c] + 'が' + sec[id] + '（' + sq(game.pieces[id].r, game.pieces[id].c) + '）を自分から公開' }) });
+  const id = sel;
+  if (pendMove !== game.moveNo) pendRev = [];
+  pendRev.push(id); pendMove = game.moveNo;
+  game.pieces[id].rev = true; game.pieces[id].t = sec[id];
+  selDir = null; selK = 1;
+  revAnim = { ids: [id], t0: performance.now(), delay: 0 };
+  render();
+}
+function undoReveal() {
+  if (!pendRev.length || !canAct()) return;
+  const id = pendRev.pop();
+  game.pieces[id].rev = false; delete game.pieces[id].t;
+  sel = id; selDir = null; selK = 1; revAnim = null;
+  render();
+}
+// 公開のアニメーション（その場でくるっと裏返る。移動よりおだやかに）
+const REV_MS = 520;
+let revAnim = null;
+function playReveal() {
+  if (!revAnim) return;
+  const el0 = performance.now() - revAnim.t0;
+  if (el0 > revAnim.delay + REV_MS + 50) { revAnim = null; return; }
+  for (const id of revAnim.ids) {
+    const el = document.querySelector(`#board .pc[data-id="${id}"]`);
+    if (!el || !el.animate) continue;
+    const an = el.animate([
+      { transform: 'perspective(240px) rotateY(0deg)', filter: 'brightness(1)' },
+      { transform: 'perspective(240px) rotateY(90deg)', filter: 'brightness(1.25)', offset: 0.45 },
+      { transform: 'perspective(240px) rotateY(0deg)', filter: 'brightness(1)' }
+    ], { duration: REV_MS, delay: revAnim.delay, easing: 'ease-in-out', composite: 'add' });
+    an.currentTime = Math.min(el0, revAnim.delay + REV_MS);
+  }
 }
 function setupClick(i) {
   if (setupPick === null) setupPick = i;
@@ -1896,8 +1942,8 @@ let animState = null;
 function playLastMove() {
   const G = replay ? replay.view : game, L = G && G.last;
   if (!L || !L.from || !L.d || !animState || animState.moveNo !== (replay ? 'r' + replay.step : game.moveNo)) return;
-  const elapsed = performance.now() - animState.t0;
-  if (elapsed > (L.k || N) * STEP_MS + 100) return;
+  const pre = replay ? 0 : animState.pre || 0, elapsed = performance.now() - animState.t0;
+  if (elapsed > pre + (L.k || N) * STEP_MS + 100) return;
   const S = (r, c) => flip() ? [N - 1 - r, N - 1 - c] : [r, c];
   const cellEl = (sr, sc) => { const [r, c] = toBoard(sr, sc); return document.querySelector(`#board .cell[data-r="${r}"][data-c="${c}"]`); };
   const a = cellEl(0, 0), b = cellEl(0, 1), d = cellEl(1, 0);
@@ -1924,7 +1970,7 @@ function playLastMove() {
       y = ny; x = nx;
     }
     const frames = pts.map((p) => ({ offset: p.t / n, opacity: p.o, transform: `translate(${(p.x - tx) * px}px, ${(p.y - ty) * py}px)` }));
-    const delay = Math.max(0, ((L.k || n) - n) * STEP_MS);
+    const delay = pre + Math.max(0, ((L.k || n) - n) * STEP_MS);
     el.style.zIndex = 20;
     const an = el.animate(frames, { duration: n * STEP_MS, delay, easing: 'linear', fill: 'backwards' });
     an.currentTime = Math.min(elapsed, delay + n * STEP_MS);
@@ -1971,7 +2017,8 @@ function controlsCore() {
   const canRev = q && !q.rev && sec && sec[sel] !== 'K' && E.canSelfReveal(game.pieces, sel);
   const revWhy = !q ? '' : q.rev ? '公開済みです' : sec && sec[sel] === 'K' ? 'キングは自分から公開できません' : !E.canSelfReveal(game.pieces, sel) ? '4個目は自分から公開できません' : '';
   const dbtn = (sd, g) => `<button data-d="${sd}" ${dn[sd] ? '' : 'disabled'} aria-label="${({ U: '上', D: '下', L: '左', R: '右' })[sd]}へ"${selDir === SCREEN2BOARD(sd) ? ' class="pri"' : ''}>${g}</button>`;
-  return `<p class="status">あなたの番（${CNAME[v]}）</p>
+  const undo = pendRev.length ? `<div class="row"><button id="unrev">公開を取り消す（${pendRev.map((id) => NAME[game.pieces[id].t]).join('・')}）</button><span class="note">コマを動かす前なら取り消せます</span></div>` : '';
+  return `<p class="status">あなたの番（${CNAME[v]}）</p>${undo}
     ${!sel ? '<p>動かすコマ、または公開するコマを選んでください。</p>' : `
     <p>選択中：${q.rev ? NAME[q.t] : sec ? NAME[sec[sel]] + '（未公開）' : 'コマ'}</p>
     <div class="row"><button id="rev" ${canRev ? '' : 'disabled'}>① このコマを公開</button><span class="note">${esc(revWhy)}</span></div>
@@ -2008,11 +2055,12 @@ function turnInfo() {
 }
 function actHTML() {
   if (game.status !== 'playing' || !canAct()) return '';
-  if (!sel) return '<div class="act"><span>動かすコマを選んでください</span></div>';
+  const undo = pendRev.length ? '<button data-act="unrev">公開取消</button>' : '';
+  if (!sel) return `<div class="act"><span>動かすコマを選んでください</span>${undo}</div>`;
   const v = viewer(), sec = secretsFor(v), q = game.pieces[sel], pv = preview();
   const max = selDir ? E.movesInDir(game.pieces, sel, selDir).length : 0;
   const canRev = q && !q.rev && sec && sec[sel] !== 'K' && E.canSelfReveal(game.pieces, sel);
-  return `<div class="act">${canRev ? '<button data-act="rev">公開</button>' : ''}
+  return `<div class="act">${undo}${canRev ? '<button data-act="rev">公開</button>' : ''}
     <span class="dist"><button data-act="km" ${selDir && selK > 1 ? '' : 'disabled'} aria-label="距離を減らす">−</button><b>${selDir ? selK + 'マス' : '—'}</b><button data-act="kp" ${selDir && selK < max ? '' : 'disabled'} aria-label="距離を増やす">＋</button></span>
     <button class="pri" data-act="ok" ${pv ? '' : 'disabled'}>確定</button><button data-act="cancel">取消</button></div>`;
 }
@@ -2033,7 +2081,15 @@ function renderGame() {
     </div>
   </div>`;
   $('leave').onclick = leave;
-  if (!replay && game.moveNo !== lastAnim) { if (lastAnim !== null && game.last && game.last.from) animState = { moveNo: game.moveNo, t0: performance.now() }; lastAnim = game.moveNo; }
+  if (!replay && game.moveNo !== lastAnim) {
+    if (lastAnim !== null && game.last && game.last.from) {
+      const L = game.last, other = L.self && L.self.length && E.other(game.turn) !== viewer();
+      animState = { moveNo: game.moveNo, t0: performance.now(), pre: other ? REV_MS + 180 : 0 };
+      if (other) revAnim = { ids: L.self.slice(), t0: performance.now(), delay: 0 };
+    }
+    lastAnim = game.moveNo;
+  }
+  playReveal();
   playLastMove();
   $('board').querySelectorAll('.cell').forEach((b) => b.onclick = () => clickCell(+b.dataset.r, +b.dataset.c));
   $('game').querySelectorAll('[data-s]').forEach((b) => b.onclick = () => setupClick(+b.dataset.s));
@@ -2041,14 +2097,14 @@ function renderGame() {
   const on = (id, f) => { const el = $(id); if (el) el.onclick = f; };
   const cancel = () => { sel = null; selDir = null; selK = 1; render(); };
   on('pz-retry', () => startPuzzle(pIndex)); on('pz-next', () => { const n = nextInTab(); if (n >= 0) startPuzzle(n); }); on('pz-list', showPuzzleList);
-  on('rematch', rematch); on('ready', ready); on('rev', selfReveal); on('ok', confirmMove); on('copy', copyLink);
+  on('rematch', rematch); on('ready', ready); on('rev', selfReveal); on('unrev', undoReveal); on('ok', confirmMove); on('copy', copyLink);
   on('km', () => changeK(-1)); on('kp', () => changeK(1)); on('cancel', cancel);
   on('swapfirst', () => commit({ first: E.other(game.first || 'w'), log: addLog('先手を' + CNAME[E.other(game.first || 'w')] + 'に変更') }));
   on('randfirst', () => { const f = Math.random() < 0.5 ? 'w' : 'b'; commit({ first: f, log: addLog('ランダムで先手が' + CNAME[f] + 'に決定') }); });
   const rps = { first: () => replayGo(0), prev: () => replayGo(replay.step - 1), next: () => replayGo(replay.step + 1), last: () => replayGo(moveEvents().length), close: () => { replay = null; animState = null; render(); } };
   $('game').querySelectorAll('[data-rp]').forEach((b) => b.onclick = rps[b.dataset.rp]);
   on('replaybtn', startReplay);
-  const acts = { rev: selfReveal, ok: confirmMove, km: () => changeK(-1), kp: () => changeK(1), cancel };
+  const acts = { rev: selfReveal, unrev: undoReveal, ok: confirmMove, km: () => changeK(-1), kp: () => changeK(1), cancel };
   $('game').querySelectorAll('[data-act]').forEach((b) => b.onclick = acts[b.dataset.act]);
 }
 document.addEventListener('keydown', (e) => {
