@@ -112,10 +112,12 @@ input{font:inherit;font-size:16px;min-height:44px;padding:0 12px;border-radius:1
 .lvbtn i{font-style:normal;font-size:12px;letter-spacing:3px;opacity:.75}
 .lvbtn:hover{background:light-dark(#3d2516,#b08a5e);color:light-dark(#f3e3c3,#1b1410)}
 .lvbtn:active{transform:translateY(3px);box-shadow:0 0 0 transparent}
-.lockmsg{display:block;text-align:center;font-size:12px;font-weight:700;color:light-dark(#8a6a4a,#a08a70);margin:4px 0 -4px}
+.abwrap{position:relative}.abwrap .lvbtn{width:100%}
+.lockmsg{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;color:#e6d6ff;pointer-events:none;text-shadow:0 1px 3px #000}
+body.abyss-bg{background:radial-gradient(ellipse at 50% -10%,#3a2258 0%,#1d1028 45%,#0e0812 100%) fixed #0e0812}
 .lvbtn.abyss{background:light-dark(#1b1020,#140c18);color:#e6d6ff;border-color:#7a5aa8;box-shadow:0 3px 0 #3c2a58;letter-spacing:3px}
 .lvbtn.abyss:hover{background:#2a1838;color:#f1e8ff}
-.lvbtn.abyss.locked{opacity:.38;filter:grayscale(.7);cursor:not-allowed;box-shadow:none}
+.lvbtn.abyss.locked{opacity:.38;filter:grayscale(.7);cursor:not-allowed;box-shadow:none;color:transparent}
 .lvbtn.abyss.locked:hover{background:light-dark(#1b1020,#140c18);color:#e6d6ff}
 .lvbtn.abyss.locked:active{transform:none}
 .legend{display:flex;flex-wrap:wrap;gap:6px 16px;margin:10px 4px 0;font-size:13px;color:var(--mute)}
@@ -140,6 +142,8 @@ input{font:inherit;font-size:16px;min-height:44px;padding:0 12px;border-radius:1
 .setuprow button.pick{outline:3px solid var(--tor)}
 .refbox{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:clamp(18px,3vw,32px)}
 .refbox h2{font-size:clamp(24px,3vw,30px);margin:0 0 4px}
+.refbox>summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:12px}.refbox>summary::-webkit-details-marker{display:none}.refbox>summary h2{margin:0}.refbox>summary::after{content:"タップで表示 ▾";font-size:14px;color:var(--mute)}.refbox[open]>summary::after{content:"閉じる ▴"}.refbox[open]>summary{margin-bottom:4px}
+.rankmini{cursor:pointer;display:flex;align-items:center;justify-content:space-between;width:100%;text-align:left;min-height:56px;padding:12px 16px;border-radius:14px}.rankmini h2{margin:0;font-size:inherit}.rankmini span{font-size:14px;color:var(--mute)}
 .rh{font-size:18px;margin:26px 0 10px;display:flex;gap:10px;align-items:baseline;flex-wrap:wrap;border-top:1px solid var(--line);padding-top:16px}
 .rh span{font-size:14px;font-weight:500;color:var(--mute)}
 .refbox p{margin:2px 0 0;font-size:15px;line-height:1.55;color:var(--mute)}
@@ -207,8 +211,8 @@ input{font:inherit;font-size:16px;min-height:44px;padding:0 12px;border-radius:1
 </main>
 
 <section class="band wrap" aria-labelledby="refh">
-  <div class="refbox">
-    <h2 id="refh">ルール早見表</h2>
+  <details class="refbox">
+    <summary><h2 id="refh">ルール早見表</h2></summary>
 
     <h3 class="rh">勝ち方 <span>どちらか1つで勝ち</span></h3>
     <div class="wins">
@@ -220,22 +224,22 @@ input{font:inherit;font-size:16px;min-height:44px;padding:0 12px;border-radius:1
     <ol class="steps">
       <li><span class="n">1</span><div><b>公開する</b><em>任意</em><p>自分の未公開コマを好きな数だけ公開。キングと4個目は不可</p></div></li>
       <li><span class="n">2</span><div><b>1つ動かす</b><em>必須</em><p>上下左右へ何マスでも。方向転換・飛び越し・通過はできない</p></div></li>
-      <li><span class="n">3</span><div><b>挟んだら公開</b><em>自動</em><p>挟まれた相手のコマが表になる</p></div></li>
+      <li><span class="n">3</span><div><b>挟んだら公開</b><em>自動</em><p>挟んだ相手のコマは表になる</p></div></li>
     </ol>
 
     <h3 class="rh">コマ <span>各陣営5個</span></h3>
     <div class="kinds">
-      <div class="tile"><span class="pc b"><span>K</span></span><div><b>キング ×1</b><p>自分から公開できない</p></div></div>
-      <div class="tile"><span class="pc b"><span>P</span></span><div><b>パワー ×2</b><p>進む先のコマを列ごと押す。トーラス列では左右・上下どちら回りも可。満杯なら列ごと回転</p></div></div>
-      <div class="tile"><span class="pc b"><span>T</span></span><div><b>トーラス ×2</b><p>自分のいる行と列の両端をつなぐ。その列では一周移動も可</p></div></div>
+      <div class="tile"><span class="pc b"><span>K</span></span><div><b>キング ×1</b><p>公開されると敗北する。<br>※自分から公開できない</p></div></div>
+      <div class="tile"><span class="pc b"><span>T</span></span><div><b>トーラス ×2</b><p>自分のいる行と列の両端をつなぐ</p></div></div>
+      <div class="tile"><span class="pc b"><span>P</span></span><div><b>パワー ×2</b><p>進む先のコマを列ごと押す。<br>トーラス列では左右・上下どちら回りも可。<br>満杯なら列ごと回転</p></div></div>
     </div>
 
-    <h3 class="rh">挟み込み <span>黒が白を挟む例。動きはくり返し再生されます</span></h3>
-    <p class="sub2 okc">公開されるとき</p><div class="cases"><figure class="ok"><div class="g" style="grid-template-columns:repeat(5,26px)"><i class="lt"><b class="b"></b></i><i class="dk"><b class="w rv">P</b></i><i class="lt"><b class="w rv">T</b></i><i class="dk"><b class="b mvin" style="--dx:1;--dy:0"></b></i><i class="lt"></i></div><figcaption><b>公開</b>縦横の一直線で挟む。並んだ分はまとめて公開</figcaption></figure><figure class="ok"><div class="g" style="grid-template-columns:14px repeat(4,26px) 14px"><i class="gh l"><span class="dk"><b class="b lv">T</b></span></i><i class="lt"><b class="w rv">P</b></i><i class="dk"><b class="b mvin" style="--dx:1;--dy:0"></b></i><i class="lt"></i><i class="dk"><b class="b lv">T</b></i><i class="gh r"><span class="lt"><b class="w">P</b></span></i></div><figcaption><b>公開</b>トーラス列は端をまたいで挟める。黒のTがいる行は両端がつながり、左端の白は右端の黒Tとも隣り合う</figcaption></figure><figure class="ok"><div class="g" style="grid-template-columns:repeat(5,26px)"><i class="lt"></i><i class="dk"><b class="b mvin lv" style="--dx:-1;--dy:0">P</b></i><i class="lt"><b class="b mvin" style="--dx:-1;--dy:0"></b></i><i class="dk"><b class="w mvin rv" style="--dx:-1;--dy:0">K</b></i><i class="lt"><b class="b mvin" style="--dx:-1;--dy:0"></b></i></div><figcaption><b>公開</b>挟まれていた白が黒のパワーに押されて動き、動いた後も挟まれている</figcaption></figure></div><p class="sub2 ngc">公開されないとき</p><div class="cases"><figure class="ng"><div class="g" style="grid-template-columns:repeat(2,26px)"><i class="lt"><b class="w"></b></i><i class="dk"><b class="b"></b></i><i class="dk"><b class="b mvin" style="--dx:1;--dy:0"></b></i><i class="lt"></i></div><figcaption><b>公開しない</b>斜め・角のL字は挟んだことにならない</figcaption><span class="nx" aria-hidden="true">×</span></figure><figure class="ng"><div class="g" style="grid-template-columns:repeat(3,26px)"><i class="lt"><b class="b"></b></i><i class="dk"><b class="w mvin" style="--dx:0;--dy:1"></b></i><i class="lt"><b class="b"></b></i><i class="dk"></i><i class="lt"></i><i class="dk"></i></div><figcaption><b>公開しない</b>白が自分から間に入った（自分の手番で自分のコマが挟まれる形になっても公開しない）</figcaption><span class="nx" aria-hidden="true">×</span></figure><figure class="ng"><div class="g" style="grid-template-columns:repeat(3,26px)"><i class="lt"><b class="b"></b></i><i class="dk"><b class="w"></b></i><i class="lt"><b class="b"></b></i><i class="dk"><b class="b mvin" style="--dx:2;--dy:0"></b></i><i class="lt"></i><i class="dk"></i></div><figcaption><b>公開しない</b>前から挟まれていて、今回は動いていない</figcaption><span class="nx" aria-hidden="true">×</span></figure><figure class="ng"><div class="g" style="grid-template-columns:14px repeat(4,26px) 14px"><i class="gh l"><span class="dk"><b class="b gin"></b></span></i><i class="lt"><b class="w lv">T</b></i><i class="dk"><b class="w"></b></i><i class="lt"><b class="w"></b></i><i class="dk"><b class="b mvin" style="--dx:0;--dy:1"></b></i><i class="gh r"><span class="lt"><b class="w lv">T</b></span></i><i class="gx"></i><i class="dk"></i><i class="lt"></i><i class="dk"></i><i class="lt"></i><i class="gx"></i></div><figcaption><b>公開しない</b>白のTがいるので行の両端がつながっている。黒1つが輪の両側から白を挟む形は無効で、別々の2つのコマが必要</figcaption><span class="nx" aria-hidden="true">×</span></figure></div>
+    <h3 class="rh">挟み込み <span>黒が白を挟む例</span></h3>
+    <p class="sub2 okc">公開されるとき</p><div class="cases"><figure class="ok"><div class="g" style="grid-template-columns:repeat(5,26px)"><i class="lt"><b class="b"></b></i><i class="dk"><b class="w rv">P</b></i><i class="lt"><b class="w rv">T</b></i><i class="dk"><b class="b mvin" style="--dx:1;--dy:0"></b></i><i class="lt"></i></div><figcaption><b>公開</b>縦横の一直線で挟む。並んだ分はまとめて公開</figcaption></figure><figure class="ok"><div class="g" style="grid-template-columns:14px repeat(4,26px) 14px"><i class="gh l"><span class="dk"><b class="b lv">T</b></span></i><i class="lt"><b class="w rv">P</b></i><i class="dk"><b class="b mvin" style="--dx:1;--dy:0"></b></i><i class="lt"></i><i class="dk"><b class="b lv">T</b></i><i class="gh r"><span class="lt"><b class="w">P</b></span></i></div><figcaption><b>公開</b>トーラス列は端をまたいで挟める。黒のTがいる行は両端がつながり、左端の白は右端の黒Tとも隣り合う</figcaption></figure><figure class="ok"><div class="g" style="grid-template-columns:repeat(5,26px)"><i class="lt"></i><i class="dk"><b class="b mvin lv" style="--dx:-1;--dy:0">P</b></i><i class="lt"><b class="b mvin" style="--dx:-1;--dy:0"></b></i><i class="dk"><b class="w mvin rv" style="--dx:-1;--dy:0">K</b></i><i class="lt"><b class="b mvin" style="--dx:-1;--dy:0"></b></i></div><figcaption><b>公開</b>挟まれていた白が黒のパワーに押されて動き、動いた後も挟まれている</figcaption></figure></div><p class="sub2 ngc">公開されないとき</p><div class="cases"><figure class="ng"><div class="g" style="grid-template-columns:repeat(2,26px)"><i class="lt"><b class="w"></b></i><i class="dk"><b class="b"></b></i><i class="dk"><b class="b mvin" style="--dx:1;--dy:0"></b></i><i class="lt"></i></div><figcaption><b>公開しない</b>斜め・角のL字は挟んだことにならない</figcaption></figure><figure class="ng"><div class="g" style="grid-template-columns:repeat(3,26px)"><i class="lt"><b class="b"></b></i><i class="dk"><b class="w mvin" style="--dx:0;--dy:1"></b></i><i class="lt"><b class="b"></b></i><i class="dk"></i><i class="lt"></i><i class="dk"></i></div><figcaption><b>公開しない</b>白が自分から間に入った（自分の手番で自分のコマが挟まれる形になっても公開しない）</figcaption></figure><figure class="ng"><div class="g" style="grid-template-columns:repeat(3,26px)"><i class="lt"><b class="b"></b></i><i class="dk"><b class="w"></b></i><i class="lt"><b class="b"></b></i><i class="dk"><b class="b mvin" style="--dx:2;--dy:0"></b></i><i class="lt"></i><i class="dk"></i></div><figcaption><b>公開しない</b>前から挟まれていて、今回は動いていない</figcaption></figure><figure class="ng"><div class="g" style="grid-template-columns:14px repeat(4,26px) 14px"><i class="gh l"><span class="dk"><b class="b gin"></b></span></i><i class="lt"><b class="w lv">T</b></i><i class="dk"><b class="w"></b></i><i class="lt"><b class="w"></b></i><i class="dk"><b class="b mvin" style="--dx:0;--dy:1"></b></i><i class="gh r"><span class="lt"><b class="w lv">T</b></span></i><i class="gx"></i><i class="dk"></i><i class="lt"></i><i class="dk"></i><i class="lt"></i><i class="gx"></i></div><figcaption><b>公開しない</b>白のTがいるので行の両端がつながっている。黒1つが輪の両側から白を挟む形は無効で、別々の2つのコマが必要</figcaption></figure></div>
 
     <h3 class="rh">引き分け</h3>
     <p class="draw">同じ局面が3回現れたら引き分け</p>
-  </div>
+  </details>
 </section>
 
 <div class="overlay" id="pass" hidden><div><p class="status" id="passmsg"></p><p>相手に画面が見えないようにしてから押してください。</p><button class="pri" id="passbtn">交代しました</button></div></div>
@@ -1166,14 +1170,14 @@ setInterval(() => { if (myPublic) setPublicRoom(myPublic); else if (lob.isHost) 
 
 /* ---------- 画面の切り替え（ホーム／ロビー／パズル一覧） ---------- */
 let screen = 'home';
-function showSection(id) { for (const s of ['home', 'plist', 'lobby', 'game']) { const el = $(s); if (el) el.hidden = s !== id; } }
+function showSection(id) { for (const s of ['home', 'plist', 'lobby', 'game']) { const el = $(s); if (el) el.hidden = s !== id; } document.body.classList.toggle('abyss-bg', id === 'game' && mode === 'cpu' && cpuLevel === 'abyss'); }
 function renderHome() {
   screen = 'home'; mode = null; game = null; showSection('home');
   const cleared = Object.keys(store.get('torus-puzzle-clear') || {}).length;
   $('home').innerHTML = `<div class="homegrid">
     <button class="hcard" id="go-online"><span class="hic">⚔</span><b>オンライン対戦</b><span>部屋を作って友達や誰かと対戦</span></button>
     <button class="hcard" id="go-puzzle"><span class="hic">◈</span><b>パズル</b><span>1ターンで勝つ手を探そう（クリア ${cleared}/${puzzles.length}）</span></button>
-    <div class="hcard cpu"><span class="hic">♟</span><b>CPU戦</b><span>通信なしでCPUと対戦。強さを選んでください</span><div class="lvrow"><button class="lvbtn" id="cpu-easy">EASY</button><button class="lvbtn" id="cpu-normal">NORMAL</button><button class="lvbtn" id="cpu-hard">HARD</button>${abyssOpen() ? '' : '<span class="lockmsg">HARDクリアで解放</span>'}<button class="lvbtn abyss${abyssOpen() ? '' : ' locked'}" id="cpu-abyss" aria-disabled="${!abyssOpen()}">ABYSS</button></div></div>
+    <div class="hcard cpu"><span class="hic">♟</span><b>CPU戦</b><span>CPUと対戦。強さを選んでください</span><div class="lvrow"><button class="lvbtn" id="cpu-easy">EASY</button><button class="lvbtn" id="cpu-normal">NORMAL</button><button class="lvbtn" id="cpu-hard">HARD</button><div class="abwrap"><button class="lvbtn abyss${abyssOpen() ? '' : ' locked'}" id="cpu-abyss" aria-disabled="${!abyssOpen()}">ABYSS</button>${abyssOpen() ? '' : '<span class="lockmsg">HARDクリアで解放</span>'}</div></div></div>
     <div class="hcard off" aria-disabled="true"><span class="hic">✎</span><b>チュートリアル</b><span>準備中</span></div>
   </div>`;
   $('go-online').onclick = () => renderNameScreen();
@@ -1507,15 +1511,18 @@ const cleanName = (s) => Array.from(String(s ?? '').replace(/[\u0000-\u001f\u007
 const myName = () => { const c = cleanName(store.get('torus-name') || ''); return isNG(c) ? '' : c; };
 const shownName = (n) => { const c = cleanName(n); return c && !isNG(c) ? c : 'unknown'; };
 function renderNameScreen() {
+  const keepNm = $('nmin') && screen === 'name' ? $('nmin').value : null;
   screen = 'name'; mode = null; game = null; showSection('lobby');
   $('lobby').innerHTML = `<div class="lobby"><div class="card">
     <div class="row" style="justify-content:space-between"><h2 style="margin:0">オンライン対戦</h2><button id="nm-home">ホームへ</button></div>
     <p>対戦相手に表示する名前を決めてください。</p>
-    <form id="nmform" class="row"><input id="nmin" maxlength="${NAME_MAX * 2}" placeholder="名前（${NAME_MAX}文字まで）" aria-label="名前" style="width:16em;text-transform:none" value="${esc(myName())}">
+    <form id="nmform" class="row"><input id="nmin" maxlength="${NAME_MAX * 2}" placeholder="名前（${NAME_MAX}文字まで）" aria-label="名前" style="width:16em;text-transform:none" value="${esc(keepNm != null ? keepNm : myName())}">
       <button class="pri" type="submit">決定</button></form>
     <p class="note" id="nmcount"></p>
     <div class="row"><button id="nmnone">名前を設定しない（unknown と表示）</button></div>
-  </div></div>`;
+  </div>
+  ${rankOpen ? rankHTML() : '<button class="card rankmini" id="rank-open"><h2>連勝ランキング</h2><span>タップで表示 ▾</span></button>'}</div>`;
+  { const ro = $('rank-open'), rc = $('rank-close'); if (ro) ro.onclick = () => { rankOpen = true; renderNameScreen(); }; if (rc) rc.onclick = () => { rankOpen = false; renderNameScreen(); }; }
   const inp = $('nmin'), count = () => { const n = Array.from(inp.value.trim()).length; $('nmcount').textContent = n > NAME_MAX ? `${NAME_MAX}文字までです（いま${n}文字）` : `${n} / ${NAME_MAX}文字`; };
   inp.oninput = count; count(); inp.focus();
   $('nmform').onsubmit = (e) => { e.preventDefault(); if (Array.from(inp.value.trim()).length > NAME_MAX) { count(); return; } if (isNG(inp.value)) { $('nmcount').textContent = 'この名前には使えない言葉が含まれています。別の名前にしてください。'; return; } store.set('torus-name', cleanName(inp.value)); renderLobby(); };
@@ -1585,8 +1592,8 @@ function renderLobby() {
       <div class="row" style="justify-content:space-between"><h2 style="margin:0">オンライン対戦</h2><button id="lb-home">ホームへ</button></div>
       <p class="note">アカウント不要。部屋を作るとロビーに公開されます。友達だけと遊ぶときは「公開しない」にチェックを付けて、コードを送ってください。</p>
       <div class="row"><span>あなたの名前：<b>${esc(shownName(myName()))}</b></span><button id="nmchange">名前を変える</button></div>
-      <label class="chk"><input type="checkbox" id="priv"${store.get('torus-priv') ? ' checked' : ''}> 公開しない（コードを知っている友達だけが入れる）</label>
       <div class="row"><button class="pri" id="create">部屋を作る</button></div>
+      <label class="chk"><input type="checkbox" id="priv"${store.get('torus-priv') ? ' checked' : ''}> 公開しない（コードを知っている友達だけが入れる）</label>
       <h3 style="font-size:16px;margin:16px 0 0">公開中の部屋</h3>
       <div class="list">${lob.list.filter((r) => !myPublic || r.code !== myPublic.code).length ? lob.list.filter((r) => !myPublic || r.code !== myPublic.code).map((r) => `<div class="item"><span>${r.name && !isNG(r.name) ? esc(r.name) + 'の部屋' : 'unknownの部屋'} ・ <b>${esc(r.code)}</b></span><button data-joinpub="${esc(r.code)}">参加する</button></div>`).join('') : `<p class="note">${esc(lob.state || 'いま公開中の部屋はありません。')}</p>`}</div>
       <div class="row" style="margin-top:12px"><input id="codein" maxlength="6" placeholder="部屋コード" aria-label="部屋コード" style="width:9em"><button id="joincode">コードで参加</button></div>
@@ -1959,7 +1966,7 @@ function controlsCore() {
 function orderHTML() {
   const f = game.first || 'w', v = viewer();
   const mine = mode === 'local' ? '' : `あなたは<b>${f === v ? '先手' : '後手'}</b>（${CNAME[v]}）です。`;
-  return `<div class="order"><p>${mine}先手：<b>${CNAME[f]}</b>　後手：<b>${CNAME[E.other(f)]}</b></p>
+  return `<div class="order">${mine ? `<p>${mine}</p>` : ''}
     <div class="row"><button id="swapfirst">先手と後手を入れ替える</button><button id="randfirst">ランダムに決める</button></div></div>`;
 }
 function turnInfo() {
