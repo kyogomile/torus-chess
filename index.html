@@ -43,10 +43,10 @@ input{font:inherit;font-size:16px;min-height:44px;padding:0 12px;border-radius:1
 .gut .ghost{position:absolute;aspect-ratio:1;opacity:.7;pointer-events:none;cursor:default}
 .gut.L .ghost{right:0;top:0;height:100%}.gut.R .ghost{left:0;top:0;height:100%}
 .gut.T .ghost{bottom:0;left:0;width:100%}.gut.B .ghost{top:0;left:0;width:100%}
-.gut.L{-webkit-mask-image:linear-gradient(to left,#000 35%,transparent);mask-image:linear-gradient(to left,#000 35%,transparent);border-right:2px dashed #1fd1bf}
-.gut.R{-webkit-mask-image:linear-gradient(to right,#000 35%,transparent);mask-image:linear-gradient(to right,#000 35%,transparent);border-left:2px dashed #1fd1bf}
-.gut.T{-webkit-mask-image:linear-gradient(to top,#000 35%,transparent);mask-image:linear-gradient(to top,#000 35%,transparent);border-bottom:2px dashed #1fd1bf}
-.gut.B{-webkit-mask-image:linear-gradient(to bottom,#000 35%,transparent);mask-image:linear-gradient(to bottom,#000 35%,transparent);border-top:2px dashed #1fd1bf}
+.gut.L{-webkit-mask-image:linear-gradient(to left,#000 35%,transparent);mask-image:linear-gradient(to left,#000 35%,transparent);border-right:1px dashed #1fd1bf}
+.gut.R{-webkit-mask-image:linear-gradient(to right,#000 35%,transparent);mask-image:linear-gradient(to right,#000 35%,transparent);border-left:1px dashed #1fd1bf}
+.gut.T{-webkit-mask-image:linear-gradient(to top,#000 35%,transparent);mask-image:linear-gradient(to top,#000 35%,transparent);border-bottom:1px dashed #1fd1bf}
+.gut.B{-webkit-mask-image:linear-gradient(to bottom,#000 35%,transparent);mask-image:linear-gradient(to bottom,#000 35%,transparent);border-top:1px dashed #1fd1bf}
 .cell{aspect-ratio:1;border-radius:2px;border:0;padding:0;display:grid;place-items:center;position:relative;min-height:0;cursor:pointer}
 .cell.lt{background:linear-gradient(135deg,#f3e3c3,#e7d1a8)}.cell.dk{background:linear-gradient(135deg,#bf8b5c,#a87447)}
 .cell.moved{box-shadow:inset 0 0 0 100px rgba(255,214,58,.5)}
@@ -108,14 +108,20 @@ input{font:inherit;font-size:16px;min-height:44px;padding:0 12px;border-radius:1
 .ranklist li:nth-child(1) .rk{background:#e8c04a;color:#3a2a00}.ranklist li:nth-child(2) .rk{background:#c9ccd2;color:#25282d}.ranklist li:nth-child(3) .rk{background:#c98a52;color:#2e1a08}
 .ranklist .rn{flex:1;overflow-wrap:anywhere}.ranklist .rb{font-weight:700;white-space:nowrap}
 .lvrow{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;width:100%;margin-top:8px}
-.lvbtn{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 16px;min-height:46px;font-weight:700;font-size:14px;letter-spacing:0;color:light-dark(#3d2516,#f0dcb8);background:light-dark(#fff,#241f1c);border:2px solid light-dark(#3d2516,#b08a5e);border-radius:12px;box-shadow:0 3px 0 light-dark(#3d2516,#7a5a3a);cursor:pointer;transition:transform .1s,box-shadow .1s,background .15s}
+.lvbtn{display:flex;align-items:center;justify-content:center;gap:8px;padding:0 16px;min-height:46px;font-weight:700;font-size:14px;letter-spacing:0;color:light-dark(#3d2516,#f0dcb8);background:light-dark(#fff,#241f1c);border:2px solid light-dark(#3d2516,#b08a5e);border-radius:12px;box-shadow:0 3px 0 light-dark(#3d2516,#7a5a3a);cursor:pointer;transition:transform .1s,box-shadow .1s,background .15s}
 .lvbtn i{font-style:normal;font-size:12px;letter-spacing:3px;opacity:.75}
 .lvbtn:hover{background:light-dark(#3d2516,#b08a5e);color:light-dark(#f3e3c3,#1b1410)}
 .lvbtn:active{transform:translateY(3px);box-shadow:0 0 0 transparent}
+.lockmsg{display:block;text-align:center;font-size:12px;font-weight:700;color:light-dark(#8a6a4a,#a08a70);margin:4px 0 -4px}
+.lvbtn.abyss{background:light-dark(#1b1020,#140c18);color:#e6d6ff;border-color:#7a5aa8;box-shadow:0 3px 0 #3c2a58;letter-spacing:3px}
+.lvbtn.abyss:hover{background:#2a1838;color:#f1e8ff}
+.lvbtn.abyss.locked{opacity:.38;filter:grayscale(.7);cursor:not-allowed;box-shadow:none}
+.lvbtn.abyss.locked:hover{background:light-dark(#1b1020,#140c18);color:#e6d6ff}
+.lvbtn.abyss.locked:active{transform:none}
 .legend{display:flex;flex-wrap:wrap;gap:6px 16px;margin:10px 4px 0;font-size:13px;color:var(--mute)}
 .legend span{display:inline-flex;align-items:center;gap:6px}
 .legend i{width:16px;height:16px;border-radius:3px;display:inline-grid;place-items:center;background:#e7d1a8}
-.legend .l1{border-radius:50%;background:#f3e9d6;box-shadow:0 0 0 2px #1fd1bf,0 0 6px 1px rgba(31,209,191,.7)}.legend .l2{background:#f3cf4c}.legend .l3{box-shadow:inset 0 0 0 3px #ff3b3b}.legend .l4{background:linear-gradient(90deg,transparent,#c9a77e);border-right:2px dashed #1fd1bf;border-radius:0}.legend .l5::after{content:"";width:6px;height:6px;border-radius:50%;background:rgba(18,150,138,.9)}
+.legend .l1{border-radius:50%;background:#f3e9d6;box-shadow:0 0 0 2px #1fd1bf,0 0 6px 1px rgba(31,209,191,.7)}.legend .l2{background:#f3cf4c}.legend .l3{box-shadow:inset 0 0 0 3px #ff3b3b}.legend .l4{background:linear-gradient(90deg,transparent,#c9a77e);border-right:1px dashed #1fd1bf;border-radius:0}.legend .l5::after{content:"";width:6px;height:6px;border-radius:50%;background:rgba(18,150,138,.9)}
 .status{font-size:22px;font-weight:700;line-height:1.3;margin:0 0 4px}
 .pad{display:grid;grid-template-columns:repeat(3,56px);grid-template-rows:repeat(3,48px);gap:6px}
 .pad button{padding:0;font-size:20px}
@@ -163,7 +169,7 @@ input{font:inherit;font-size:16px;min-height:44px;padding:0 12px;border-radius:1
 .g i.lt{background:#ecd8b2}.g i.dk{background:#c0905f}
 .g i.gx{width:14px;background:none}
 .g i.gh{width:14px;background:none;overflow:hidden;border-radius:0}
-.g i.gh.l{border-right:2px dashed #1fd1bf}.g i.gh.r{border-left:2px dashed #1fd1bf}
+.g i.gh.l{border-right:1px dashed #1fd1bf}.g i.gh.r{border-left:1px dashed #1fd1bf}
 .g i.gh>span{position:absolute;top:0;width:26px;height:26px;display:grid;place-items:center;opacity:.6;border-radius:3px}
 .g i.gh.l>span{right:0}.g i.gh.r>span{left:0}
 .g i.gh>span.lt{background:#ecd8b2}.g i.gh>span.dk{background:#c0905f}
@@ -654,6 +660,336 @@ const HardAI = makeHardAI();
 
 </script>
 <script>
+/* ---------- ABYSS：HARDより強いCPU ----------
+   CPUが知っているのは自分のコマの正体と公開済みの情報だけ（人間の未公開のコマは見ない）。
+   人間の未公開のコマに「ありうる正体の割り当て」を何通りも仮定し（決定化）、
+   それぞれの世界で双方の能力・自分からの公開まで含めて先読みし、重み付き平均で手を選ぶ。
+   重みは人間のこれまでの指し方から推理する（動かないコマ・逃げるコマはキングらしい、など）。
+   探索：反復深化アルファベータ＋置換表＋キラー手＋挟みの静止探索。 */
+function makeAbyssAI() {
+  const K = 1, PW = 2, TO = 3;
+  const DR = [-1, 1, 0, 0], DC = [0, 0, -1, 1], DNAME = ['U', 'D', 'L', 'R'];
+  const WIN = 100000, MATE = WIN - 1000;
+  let ids = [], side = null, ty = null, NP = 0, deadline = 0, nodes = 0, aborted = false;
+  let TT = new Map(), killers = [], QD = 3, REVMIN = 1;
+  // ゾブリストハッシュ（固定の乱数）
+  let seed = 12345;
+  const rnd = () => { seed = (Math.imul(seed, 1103515245) + 12345) >>> 0; return seed; };
+  const Z1 = new Uint32Array(10 * 26), Z2 = new Uint32Array(10 * 26);
+  for (let i = 0; i < Z1.length; i++) { Z1[i] = rnd(); Z2[i] = rnd(); }
+  const hashOf = (s, m) => {
+    let a = m ? 0x9e3779b9 : 0, b = m ? 0x7f4a7c15 : 0;
+    for (let i = 0; i < NP; i++) { const x = i * 26 + s.r[i] * 5 + s.c[i]; a ^= Z1[x]; b ^= Z2[x]; if (s.rev[i]) { a ^= Z1[i * 26 + 25]; b ^= Z2[i * 26 + 25]; } }
+    return (a >>> 0) * 2097152 + (b & 0x1fffff);
+  };
+
+  const copy = (s) => ({ cell: s.cell.slice(), r: s.r.slice(), c: s.c.slice(), rev: s.rev.slice() });
+  function torus(s) {
+    let rows = 0, cols = 0;
+    for (let i = 0; i < NP; i++) if (s.rev[i] && ty[i] === TO) { rows |= 1 << s.r[i]; cols |= 1 << s.c[i]; }
+    return [rows, cols];
+  }
+  const line = new Int8Array(5);
+  function sandwich(s, m) {
+    const [rows, cols] = torus(s);
+    let out = 0;
+    for (let L = 0; L < 10; L++) {
+      const isRow = L < 5, k = L % 5, circ = isRow ? (rows >> k) & 1 : (cols >> k) & 1;
+      for (let t = 0; t < 5; t++) { const p = isRow ? s.cell[k * 5 + t] : s.cell[t * 5 + k]; line[t] = p < 0 ? -1 : (side[p] === m ? 1 : 2); }
+      if (circ) {
+        let all = true; for (let t = 0; t < 5; t++) if (line[t] !== 2) { all = false; break; }
+        if (all) continue;
+        for (let t = 0; t < 5; t++) {
+          if (line[t] !== 2 || line[(t + 4) % 5] === 2) continue;
+          let j = t, mask = 0;
+          while (line[j] === 2) { mask |= 1 << (isRow ? s.cell[k * 5 + j] : s.cell[j * 5 + k]); j = (j + 1) % 5; }
+          if ((t + 4) % 5 !== j && line[(t + 4) % 5] === 1 && line[j] === 1) out |= mask;
+        }
+      } else {
+        let t = 0;
+        while (t < 5) {
+          if (line[t] !== 2) { t++; continue; }
+          let j = t, mask = 0;
+          while (j < 5 && line[j] === 2) { mask |= 1 << (isRow ? s.cell[k * 5 + j] : s.cell[j * 5 + k]); j++; }
+          if (t > 0 && j < 5 && line[t - 1] === 1 && line[j] === 1) out |= mask;
+          t = j;
+        }
+      }
+    }
+    return out;
+  }
+  function lineKey(s, i, d) { const h = d >= 2; let k = ''; for (let p = 0; p < NP; p++) if (h ? s.r[p] === s.r[i] : s.c[p] === s.c[i]) k += p + ':' + s.r[p] + s.c[p] + ','; return k; }
+  // 指す側 m の手（only>=0 ならそのコマだけ）
+  function gen(s, m, only) {
+    const out = [], [rows, cols] = torus(s);
+    for (let i = 0; i < NP; i++) {
+      if (side[i] !== m || (only >= 0 && i !== only)) continue;
+      const pow = s.rev[i] && ty[i] === PW;
+      for (let d = 0; d < 4; d++) {
+        const wrap = d >= 2 ? (rows >> s.r[i]) & 1 : (cols >> s.c[i]) & 1;
+        if (!pow) {
+          let r = s.r[i], c = s.c[i];
+          for (let k = 1; k <= 5; k++) {
+            let nr = r + DR[d], nc = c + DC[d];
+            if (nr < 0 || nr > 4 || nc < 0 || nc > 4) { if (!wrap) break; nr = (nr + 5) % 5; nc = (nc + 5) % 5; }
+            if (nr === s.r[i] && nc === s.c[i]) break;
+            if (s.cell[nr * 5 + nc] >= 0) break;
+            r = nr; c = nc;
+            const ch = copy(s); ch.cell[s.r[i] * 5 + s.c[i]] = -1; ch.cell[r * 5 + c] = i; ch.r[i] = r; ch.c[i] = c;
+            out.push({ st: ch, i, d, k, moved: 1 << i, rv: -1 });
+          }
+        } else {
+          let cur = copy(s);
+          const seen = new Set([lineKey(cur, i, d)]);
+          for (let k = 1; k <= 25; k++) {
+            const chain = [i]; let r = cur.r[i], c = cur.c[i], blocked = false;
+            for (;;) {
+              let nr = r + DR[d], nc = c + DC[d];
+              if (nr < 0 || nr > 4 || nc < 0 || nc > 4) { if (!wrap) { blocked = true; break; } nr = (nr + 5) % 5; nc = (nc + 5) % 5; }
+              const occ = cur.cell[nr * 5 + nc];
+              if (occ === i) break;
+              if (occ >= 0) { chain.push(occ); r = nr; c = nc; continue; }
+              break;
+            }
+            if (blocked) break;
+            const nx = copy(cur);
+            for (const p of chain) nx.cell[cur.r[p] * 5 + cur.c[p]] = -1;
+            for (const p of chain) {
+              let nr = cur.r[p] + DR[d], nc = cur.c[p] + DC[d];
+              if (nr < 0 || nr > 4 || nc < 0 || nc > 4) { nr = (nr + 5) % 5; nc = (nc + 5) % 5; }
+              nx.r[p] = nr; nx.c[p] = nc; nx.cell[nr * 5 + nc] = p;
+            }
+            cur = nx;
+            const key = lineKey(cur, i, d);
+            if (seen.has(key)) break;
+            seen.add(key);
+            let moved = 1 << i;
+            for (let p = 0; p < NP; p++) if (cur.r[p] !== s.r[p] || cur.c[p] !== s.c[p]) moved |= 1 << p;
+            out.push({ st: cur, i, d, k, moved, rv: -1 });
+          }
+        }
+      }
+    }
+    return out;
+  }
+  const revNK = (s, m) => { let n = 0; for (let i = 0; i < NP; i++) if (side[i] === m && s.rev[i] && ty[i] !== K) n++; return n; };
+  function revMask(s) { let m = 0; for (let i = 0; i < NP; i++) if (s.rev[i]) m |= 1 << i; return m; }
+  // 手の結果（この世界では正体がわかっているので確定）。term: 指した側の勝ち
+  function resolve(m, ch, before) {
+    const st = ch.st, after = sandwich(st, m);
+    const nr = ((after & ~before) | (after & ch.moved)) & ~revMask(st);
+    ch.cap = 0; ch.term = false;
+    if (!nr) return ch;
+    for (let i = 0; i < NP; i++) if (nr & (1 << i)) { if (ty[i] === K) { ch.term = true; return ch; } st.rev[i] = 1; ch.cap++; }
+    if (revNK(st, 1 - m) >= 4) ch.term = true;
+    return ch;
+  }
+  const cellKey = (ch) => { let h = 0; for (let t = 0; t < 25; t++) h = (h * 31 + ch.st.cell[t] + 2) % 1000000007; return h * 64 + ch.cap; };
+  // 子の局面：通常の手＋「その手で能力を使うときだけ」自分から公開する手
+  function children(s, m, withReveal) {
+    const before = sandwich(s, m);
+    const kids = gen(s, m, -1).map((ch) => resolve(m, ch, before));
+    if (!withReveal || revNK(s, m) >= 3) return kids;
+    let plain = null;
+    for (let i = 0; i < NP; i++) {
+      if (side[i] !== m || s.rev[i] || ty[i] === K) continue;
+      if (!plain) plain = new Set(kids.map(cellKey));
+      const s2 = copy(s); s2.rev[i] = 1;
+      const b2 = ty[i] === TO ? sandwich(s2, m) : before;
+      for (const ch of gen(s2, m, ty[i] === PW ? i : -1)) {
+        resolve(m, ch, b2);
+        if (!ch.term && plain.has(cellKey(ch))) continue;
+        ch.rv = i; kids.push(ch);
+      }
+    }
+    return kids;
+  }
+  // 静的評価（CPU=0 視点）。この世界では相手のキングの位置もわかる
+  function adjFoes(s, k, rows, cols) {
+    let n = 0;
+    for (let d = 0; d < 4; d++) {
+      let nr = s.r[k] + DR[d], nc = s.c[k] + DC[d];
+      const wrap = d >= 2 ? (rows >> s.r[k]) & 1 : (cols >> s.c[k]) & 1;
+      if (nr < 0 || nr > 4 || nc < 0 || nc > 4) { if (!wrap) continue; nr = (nr + 5) % 5; nc = (nc + 5) % 5; }
+      const p = s.cell[nr * 5 + nc];
+      if (p >= 0 && side[p] !== side[k]) n++;
+    }
+    return n;
+  }
+  function evalCpu(s) {
+    let v = 70 * revNK(s, 1) - 80 * revNK(s, 0);
+    const [rows, cols] = torus(s);
+    for (let i = 0; i < NP; i++) if (ty[i] === K) v += (side[i] === 0 ? -14 : 12) * adjFoes(s, i, rows, cols);
+    return v;
+  }
+  const ordScore = (ch, ttMove, kl) => (ch.term ? 1e9 : 0) + ch.cap * 1e6 + (ttMove === mvKey(ch) ? 5e5 : 0) + (kl && kl.has(mvKey(ch)) ? 1e5 : 0) - (ch.rv >= 0 ? 10 : 0);
+  const mvKey = (ch) => ((ch.rv + 1) * 10 + ch.i) * 1000 + ch.d * 100 + ch.k;
+
+  function qsearch(s, m, alpha, beta, ply, qd) {
+    if ((++nodes & 1023) === 0 && performance.now() > deadline) aborted = true;
+    if (aborted) return 0;
+    const e = evalCpu(s), stand = m === 0 ? e : -e;
+    if (qd <= 0) return stand;
+    const kids = children(s, m, false);
+    let best = stand;
+    if (best >= beta) {
+      for (const ch of kids) if (ch.term) return WIN - ply;
+      return best;
+    }
+    if (best > alpha) alpha = best;
+    for (const ch of kids) {
+      if (ch.term) return WIN - ply;
+      if (!ch.cap) continue;
+      const v = -qsearch(ch.st, 1 - m, -beta, -alpha, ply + 1, qd - 1);
+      if (aborted) return 0;
+      if (v > best) best = v;
+      if (v > alpha) alpha = v;
+      if (alpha >= beta) break;
+    }
+    return best;
+  }
+  function negamax(s, m, depth, alpha, beta, ply) {
+    if ((++nodes & 1023) === 0 && performance.now() > deadline) aborted = true;
+    if (aborted) return 0;
+    if (depth <= 0) return QD ? qsearch(s, m, alpha, beta, ply, QD) : (m === 0 ? evalCpu(s) : -evalCpu(s));
+    const h = hashOf(s, m), ent = TT.get(h), a0 = alpha;
+    let ttMove = -1;
+    if (ent) {
+      ttMove = ent.mv;
+      if (ent.depth >= depth) {
+        let v = ent.v; if (v > MATE) v -= ply; else if (v < -MATE) v += ply;
+        if (ent.flag === 0) return v;
+        if (ent.flag === 1 && v >= beta) return v;
+        if (ent.flag === 2 && v <= alpha) return v;
+      }
+    }
+    const kids = children(s, m, depth >= REVMIN);
+    if (!kids.length) return 0;
+    const kl = killers[ply];
+    for (const ch of kids) ch.o = ordScore(ch, ttMove, kl);
+    kids.sort((a, b) => b.o - a.o);
+    let best = -Infinity, bestMv = -1;
+    for (const ch of kids) {
+      const v = ch.term ? WIN - ply : -negamax(ch.st, 1 - m, depth - 1, -beta, -alpha, ply + 1);
+      if (aborted) return 0;
+      if (v > best) { best = v; bestMv = mvKey(ch); }
+      if (v > alpha) alpha = v;
+      if (alpha >= beta) {
+        if (!ch.cap && !ch.term) { if (!killers[ply]) killers[ply] = new Set(); const kk = killers[ply]; kk.add(mvKey(ch)); if (kk.size > 2) kk.delete(kk.values().next().value); }
+        break;
+      }
+    }
+    let sv = best; if (sv > MATE) sv += ply; else if (sv < -MATE) sv -= ply;
+    if (TT.size > 400000) TT.clear();
+    TT.set(h, { depth, v: sv, flag: best <= a0 ? 2 : best >= beta ? 1 : 0, mv: bestMv });
+    return best;
+  }
+
+  // 人間の未公開のコマへの正体の割り当てを列挙し、指し方から重みを付ける
+  function worldsOf(pieces, cpuColor, oppObs) {
+    const opp = ids.filter((id) => pieces[id].o !== cpuColor);
+    const hidden = opp.filter((id) => !pieces[id].rev);
+    const left = { K: 1, P: 2, T: 2 };
+    for (const id of opp) if (pieces[id].rev && left[pieces[id].t] > 0) left[pieces[id].t]--;
+    const pool = []; for (const t in left) for (let n = 0; n < left[t]; n++) pool.push(t);
+    const out = [], seen = new Set();
+    const perm = (rest, acc) => {
+      if (acc.length === hidden.length) { const k = acc.join(''); if (!seen.has(k)) { seen.add(k); out.push(acc.slice()); } return; }
+      for (let j = 0; j < rest.length; j++) { if (j && rest[j] === rest[j - 1]) continue; perm(rest.slice(0, j).concat(rest.slice(j + 1)), acc.concat(rest[j])); }
+    };
+    pool.sort(); perm(pool, []);
+    // キングらしさ：動いた回数が少ない・前に出ていない・危険を避けたコマほどキングらしい
+    const kingLike = {};
+    for (const id of hidden) {
+      const o = (oppObs && oppObs[id]) || { moves: 0, bold: 0, flee: 0 };
+      kingLike[id] = Math.exp(-0.35 * o.moves - 0.6 * o.bold + 0.5 * o.flee);
+    }
+    return out.map((a) => {
+      const map = {}; let w = 1;
+      hidden.forEach((id, j) => { map[id] = a[j]; if (a[j] === 'K') w *= kingLike[id]; });
+      return { map, w };
+    });
+  }
+
+  function choose(pieces, cpuColor, cpuSecret, opts) {
+    const t0 = performance.now();
+    deadline = t0 + (opts.timeMs || 2500); nodes = 0; aborted = false;
+    QD = opts.qd != null ? opts.qd : 0; REVMIN = opts.revMin != null ? opts.revMin : 2;
+    ids = Object.keys(pieces); NP = ids.length;
+    side = new Int8Array(NP);
+    const code = { K, P: PW, T: TO };
+    const root = { cell: new Int8Array(25).fill(-1), r: new Int8Array(NP), c: new Int8Array(NP), rev: new Uint8Array(NP) };
+    ids.forEach((id, i) => {
+      const q = pieces[id]; side[i] = q.o === cpuColor ? 0 : 1;
+      root.r[i] = q.r; root.c[i] = q.c; root.rev[i] = q.rev ? 1 : 0; root.cell[q.r * 5 + q.c] = i;
+    });
+    let worlds = worldsOf(pieces, cpuColor, opts.oppObs);
+    // 世界が多いときは、キングの位置ごとに重みの大きいものから選ぶ
+    const MAXW = opts.maxWorlds || 4;
+    if (worlds.length > MAXW) {
+      const byK = {};
+      for (const w of worlds) { const k = Object.keys(w.map).find((id) => w.map[id] === 'K'); (byK[k] = byK[k] || []).push(w); }
+      const keys = Object.keys(byK), per = Math.max(1, Math.floor(MAXW / keys.length)), pick = [];
+      for (const k of keys) {
+        const ws = byK[k], tot = ws.reduce((a, w) => a + w.w, 0);
+        const arr = ws.slice().sort(() => Math.random() - 0.5).slice(0, per);
+        for (const w of arr) pick.push({ map: w.map, w: tot / arr.length });
+      }
+      worlds = pick;
+    }
+    const wsum = worlds.reduce((a, w) => a + w.w, 0);
+    worlds.forEach((w) => { w.w /= wsum; w.ty = new Int8Array(NP); ids.forEach((id, i) => { const q = pieces[id]; w.ty[i] = code[side[i] === 0 ? cpuSecret[id] : (q.rev ? q.t : w.map[id])]; }); w.tt = new Map(); });
+    worlds.sort((a, b) => b.w - a.w);
+
+    // ルートの候補（CPUの手は世界によらない）
+    ty = worlds[0].ty;
+    const opts0 = children(root, 0, true).map((ch) => ({ i: ch.i, d: ch.d, k: ch.k, rv: ch.rv, cellKey: ch.st.cell.join(',') }));
+    if (!opts0.length) return null;
+    const keyOfSt = (st) => Array.from(st.cell, (p) => p < 0 ? '.' : ids[p] + (st.rev[p] ? '*' : '')).join(',');
+    let order = opts0.map((o, j) => j), bestIdx = 0, depthDone = 0, lastScore = null;
+    const nOpt = opts0.length;
+    for (let depth = 1; depth <= (opts.maxDepth || 12); depth++) {
+      const score = new Float64Array(nOpt);
+      for (const w of worlds) {
+        ty = w.ty; TT = w.tt; killers = [];
+        const kids = children(root, 0, true);
+        // 世界ごとに同じ順番で候補を対応づける
+        const map = new Map(); for (const ch of kids) map.set(((ch.rv + 1) * 10 + ch.i) * 1000 + ch.d * 100 + ch.k, ch);
+        let alpha = -Infinity;
+        const vals = new Float64Array(nOpt);
+        for (const j of order) {
+          const o = opts0[j], ch = map.get(((o.rv + 1) * 10 + o.i) * 1000 + o.d * 100 + o.k);
+          let v;
+          if (!ch) v = -WIN;
+          else if (ch.term) v = WIN;
+          else {
+            const lo = alpha === -Infinity ? -Infinity : alpha - 40;
+            v = -negamax(ch.st, 1, depth - 1, -Infinity, -lo, 1);
+            if (ch.rv >= 0) v -= 25;
+            if (opts.history) v -= 40 * (opts.history.get(keyOfSt(ch.st)) || 0);
+          }
+          if (aborted) break;
+          vals[j] = v;
+          if (v > alpha) alpha = v;
+        }
+        if (aborted) break;
+        for (let j = 0; j < nOpt; j++) score[j] += w.w * vals[j];
+      }
+      if (aborted) break;
+      let bi = 0; for (let j = 1; j < nOpt; j++) if (score[j] > score[bi]) bi = j;
+      bestIdx = bi; depthDone = depth; lastScore = score[bi];
+      order = order.slice().sort((a, b) => score[b] - score[a]);
+      if (score[bi] >= MATE) break;
+    }
+    const o = opts0[bestIdx];
+    return { reveal: o.rv >= 0 ? ids[o.rv] : null, id: ids[o.i], d: DNAME[o.d], k: o.k, depth: depthDone, worlds: worlds.length, nodes, ms: Math.round(performance.now() - t0), score: lastScore };
+  }
+  return { choose };
+}
+const AbyssAI = makeAbyssAI();
+
+</script>
+<script>
 {
 const E = window.TorusEngine, N = 5;
 const NAME = { K: 'キング', P: 'パワー', T: 'トーラス' }, GLYPH = { K: '王', P: '押', T: '環' };
@@ -837,7 +1173,7 @@ function renderHome() {
   $('home').innerHTML = `<div class="homegrid">
     <button class="hcard" id="go-online"><span class="hic">⚔</span><b>オンライン対戦</b><span>部屋を作って友達や誰かと対戦</span></button>
     <button class="hcard" id="go-puzzle"><span class="hic">◈</span><b>パズル</b><span>1ターンで勝つ手を探そう（クリア ${cleared}/${puzzles.length}）</span></button>
-    <div class="hcard cpu"><span class="hic">♟</span><b>CPU戦</b><span>通信なしでCPUと対戦。強さを選んでください</span><div class="lvrow"><button class="lvbtn" id="cpu-easy">EASY<i>●○○</i></button><button class="lvbtn" id="cpu-normal">NORMAL<i>●●○</i></button><button class="lvbtn" id="cpu-hard">HARD<i>●●●</i></button></div></div>
+    <div class="hcard cpu"><span class="hic">♟</span><b>CPU戦</b><span>通信なしでCPUと対戦。強さを選んでください</span><div class="lvrow"><button class="lvbtn" id="cpu-easy">EASY</button><button class="lvbtn" id="cpu-normal">NORMAL</button><button class="lvbtn" id="cpu-hard">HARD</button>${abyssOpen() ? '' : '<span class="lockmsg">HARDクリアで解放</span>'}<button class="lvbtn abyss${abyssOpen() ? '' : ' locked'}" id="cpu-abyss" aria-disabled="${!abyssOpen()}">ABYSS</button></div></div>
     <div class="hcard off" aria-disabled="true"><span class="hic">✎</span><b>チュートリアル</b><span>準備中</span></div>
   </div>`;
   $('go-online').onclick = () => renderNameScreen();
@@ -845,7 +1181,15 @@ function renderHome() {
   $('cpu-easy').onclick = () => startCpu('easy');
   $('cpu-normal').onclick = () => startCpu('normal');
   $('cpu-hard').onclick = () => startCpu('hard');
+  let taps = 0, tapT = 0;
+  $('cpu-abyss').onclick = () => {
+    if (abyssOpen()) return startCpu('abyss');
+    const now = Date.now(); taps = now - tapT < 1500 ? taps + 1 : 1; tapT = now;
+    if (taps >= 5) { unlockAbyss(); renderHome(); }
+  };
 }
+const abyssOpen = () => !!store.get('torus-abyss-open');
+function unlockAbyss() { store.set('torus-abyss-open', true); }
 
 /* ---------- パズル：問題データは puzzles.json（なければ内蔵の問題） ---------- */
 const DEFAULT_PUZZLES = [{"id": "p001", "title": "まずは挟もう", "difficulty": "EASY", "player": "b", "board": [".   wP*  .   .   .", ".   .    wT* .   .", "wP* .    .   .   wT", ".   bP   .   wK  bT", "bK  .    bT  .   bP"]}, {"id": "p002", "title": "端をまたげ", "difficulty": "NORMAL", "player": "b", "board": [".   .   wP* .   wT", ".   wP* .   .   .", "wK  bP  .   bT  .", ".   .   bT  .   .", "bK  .   .   wT* bP"]}, {"id": "p003", "title": "遠くから挟め", "difficulty": "HARD", "player": "b", "board": [".   wP* .   .   wT*", "bP  wK  .   .   .", ".   .   .   wP* .", ".   .   .   wT  bP", "bK  .   bT  .   bT"]}];
@@ -1004,7 +1348,7 @@ function puzzleResultHTML() {
 
 /* ---------- CPU戦（通信なし。CPUは自分のコマの正体と、公開済みの情報だけで考える） ---------- */
 let cpuColor = 'w', cpuSecret = null, cpuLevel = 'normal', cpuBusy = false;
-const CPU_LABEL = { easy: 'EASY', normal: 'NORMAL', hard: 'HARD' };
+const CPU_LABEL = { easy: 'EASY', normal: 'NORMAL', hard: 'HARD', abyss: 'ABYSS' };
 let cpuHistory = new Map(), cpuSeenMove = -1, hardWorker = null;
 function randomArrangement(c) {
   const a = ['K', 'P', 'P', 'T', 'T'];
@@ -1012,7 +1356,7 @@ function randomArrangement(c) {
   const t = {}; a.forEach((x, i) => { t[c + i] = x; }); return t;
 }
 function startCpu(level) {
-  cpuHistory = new Map(); cpuSeenMove = -1;
+  cpuHistory = new Map(); cpuSeenMove = -1; cpuObs = {};
   mode = 'cpu'; cpuLevel = level; myColor = 'b'; cpuColor = 'w'; cpuSecret = randomArrangement(cpuColor); cpuBusy = false;
   mySecret = null; code = null; replay = null; sel = null; selDir = null; selK = 1; setupPick = null; lastAnim = null; animState = null; myRound = null;
   setupOrder = ['P', 'T', 'K', 'T', 'P'];
@@ -1073,20 +1417,47 @@ function noteCpuHistory() {
   if (!game || game.moveNo === cpuSeenMove) return;
   cpuSeenMove = game.moveNo; const k = boardKey(game.pieces); cpuHistory.set(k, (cpuHistory.get(k) || 0) + 1);
 }
+const AI_SRC = { hard: () => makeHardAI.toString() + '\nconst AI = makeHardAI();', abyss: () => makeAbyssAI.toString() + '\nconst AI = makeAbyssAI();' };
+const AI_LOCAL = { hard: () => HardAI, abyss: () => AbyssAI };
+const AI_TIME = { hard: 1200, abyss: 2500 };
 function hardThink() {
-  const args = { pieces: game.pieces, cpuColor, cpuSecret, timeMs: 1200, history: [...cpuHistory] };
+  const lv = cpuLevel;
+  const args = { pieces: game.pieces, cpuColor, cpuSecret, timeMs: AI_TIME[lv], history: [...cpuHistory], oppObs: cpuObs };
+  const local = (ms) => AI_LOCAL[lv]().choose(args.pieces, cpuColor, cpuSecret, { timeMs: ms, maxDepth: 12, history: cpuHistory, oppObs: cpuObs });
   return new Promise((resolve) => {
     try {
-      if (!hardWorker) {
-        const src = makeHardAI.toString() + '\nconst HardAI = makeHardAI();\nonmessage = (e) => { const a = e.data; postMessage(HardAI.choose(a.pieces, a.cpuColor, a.cpuSecret, { timeMs: a.timeMs, maxDepth: 10, history: new Map(a.history) })); };';
-        hardWorker = new Worker(URL.createObjectURL(new Blob([src], { type: 'text/javascript' })));
+      if (!hardWorker || hardWorker.lv !== lv) {
+        if (hardWorker) hardWorker.terminate();
+        const src = AI_SRC[lv]() + '\nonmessage = (e) => { const a = e.data; postMessage(AI.choose(a.pieces, a.cpuColor, a.cpuSecret, { timeMs: a.timeMs, maxDepth: 12, history: new Map(a.history), oppObs: a.oppObs })); };';
+        hardWorker = new Worker(URL.createObjectURL(new Blob([src], { type: 'text/javascript' }))); hardWorker.lv = lv;
       }
-      const t = setTimeout(() => { hardWorker.terminate(); hardWorker = null; resolve(HardAI.choose(args.pieces, cpuColor, cpuSecret, { timeMs: 600, maxDepth: 10, history: cpuHistory })); }, 5000);
+      const t = setTimeout(() => { hardWorker.terminate(); hardWorker = null; resolve(local(600)); }, AI_TIME[lv] + 4000);
       hardWorker.onmessage = (e) => { clearTimeout(t); resolve(e.data); };
-      hardWorker.onerror = () => { clearTimeout(t); hardWorker = null; resolve(HardAI.choose(args.pieces, cpuColor, cpuSecret, { timeMs: args.timeMs, maxDepth: 10, history: cpuHistory })); };
+      hardWorker.onerror = () => { clearTimeout(t); hardWorker = null; resolve(local(args.timeMs)); };
       hardWorker.postMessage(args);
-    } catch (e) { resolve(HardAI.choose(args.pieces, cpuColor, cpuSecret, { timeMs: args.timeMs, maxDepth: 10, history: cpuHistory })); }
+    } catch (e) { resolve(local(args.timeMs)); }
   });
+}
+// 人の指し方の観察（ABYSSの推理用。見るのは盤上で見えている動きだけ）
+let cpuObs = {};
+function observeHuman(mv, c) {
+  if (mode !== 'cpu' || c !== myColor) return;
+  const p = game.pieces, id = mv.id, o = cpuObs[id] = cpuObs[id] || { moves: 0, bold: 0, flee: 0 };
+  o.moves++;
+  const adv = c === 'w' ? mv.pos[id][0] - p[id].r : p[id].r - mv.pos[id][0];
+  if (adv >= 2) o.bold++;
+  const threatened = (q) => E.legalMoves(q, cpuColor).some((m) => E.sandwiched(E.applyMove(q, m), cpuColor).has(id));
+  if (!p[id].rev && threatened(p) && !threatened(E.applyMove(p, mv))) o.flee++;
+}
+function cpuOpening() {
+  if ((cpuLevel !== 'hard' && cpuLevel !== 'abyss') || game.moveNo || game.first !== cpuColor) return null;
+  const x = Math.random(), want = x < 0.8 ? 'T' : x < 0.98 ? 'P' : 'K';
+  const fwd = cpuColor === 'w' ? 'D' : 'U';
+  const ids = Object.keys(game.pieces).filter((id) => game.pieces[id].o === cpuColor && !game.pieces[id].rev && cpuSecret[id] === want
+    && E.movesInDir(game.pieces, id, fwd).length >= 3);
+  if (!ids.length) return null;
+  const id = ids[Math.floor(Math.random() * ids.length)];
+  return { rid: null, mv: { id, d: fwd, k: 3 } };
 }
 function scheduleCpu() {
   if (cpuBusy) return;
@@ -1094,8 +1465,9 @@ function scheduleCpu() {
   setTimeout(async () => {
     try {
       if (mode !== 'cpu' || !game || game.status !== 'playing' || game.turn !== cpuColor) return;
-      let o;
-      if (cpuLevel === 'hard') { const pl = await hardThink(); o = pl && { rid: pl.reveal, mv: { id: pl.id, d: pl.d, k: pl.k } }; }
+      let o = cpuOpening();
+      if (o) {}
+      else if (cpuLevel === 'hard' || cpuLevel === 'abyss') { const pl = await hardThink(); o = pl && { rid: pl.reveal, mv: { id: pl.id, d: pl.d, k: pl.k } }; }
       else o = cpuChoose();
       if (!o || mode !== 'cpu' || !game || game.turn !== cpuColor) return;
       if (o.rid) {
@@ -1108,7 +1480,7 @@ function scheduleCpu() {
       const mv = E.movesInDir(game.pieces, o.mv.id, o.mv.d)[o.mv.k - 1];
       await applyMove(mv, cpuColor);
     } finally { cpuBusy = false; }
-  }, cpuLevel === 'hard' ? 350 : 700);
+  }, cpuLevel === 'hard' || cpuLevel === 'abyss' ? 350 : 700);
 }
 
 
@@ -1280,6 +1652,7 @@ async function afterChange() {
     }
     if (mode === 'p2p' && myColor && conn && conn.open && (game.names || {})[myColor] !== myName()) { await commit({ names: { [myColor]: myName() } }); return; }
     if (game.status === 'ended' && mode === 'p2p') noteResult();
+    if (game.status === 'ended' && mode === 'cpu' && cpuLevel === 'hard' && game.winner === myColor && !abyssOpen()) { unlockAbyss(); await commit({ log: addLog('HARDクリア！ ホーム画面のCPU戦でABYSSが解放されました') }); return; }
     if (game.status === 'ended' && mode === 'p2p' && mySecret && !(game.secrets && game.secrets[myColor])) { await commit({ secrets: { [myColor]: mySecret } }); return; }
     if (game.status !== 'playing' || game.turn !== act) return;
     const sec = secretsFor(act);
@@ -1346,7 +1719,7 @@ function moveText(mv, res) {
 async function rematch() {
   if (!game || game.status !== 'ended') return;
   if (mode === 'local') { localSecrets = { w: null, b: null }; localSetupColor = 'w'; passShownFor = null; }
-  if (mode === 'cpu') { cpuSecret = randomArrangement(cpuColor); mySecret = null; cpuBusy = false; cpuHistory = new Map(); cpuSeenMove = -1; }
+  if (mode === 'cpu') { cpuSecret = randomArrangement(cpuColor); mySecret = null; cpuBusy = false; cpuHistory = new Map(); cpuSeenMove = -1; cpuObs = {}; }
   sel = null; selDir = null; selK = 1; setupPick = null;
   const round = (game.round || 0) + 1;
   game.pieces = E.initialPieces(); game.reps = {}; game.last = null; game.pending = []; game.hist = []; game.secrets = {}; replay = null;
@@ -1357,6 +1730,7 @@ async function confirmMove() {
   await applyMove(mv, viewer());
 }
 async function applyMove(mv, c) {
+  observeHuman(mv, c);
   const res = E.resolveMove(game.pieces, mv, c), nt = E.other(c);
   const h = E.posHash(res.pieces, nt), reps = Object.assign({}, game.reps || {}); reps[h] = (reps[h] || 0) + 1;
   const patch = { pieces: res.pieces, pending: res.reveal, turn: nt, moveNo: (game.moveNo || 0) + 1, reps,
@@ -1625,7 +1999,7 @@ function renderGame() {
   <div class="row" style="justify-content:space-between;margin-bottom:12px"><span>${head}</span><button id="leave">${mode === 'p2p' ? 'ロビーへ' : mode === 'puzzle' ? '問題一覧へ' : mode === 'cpu' ? 'ホームへ' : '終了'}</button></div>
   <div class="turnbar ${ti.cls}" role="status"><span class="tdot ${game.status === 'playing' ? game.turn : viewer() || 'w'}"></span><b>${esc(ti.big)}</b><span>${esc(ti.small)}</span></div>
   <div class="game">
-    <div class="leftcol"><div class="boardbox ${ti.cls === 'mine' ? 'myturn' : ''}"><div class="board" id="board">${boardHTML()}</div></div>${actHTML()}${replayHTML()}<div class="legend" aria-label="表示の意味"><span><i class="l4"></i>盤の外の薄いマス：反対側とつながっている</span><span><i class="l5"></i>移動できるマス（角の印は押し出し）</span><span><i class="l3"></i>選択中</span><span><i class="l2"></i>直前に動いた</span><span><i class="l1"></i>公開済み</span></div></div>
+    <div class="leftcol"><div class="boardbox ${ti.cls === 'mine' ? 'myturn' : ''}"><div class="board" id="board">${boardHTML()}</div></div>${actHTML()}${replayHTML()}<div class="legend" aria-label="表示の意味"><span><i class="l4"></i>盤の外の薄いマス：反対側とつながっている</span><span><i class="l5"></i>移動できるマス（角の印は押し出し）</span><span><i class="l2"></i>直前に動いた</span></div></div>
     <div style="display:grid;gap:14px">
       <div class="card">${controlsHTML()}<p class="note" id="flash"></p></div>
       <div class="sides">${sideCard(E.other(viewer() || 'b'))}${sideCard(viewer() || 'b')}</div>
