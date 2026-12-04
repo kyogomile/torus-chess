@@ -41,7 +41,7 @@ input{font:inherit;font-size:16px;min-height:44px;padding:0 12px;border-radius:1
 .game{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(16px,3vw,36px);align-items:start}
 .boardbox{background:repeating-linear-gradient(100deg,#3a2213 0 7px,#432817 7px 13px,#3a2213 13px 22px);border-radius:16px;padding:clamp(6px,1.4vw,12px);box-shadow:0 24px 44px -20px rgba(30,15,5,.75),inset 0 0 0 2px #6b4a2a,inset 0 0 0 5px #2a170b,inset 0 1px 0 7px rgba(214,170,100,.18)}
 .board{display:grid;grid-template-columns:38px repeat(5,minmax(0,1fr)) 38px;grid-template-rows:38px repeat(5,auto) 38px;gap:4px;max-width:580px;margin:0 auto}
-.gut{position:relative;overflow:hidden}
+.gut{position:relative;overflow:hidden}.gut[data-gs]{cursor:pointer}.gut.go .ghost{opacity:1}
 .gut .ghost{position:absolute;aspect-ratio:1;opacity:.7;pointer-events:none;cursor:default}
 .gut.L .ghost{right:0;top:0;height:100%}.gut.R .ghost{left:0;top:0;height:100%}
 .gut.T .ghost{bottom:0;left:0;width:100%}.gut.B .ghost{top:0;left:0;width:100%}
@@ -197,6 +197,26 @@ body.abyss-bg{background:radial-gradient(ellipse at 50% -10%,#3a2258 0%,#1d1028 
 @media(max-width:900px){.game,.lobby{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:600px){.board{grid-template-columns:24px repeat(5,minmax(0,1fr)) 24px;grid-template-rows:24px repeat(5,auto) 24px;gap:3px}.status{font-size:19px}}
 @media(prefers-reduced-motion:reduce){.pc{transition:none}}
+
+.intro{position:fixed;inset:0;z-index:30;background:rgba(8,6,10,.72);display:grid;place-items:center;padding:16px 30px;overscroll-behavior:contain;touch-action:none}
+.intro .introbox{touch-action:pan-y;max-height:calc(100dvh - 32px);overflow:auto}
+.intro[hidden]{display:none}
+.introbox{position:relative;width:min(460px,100%);background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:18px;padding:22px 22px 18px;box-shadow:0 20px 60px rgba(0,0,0,.5);touch-action:pan-y}
+.introbox h3{margin:0 34px 12px 0;font-size:19px}
+.introfig{display:grid;place-items:center;min-height:96px;margin:6px 0 14px;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px}
+.introfig .g{zoom:1.35}.introfig img{max-width:100%;border-radius:8px}
+.introbox ul{margin:0;padding-left:1.2em;display:grid;gap:6px;line-height:1.55;font-size:15px}
+.introbox ul ul{margin-top:6px;font-size:14px;color:var(--mute)}
+.introbox ul ul b{color:var(--ink)}
+.introx{position:absolute;top:10px;right:10px;width:36px;height:36px;padding:0;border-radius:50%;font-size:18px;line-height:1}
+.intronav{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:16px;min-height:44px}.intronav:has(.introdots:only-child){justify-content:center}
+.introdots{display:flex;gap:7px}.introdots i{width:8px;height:8px;border-radius:50%;background:var(--line)}.introdots i.on{background:var(--ink)}
+.introwrap{position:relative;width:min(460px,100%)}.introwrap .introbox{width:100%}
+.introarr{position:absolute;top:50%;transform:translateY(-50%);width:46px;height:46px;min-height:46px;padding:0;border-radius:50%;font-size:26px;font-weight:700;line-height:1;display:grid;place-items:center;background:var(--tor);color:#06231f;border:3px solid var(--panel);box-shadow:0 4px 14px rgba(0,0,0,.45);z-index:31}
+.introarr:hover{background:#45e0d1;color:#06231f}
+.introarr.l{left:-23px}.introarr.r{right:-23px}.introarr[disabled]{opacity:0;pointer-events:none}
+.intropage{animation:introin .22s ease-out}@keyframes introin{from{opacity:0;transform:translateX(var(--ix,0))}to{opacity:1;transform:none}}
+.infobtn{width:40px;height:40px;min-height:40px;padding:0;border-radius:50%;font:italic 700 19px/1 Georgia,'Times New Roman',serif;display:grid;place-items:center;flex:none}
 </style>
 </head>
 <body>
@@ -243,6 +263,46 @@ body.abyss-bg{background:radial-gradient(ellipse at 50% -10%,#3a2258 0%,#1d1028 
   </details>
 </section>
 
+<!-- ===== はじめての人向けの説明（ページを足す・消す・書き換えるときはここだけ直す） =====
+  title：見出し / fig：図（HTML。画像なら <img src="intro1.png" alt=""> のように書ける。不要なら "" ）
+  items：説明の行。["…", "…"] のように配列にすると、1つ上の行の小見出しとして字下げされる
+  button：最後のページのボタンの文字 -->
+<script type="application/json" id="intro-pages">
+{
+  "button": "ゲーム開始！",
+  "pages": [
+    {
+      "title": "はさみ将棋がベースのゲーム",
+      "fig": "<div class=\"g\" style=\"grid-template-columns:repeat(4,26px)\"><i class=\"lt\"><b class=\"b\"></b></i><i class=\"dk\"><b class=\"w rv\">P</b></i><i class=\"lt\"><b class=\"b mvin\" style=\"--dx:1;--dy:0\"></b></i><i class=\"dk\"></i></div>",
+      "items": [
+        "相手のコマを<b>縦か横で挟む</b>と、そのコマは<b>公開</b>される（取られずに盤に残る）",
+        "勝利条件",
+        ["相手の<b>キング</b>を公開する", "相手の<b>キング以外の4個</b>をすべて公開する"]
+      ]
+    },
+    {
+      "title": "公開されると能力が使える",
+      "fig": "<div class=\"g\" style=\"grid-template-columns:14px repeat(4,26px) 14px\"><i class=\"gh l\"><span class=\"dk\"><b class=\"b lv\">T</b></span></i><i class=\"lt\"><b class=\"w rv\">P</b></i><i class=\"dk\"><b class=\"b mvin\" style=\"--dx:1;--dy:0\"></b></i><i class=\"lt\"></i><i class=\"dk\"><b class=\"b lv\">T</b></i><i class=\"gh r\"><span class=\"lt\"><b class=\"w\">P</b></span></i></div>",
+      "items": [
+        "どのコマも縦横に何マスでも進める",
+        "以下の能力は<b>公開されると</b>使えるようになる",
+        ["<b>トーラス</b>：自分のいる行と列の両端がつながる", "<b>パワー</b>：進む先のコマを押して進める"],
+        "※自分のターンなら、コマを動かす前に自分のコマを何枚でも公開できる（キングと4個目は公開できない）"
+      ]
+    },
+    {
+      "title": "配置はゲームの前に自分で決める",
+      "fig": "<div class=\"g\" style=\"grid-template-columns:repeat(5,26px)\"><i class=\"lt\"><b class=\"b lv\">P</b></i><i class=\"dk\"><b class=\"b lv\">T</b></i><i class=\"lt\"><b class=\"b lv\">K</b></i><i class=\"dk\"><b class=\"b lv\">T</b></i><i class=\"lt\"><b class=\"b lv\">P</b></i></div>",
+      "items": [
+        "キング1・パワー2・トーラス2の並びを、自分で入れ替えて決められる",
+        "相手にはどれが何か見えない",
+        "<b>配置を決めたらゲーム開始！</b>"
+      ]
+    }
+  ]
+}
+</script>
+<div class="intro" id="intro" hidden role="dialog" aria-modal="true" aria-label="遊び方"></div>
 <div class="overlay" id="pass" hidden><div><p class="status" id="passmsg"></p><p>相手に画面が見えないようにしてから押してください。</p><button class="pri" id="passbtn">交代しました</button></div></div>
 
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
@@ -1171,7 +1231,7 @@ setInterval(() => { if (myPublic) setPublicRoom(myPublic); else if (lob.isHost) 
 
 /* ---------- 画面の切り替え（ホーム／ロビー／パズル一覧） ---------- */
 let screen = 'home';
-function showSection(id) { for (const s of ['home', 'plist', 'lobby', 'game']) { const el = $(s); if (el) el.hidden = s !== id; } document.body.classList.toggle('abyss-bg', id === 'game' && mode === 'cpu' && cpuLevel === 'abyss'); }
+function showSection(id) { for (const s of ['home', 'plist', 'lobby', 'game']) { const el = $(s); if (el) el.hidden = s !== id; } document.body.classList.toggle('abyss-bg', id === 'game' && mode === 'cpu' && cpuLevel === 'abyss'); if (id === 'game' && $('intro').hidden && !store.get('torus-intro-seen')) openIntro(); }
 function renderHome() {
   screen = 'home'; mode = null; game = null; showSection('home');
   const cleared = Object.keys(store.get('torus-puzzle-clear') || {}).length;
@@ -1179,7 +1239,6 @@ function renderHome() {
     <button class="hcard" id="go-online"><span class="hic">⚔</span><b>オンライン対戦</b><span>部屋を作って友達や誰かと対戦</span></button>
     <button class="hcard" id="go-puzzle"><span class="hic">◈</span><b>パズル</b><span>1ターンで勝つ手を探そう（クリア ${cleared}/${puzzles.length}）</span></button>
     <div class="hcard cpu"><span class="hic">♟</span><b>CPU戦</b><span>CPUと対戦。強さを選んでください</span><div class="lvrow"><button class="lvbtn" id="cpu-easy">EASY</button><button class="lvbtn" id="cpu-normal">NORMAL</button><button class="lvbtn" id="cpu-hard">HARD</button><div class="abwrap"><button class="lvbtn abyss${abyssOpen() ? '' : ' locked'}" id="cpu-abyss" aria-disabled="${!abyssOpen()}">ABYSS</button>${abyssOpen() ? '' : '<span class="lockmsg">HARDクリアで解放</span>'}</div></div></div>
-    <div class="hcard off" aria-disabled="true"><span class="hic">✎</span><b>チュートリアル</b><span>準備中</span></div>
   </div>`;
   $('go-online').onclick = () => renderNameScreen();
   $('go-puzzle').onclick = () => showPuzzleList();
@@ -1652,6 +1711,59 @@ function startLocal() {
   game = newGame({ status: 'setup' }); myColor = null; showGame(); afterChange();
 }
 function showGame() { sel = null; selDir = null; setupPick = null; screen = 'game'; showSection('game'); render(); }
+
+/* ---------- はじめての人向けの説明（内容は index.html の #intro-pages を書き換える） ---------- */
+let introData = null, introPage = 0;
+function openIntro() {
+  try { introData = introData || JSON.parse($('intro-pages').textContent); } catch (e) { return; }
+  if (!introData.pages || !introData.pages.length) return;
+  introPage = 0; $('intro').hidden = false; lockScroll(true); drawIntro(0);
+}
+function closeIntro() { $('intro').hidden = true; lockScroll(false); store.set('torus-intro-seen', true); }
+// フロート表示中は後ろの画面を動かさない（iPhoneでも効くよう body を固定する）
+let lockY = 0;
+function lockScroll(on) {
+  const b = document.body;
+  if (on) { if (b.style.position === 'fixed') return; lockY = window.scrollY; b.style.position = 'fixed'; b.style.top = -lockY + 'px'; b.style.left = '0'; b.style.right = '0'; b.style.overflow = 'hidden'; }
+  else if (b.style.position === 'fixed') { b.style.position = b.style.top = b.style.left = b.style.right = b.style.overflow = ''; window.scrollTo(0, lockY); }
+}
+function drawIntro(dir) {
+  const ps = introData.pages, p = ps[introPage], last = introPage === ps.length - 1;
+  const li = (it) => Array.isArray(it) ? `<ul>${it.map(li).join('')}</ul>` : `<li>${it}</li>`;
+  const items = (p.items || []).reduce((acc, it) => { if (Array.isArray(it) && acc.length) acc[acc.length - 1] = acc[acc.length - 1].replace(/<\/li>$/, li(it) + '</li>'); else acc.push(li(it)); return acc; }, []);
+  $('intro').innerHTML = `<div class="introwrap">
+    <button class="introarr l" id="introl" aria-label="前へ" ${introPage ? '' : 'disabled'}>‹</button>
+    <button class="introarr r" id="intror" aria-label="次へ" ${last ? 'disabled' : ''}>›</button>
+    <div class="introbox">
+    <button class="introx" id="introx" aria-label="閉じる">×</button>
+    <div class="intropage" style="--ix:${dir * 24}px">
+      <h3>${p.title || ''}</h3>
+      ${p.fig ? `<div class="introfig">${p.fig}</div>` : ''}
+      <ul>${items.join('')}</ul>
+    </div>
+    <div class="intronav"><span class="introdots">${ps.map((_, i) => `<i class="${i === introPage ? 'on' : ''}"></i>`).join('')}</span>
+      ${last ? `<button class="pri" id="introgo">${esc(introData.button || 'はじめる')}</button>` : ''}</div>
+  </div></div>`;
+  const go = (d) => { const n = introPage + d; if (n < 0 || n >= ps.length) return; introPage = n; drawIntro(d); };
+  $('introl').onclick = () => go(-1); $('intror').onclick = () => go(1);
+  if ($('introgo')) $('introgo').onclick = closeIntro;
+  $('introx').onclick = closeIntro;
+  // スマホ：左右スワイプでページ送り
+  const box = $('intro').querySelector('.introwrap');
+  let sx = null, sy = 0;
+  box.addEventListener('touchstart', (e) => { sx = e.touches[0].clientX; sy = e.touches[0].clientY; }, { passive: true });
+  box.addEventListener('touchend', (e) => {
+    if (sx === null) return;
+    const dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy; sx = null;
+    if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.3) go(dx < 0 ? 1 : -1);
+  }, { passive: true });
+}
+document.addEventListener('keydown', (e) => {
+  if ($('intro').hidden) return;
+  if (e.key === 'Escape') closeIntro();
+  else if (e.key === 'ArrowRight' && $('intror') && !$('intror').disabled) $('intror').click();
+  else if (e.key === 'ArrowLeft' && $('introl') && !$('introl').disabled) $('introl').click();
+});
 function leave() {
   if (mode === 'cpu') { replay = null; cpuBusy = false; if (hardWorker) { hardWorker.terminate(); hardWorker = null; } renderHome(); return; }
   if (mode === 'puzzle') { replay = null; showPuzzleList(); return; }
@@ -1714,10 +1826,16 @@ function canAct() {
   return mode === 'local' ? $('pass').hidden : true;
 }
 function clickCell(r, c) {
+  // 配置中：盤の上の自分のコマを2つタップすると入れ替わる
+  if (game && (game.status === 'setup' || game.status === 'waiting') && !replay) {
+    const v = viewer(), id = E.grid(game.pieces)[r][c];
+    if (v && !game.ready[v] && id && game.pieces[id].o === v) setupClick(+id.slice(1));
+    return;
+  }
   if (!canAct()) return;
   // 選択中のコマの移動先なら、その手を選ぶ（押し出しで相手コマのいるマスも可）。同じマスに複数の手があれば押すたびに切り替える
   if (sel) {
-    const cands = myMoves().filter((m) => m.pos[sel] && m.pos[sel][0] === r && m.pos[sel][1] === c);
+    const cands = myMoves().filter((m) => m.pos[sel] && m.pos[sel][0] === r && m.pos[sel][1] === c).sort((a, b) => a.k - b.k);
     if (cands.length) {
       const i = cands.findIndex((m) => m.d === selDir && m.k === selK);
       const m = cands[(i + 1) % cands.length];
@@ -1726,6 +1844,16 @@ function clickCell(r, c) {
   }
   const id = E.grid(game.pieces)[r][c];
   if (id && game.pieces[id].o === viewer()) { sel = sel === id ? null : id; selDir = null; selK = 1; render(); }
+}
+// 盤の外の薄いマス（反対側のマス）をタップ：その端を越える向きの手を選ぶ
+function clickGhost(side, r, c) {
+  if (!sel || !canAct()) return clickCell(r, c);
+  const d = SCREEN2BOARD({ T: 'U', B: 'D', L: 'L', R: 'R' }[side]);
+  const cands = myMoves().filter((m) => m.d === d && m.pos[sel] && m.pos[sel][0] === r && m.pos[sel][1] === c).sort((a, b) => a.k - b.k);
+  if (!cands.length) return clickCell(r, c);
+  const i = cands.findIndex((m) => m.d === selDir && m.k === selK);
+  const m = cands[(i + 1) % cands.length];
+  selDir = m.d; selK = m.k; render();
 }
 function chooseDir(sd) {
   if (!sel || !canAct()) return;
@@ -1789,16 +1917,30 @@ async function selfReveal() {
   const id = sel;
   if (pendMove !== game.moveNo) pendRev = [];
   pendRev.push(id); pendMove = game.moveNo;
+  const keep = planTo();
   game.pieces[id].rev = true; game.pieces[id].t = sec[id];
-  selDir = null; selK = 1;
+  restorePlan(keep);
   revAnim = { ids: [id], t0: performance.now(), delay: 0 };
   render();
+}
+// 公開・取り消しの前後で、予定していた移動先をそのまま保つ（同じ向きで同じマスに行ける手があれば）
+function planTo() {
+  if (!sel || !selDir) return null;
+  const m = E.movesInDir(game.pieces, sel, selDir)[selK - 1];
+  return m ? { d: selDir, to: m.pos[sel] } : null;
+}
+function restorePlan(p) {
+  if (!p) { selDir = null; selK = 1; return; }
+  const ms = E.movesInDir(game.pieces, sel, p.d), i = ms.findIndex((m) => m.pos[sel][0] === p.to[0] && m.pos[sel][1] === p.to[1]);
+  if (i >= 0) { selDir = p.d; selK = i + 1; } else { selDir = null; selK = 1; }
 }
 function undoReveal() {
   if (!pendRev.length || !canAct()) return;
   const id = pendRev.pop();
+  const keep = sel === id ? planTo() : null;
   game.pieces[id].rev = false; delete game.pieces[id].t;
-  sel = id; selDir = null; selK = 1; revAnim = null;
+  if (sel !== id) { sel = id; selDir = null; selK = 1; } else restorePlan(keep);
+  revAnim = null;
   render();
 }
 // 公開のアニメーション（その場でくるっと裏返る。移動よりおだやかに）
@@ -1811,6 +1953,13 @@ function playReveal() {
   for (const id of revAnim.ids) {
     const el = document.querySelector(`#board .pc[data-id="${id}"]`);
     if (!el || !el.animate) continue;
+    // 裏返る前半は未公開の見た目のまま。真横を向いた瞬間に公開の見た目へ切り替える
+    const mid = revAnim.delay + REV_MS * 0.45 - el0;
+    if (mid > 0 && el.classList.contains('live')) {
+      const pre = game.pieces[id] && game.pieces[id].o === viewer() ? 'dim' : 'hid';
+      el.classList.replace('live', pre);
+      setTimeout(() => { if (el.isConnected) el.classList.replace(pre, 'live'); }, mid);
+    }
     const an = el.animate([
       { transform: 'perspective(240px) rotateY(0deg)', filter: 'brightness(1)' },
       { transform: 'perspective(240px) rotateY(90deg)', filter: 'brightness(1.25)', offset: 0.45 },
@@ -1821,6 +1970,7 @@ function playReveal() {
 }
 function setupClick(i) {
   if (setupPick === null) setupPick = i;
+  else if (setupPick === i) setupPick = null;
   else { const t = setupOrder[i]; setupOrder[i] = setupOrder[setupPick]; setupOrder[setupPick] = t; setupPick = null; }
   render();
 }
@@ -1910,7 +2060,8 @@ function boardHTML() {
   const ghost = (side, sr, sc) => {
     const [r, c] = toBoard(sr, sc), p = pieceAt(r, c);
     const inner = p.inner.replace(/ data-id="[^"]*"/, '');
-    return `<div class="gut on ${side}" aria-hidden="true"><div class="ghost cell${(r + c) % 2 ? ' dk' : ' lt'} tor">${inner}</div></div>`;
+    const gd = sel && canAct() && myMoves().some((m) => m.d === SCREEN2BOARD({ T: 'U', B: 'D', L: 'L', R: 'R' }[side]) && m.pos[sel] && m.pos[sel][0] === r && m.pos[sel][1] === c);
+    return `<div class="gut on ${side}${gd ? ' go' : ''}" data-gs="${side}" data-r="${r}" data-c="${c}" aria-hidden="true"><div class="ghost cell${(r + c) % 2 ? ' dk' : ' lt'} tor${gd ? ' dest' : ''}">${inner}</div></div>`;
   };
   let h = '';
   for (let sr = -1; sr <= N; sr++) for (let sc = -1; sc <= N; sc++) {
@@ -1930,7 +2081,7 @@ function boardHTML() {
     let inner = p.inner;
     if (id && willRev.has(id)) inner += '<span class="badge">公開</span>';
     const label = `${r + 1}行${c + 1}列${p.label}`;
-    h += `<button class="cell${(r + c) % 2 ? ' dk' : ' lt'}${tor ? ' tor' : ''}${id ? ' occ' : ''}${dests.has(r + ',' + c) ? ' dest' : ''}${sel === id && id ? ' sel' : ''}${moved.has(id) ? ' moved' : ''}" data-r="${r}" data-c="${c}" aria-label="${esc(label)}">${inner}${sr === N - 1 ? `<span class="co cf">${'edcba'[c]}</span>` : ''}${sc === 0 ? `<span class="co cr">${r + 1}</span>` : ''}</button>`;
+    h += `<button class="cell${(r + c) % 2 ? ' dk' : ' lt'}${tor ? ' tor' : ''}${id ? ' occ' : ''}${dests.has(r + ',' + c) ? ' dest' : ''}${(sel === id && id) || (setupPick !== null && id === v + setupPick && (game.status === 'setup' || game.status === 'waiting')) ? ' sel' : ''}${moved.has(id) ? ' moved' : ''}" data-r="${r}" data-c="${c}" aria-label="${esc(label)}">${inner}${sr === N - 1 ? `<span class="co cf">${'edcba'[c]}</span>` : ''}${sc === 0 ? `<span class="co cr">${r + 1}</span>` : ''}</button>`;
   }
   return h;
 }
@@ -1951,29 +2102,62 @@ function playLastMove() {
   const ra = a.getBoundingClientRect(), px = b.getBoundingClientRect().left - ra.left, py = d.getBoundingClientRect().top - ra.top;
   const [dr, dc] = E.DIRS[L.d], sdr = flip() ? -dr : dr, sdc = flip() ? -dc : dc;
   if (!Array.isArray(L.from)) return;
+  // 1マスずつの実際の動きを再現する（パワーで一周したときも正しく見せるため）
+  const K = L.k || 1, steps = [];
+  try {
+    const prev = JSON.parse(JSON.stringify(G.pieces));
+    for (const [id, fr, fc] of L.from) if (prev[id]) { prev[id].r = fr; prev[id].c = fc; }
+    for (const id of L.rev || []) if (prev[id]) prev[id].rev = false;
+    const seq = E.movesInDir(prev, L.id, L.d);
+    if (seq.length >= K) {
+      const at = (s, id) => s === 0 ? [prev[id].r, prev[id].c] : (seq[s - 1].pos[id] || [prev[id].r, prev[id].c]);
+      const ok = L.from.every(([id]) => { const [r, c] = at(K, id); return G.pieces[id] && G.pieces[id].r === r && G.pieces[id].c === c; });
+      if (ok) for (let s = 0; s <= K; s++) steps.push(at.bind(null, s));
+    }
+  } catch (e) { /* 再現できないときは下の簡易版 */ }
   for (const [id, fr, fc] of L.from) {
     const q = G.pieces[id], el = document.querySelector(`#board .pc[data-id="${id}"]`);
     if (!q || !el || !el.animate) continue;
-    const n = (((dr ? (q.r - fr) * dr : (q.c - fc) * dc) % N) + N) % N || N;
-    let [y, x] = S(fr, fc);
     const [ty, tx] = S(q.r, q.c);
-    const pts = [{ t: 0, x, y, o: 1 }];
-    for (let i = 0; i < n; i++) {
-      let ny = y + sdr, nx = x + sdc;
-      if (ny < 0 || ny >= N || nx < 0 || nx >= N) {
-        const wy = (ny + N) % N, wx = (nx + N) % N;
-        pts.push({ t: i + 0.5, x: x + sdc * 0.62, y: y + sdr * 0.62, o: 0 });
-        pts.push({ t: i + 0.5001, x: wx - sdc * 0.62, y: wy - sdr * 0.62, o: 0 });
-        ny = wy; nx = wx;
+    let pts, total, delay;
+    if (steps.length) {
+      // 各ステップでこのコマがどこにいるか
+      let [y, x] = S(...steps[0](id));
+      pts = [{ t: 0, x, y, o: 1 }];
+      for (let i = 1; i <= K; i++) {
+        const [ny0, nx0] = S(...steps[i](id));
+        if (ny0 !== y || nx0 !== x) {
+          const ny = y + sdr, nx = x + sdc;
+          if (ny < 0 || ny >= N || nx < 0 || nx >= N) {
+            pts.push({ t: i - 0.5, x: x + sdc * 0.62, y: y + sdr * 0.62, o: 0 });
+            pts.push({ t: i - 0.4999, x: nx0 - sdc * 0.62, y: ny0 - sdr * 0.62, o: 0 });
+          }
+          y = ny0; x = nx0;
+        }
+        pts.push({ t: i, x, y, o: 1 });
       }
-      pts.push({ t: i + 1, x: nx, y: ny, o: 1 });
-      y = ny; x = nx;
+      total = K; delay = pre;
+    } else {
+      const n = (((dr ? (q.r - fr) * dr : (q.c - fc) * dc) % N) + N) % N || N;
+      let [y, x] = S(fr, fc);
+      pts = [{ t: 0, x, y, o: 1 }];
+      for (let i = 0; i < n; i++) {
+        let ny = y + sdr, nx = x + sdc;
+        if (ny < 0 || ny >= N || nx < 0 || nx >= N) {
+          const wy = (ny + N) % N, wx = (nx + N) % N;
+          pts.push({ t: i + 0.5, x: x + sdc * 0.62, y: y + sdr * 0.62, o: 0 });
+          pts.push({ t: i + 0.5001, x: wx - sdc * 0.62, y: wy - sdr * 0.62, o: 0 });
+          ny = wy; nx = wx;
+        }
+        pts.push({ t: i + 1, x: nx, y: ny, o: 1 });
+        y = ny; x = nx;
+      }
+      total = n; delay = pre + Math.max(0, ((L.k || n) - n) * STEP_MS);
     }
-    const frames = pts.map((p) => ({ offset: p.t / n, opacity: p.o, transform: `translate(${(p.x - tx) * px}px, ${(p.y - ty) * py}px)` }));
-    const delay = pre + Math.max(0, ((L.k || n) - n) * STEP_MS);
+    const frames = pts.map((p) => ({ offset: p.t / total, opacity: p.o, transform: `translate(${(p.x - tx) * px}px, ${(p.y - ty) * py}px)` }));
     el.style.zIndex = 20;
-    const an = el.animate(frames, { duration: n * STEP_MS, delay, easing: 'linear', fill: 'backwards' });
-    an.currentTime = Math.min(elapsed, delay + n * STEP_MS);
+    const an = el.animate(frames, { duration: total * STEP_MS, delay, easing: 'linear', fill: 'backwards' });
+    an.currentTime = Math.min(elapsed, delay + total * STEP_MS);
     an.onfinish = () => { el.style.zIndex = ''; };
   }
 }
@@ -1999,8 +2183,7 @@ function controlsCore() {
       <div class="row"><button class="pri" id="copy">招待リンクをコピー</button></div><p class="note" style="overflow-wrap:anywhere">${esc(link)}</p>` : `<p class="status">${CNAME[v]}の配置</p>`}
       ${orderHTML()}
       ${done ? '<p>配置を終えました。相手を待っています。</p>' : `
-      <p class="note">左が盤の左端です。2つ選ぶと入れ替わります。</p>
-      <div class="setuprow">${(flip() ? [4, 3, 2, 1, 0] : [0, 1, 2, 3, 4]).map((i) => { const t = setupOrder[i]; return `<button class="${setupPick === i ? 'pick' : ''}" data-s="${i}" aria-label="${'edcba'[i]}列 ${NAME[t]}">${pieceSVG(v, t, '')}</button>`; }).join('')}</div>
+      <p>盤の上の自分のコマを2つタップすると、場所が入れ替わります。</p>${setupPick !== null ? `<p class="note">${NAME[setupOrder[setupPick]]}を選択中。入れ替える相手をタップしてください（同じコマでキャンセル）。</p>` : ''}
       <div class="row" style="margin-top:12px"><button class="pri" id="ready">この配置で準備完了</button></div>`}`;
   }
   if (game.status === 'ended') {
@@ -2054,6 +2237,11 @@ function turnInfo() {
   return game.turn === v ? { cls: 'mine', big: 'あなたの番', small: `あなたは${role(v)}・対戦相手：${oppName()}` } : { cls: 'theirs', big: `${oppName()}の番`, small: `あなたは${role(v)}` };
 }
 function actHTML() {
+  if ((game.status === 'setup' || (game.status === 'waiting' && mode !== 'p2p')) && !replay) {
+    const v = viewer();
+    if (!v || game.ready[v]) return '';
+    return `<div class="act"><span>${setupPick !== null ? NAME[setupOrder[setupPick]] + 'を選択中' : '自分のコマを2つタップで入れ替え'}</span><button class="pri" data-act="ready">準備完了</button></div>`;
+  }
   if (game.status !== 'playing' || !canAct()) return '';
   const undo = pendRev.length ? '<button data-act="unrev">公開取消</button>' : '';
   if (!sel) return `<div class="act"><span>動かすコマを選んでください</span>${undo}</div>`;
@@ -2066,11 +2254,11 @@ function actHTML() {
 }
 function renderGame() {
   const head = mode === 'cpu' ? `CPU戦（${CPU_LABEL[cpuLevel]}）` : mode === 'p2p' ? `部屋 <b>${esc(code)}</b>　対戦相手：<b>${esc(oppName())}</b>　<span class="note" id="connstate">${esc(connState)}</span>` : mode === 'puzzle' ? `パズル ${levelOf(puzzles[pIndex])} ${tabList(levelOf(puzzles[pIndex])).indexOf(pIndex) + 1}　<b>${esc(P.title)}</b>` : 'この端末で対戦中';
-  if (!game) { $('game').innerHTML = `<div class="row" style="justify-content:space-between;margin-bottom:12px"><span>${head}</span><button id="leave">ロビーへ</button></div><div class="card"><p class="status">部屋に接続しています…</p><p class="note" id="flash"></p></div>`; $('leave').onclick = leave; return; }
+  if (!game) { $('game').innerHTML = `<div class="row" style="justify-content:space-between;margin-bottom:12px"><span>${head}</span><span class="row" style="gap:8px;flex-wrap:nowrap"><button class="infobtn" id="infobtn" aria-label="遊び方を見る" title="遊び方">i</button><button id="leave">ロビーへ</button></span></div><div class="card"><p class="status">部屋に接続しています…</p><p class="note" id="flash"></p></div>`; $('leave').onclick = leave; $('infobtn').onclick = openIntro; return; }
   const ti = turnInfo();
   const log = game.log || [];
   $('game').innerHTML = `
-  <div class="row" style="justify-content:space-between;margin-bottom:12px"><span>${head}</span><button id="leave">${mode === 'p2p' ? 'ロビーへ' : mode === 'puzzle' ? '問題一覧へ' : mode === 'cpu' ? 'ホームへ' : '終了'}</button></div>
+  <div class="row" style="justify-content:space-between;margin-bottom:12px"><span>${head}</span><span class="row" style="gap:8px;flex-wrap:nowrap"><button class="infobtn" id="infobtn" aria-label="遊び方を見る" title="遊び方">i</button><button id="leave">${mode === 'p2p' ? 'ロビーへ' : mode === 'puzzle' ? '問題一覧へ' : mode === 'cpu' ? 'ホームへ' : '終了'}</button></span></div>
   <div class="turnbar ${ti.cls}" role="status"><span class="tdot ${game.status === 'playing' ? game.turn : viewer() || 'w'}"></span><b>${esc(ti.big)}</b><span>${esc(ti.small)}</span></div>
   <div class="game">
     <div class="leftcol"><div class="boardbox ${ti.cls === 'mine' ? 'myturn' : ''}"><div class="board" id="board">${boardHTML()}</div></div>${actHTML()}${replayHTML()}<div class="legend" aria-label="表示の意味"><span><i class="l4"></i>盤の外の薄いマス：反対側とつながっている</span><span><i class="l5"></i>移動できるマス（角の印は押し出し）</span><span><i class="l2"></i>直前に動いた</span></div></div>
@@ -2081,6 +2269,7 @@ function renderGame() {
     </div>
   </div>`;
   $('leave').onclick = leave;
+  $('infobtn').onclick = openIntro;
   if (!replay && game.moveNo !== lastAnim) {
     if (lastAnim !== null && game.last && game.last.from) {
       const L = game.last, other = L.self && L.self.length && E.other(game.turn) !== viewer();
@@ -2091,7 +2280,8 @@ function renderGame() {
   }
   playReveal();
   playLastMove();
-  $('board').querySelectorAll('.cell').forEach((b) => b.onclick = () => clickCell(+b.dataset.r, +b.dataset.c));
+  $('board').querySelectorAll('button.cell').forEach((b) => b.onclick = () => clickCell(+b.dataset.r, +b.dataset.c));
+  $('board').querySelectorAll('.gut[data-gs]').forEach((b) => b.onclick = () => clickGhost(b.dataset.gs, +b.dataset.r, +b.dataset.c));
   $('game').querySelectorAll('[data-s]').forEach((b) => b.onclick = () => setupClick(+b.dataset.s));
   $('game').querySelectorAll('[data-d]').forEach((b) => b.onclick = () => chooseDir(b.dataset.d));
   const on = (id, f) => { const el = $(id); if (el) el.onclick = f; };
@@ -2104,7 +2294,7 @@ function renderGame() {
   const rps = { first: () => replayGo(0), prev: () => replayGo(replay.step - 1), next: () => replayGo(replay.step + 1), last: () => replayGo(moveEvents().length), close: () => { replay = null; animState = null; render(); } };
   $('game').querySelectorAll('[data-rp]').forEach((b) => b.onclick = rps[b.dataset.rp]);
   on('replaybtn', startReplay);
-  const acts = { rev: selfReveal, unrev: undoReveal, ok: confirmMove, km: () => changeK(-1), kp: () => changeK(1), cancel };
+  const acts = { rev: selfReveal, unrev: undoReveal, ready: () => ready(), ok: confirmMove, km: () => changeK(-1), kp: () => changeK(1), cancel };
   $('game').querySelectorAll('[data-act]').forEach((b) => b.onclick = acts[b.dataset.act]);
 }
 document.addEventListener('keydown', (e) => {
