@@ -208,10 +208,10 @@ body.abyss-bg{background:radial-gradient(ellipse at 50% -10%,#3a2258 0%,#1d1028 
 .introbox ul{margin:0;padding-left:1.2em;display:grid;gap:6px;line-height:1.55;font-size:15px}
 .introbox ul ul{margin-top:6px;font-size:14px;color:var(--mute)}
 .introbox ul ul b{color:var(--ink)}
-.introx{position:absolute;top:10px;right:10px;width:36px;height:36px;padding:0;border-radius:50%;font-size:18px;line-height:1}
+.introx{position:absolute;top:10px;right:10px;width:36px;height:36px;min-height:36px;min-width:36px;padding:0;border-radius:50%;font-size:18px;line-height:1;display:flex;align-items:center;justify-content:center;aspect-ratio:1}
 .intronav{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:16px;min-height:44px}.intronav:has(.introdots:only-child){justify-content:center}
 .introdots{display:flex;gap:7px}.introdots i{width:8px;height:8px;border-radius:50%;background:var(--line)}.introdots i.on{background:var(--ink)}
-.introwrap{position:relative;width:min(460px,100%);height:min(600px,calc(100dvh - 40px))}.introwrap .introbox{width:100%;height:100%;display:flex;flex-direction:column}.introwrap .intropage{flex:1;min-height:0;overflow:auto}.introwrap .intronav{flex:none}
+.introwrap{position:relative;width:min(460px,100%);height:min(420px,calc(100dvh - 40px))}@media(max-width:520px){.introwrap{height:min(490px,calc(100dvh - 40px))}}.introwrap .introbox{width:100%;height:100%;display:flex;flex-direction:column}.introwrap .intropage{flex:1;min-height:0;overflow:auto}.introwrap .intronav{flex:none}
 .introarr{position:absolute;top:50%;transform:translateY(-50%);width:46px;height:46px;min-height:46px;padding:0;border-radius:50%;display:flex;align-items:center;justify-content:center;background:#ffd23f;color:#2a1c00;border:3px solid var(--panel);box-shadow:0 4px 14px rgba(0,0,0,.45);z-index:2}.introarr svg{display:block}
 .introarr:hover{background:#ffdc5e;color:#2a1c00}
 .introarr.l{left:-23px}.introarr.r{right:-23px}.introarr[disabled]{opacity:0;pointer-events:none}
@@ -676,18 +676,19 @@ function makeHardAI() {
     const revealIdx = [-1];
     let nkRev = revNK(root, 0);
     for (let i = 0; i < NP; i++) if (side[i] === 0 && !root.rev[i] && root.ty[i] !== K && nkRev < 3) revealIdx.push(i);
-    // 自分から公開するのは、その手で能力を使うとき（公開しないとできない手、または挟んだ結果が変わる手）だけ
+    // 自分から公開するのは、その手で能力を使うとき（公開しないと行けない盤面になる手、または挟んだ結果が変わる手）だけ。
+    // 向きや歩数が違っても、公開せずに同じ盤面・同じ結果にできるなら公開しない（例：トーラスで端を越えて1マス＝逆向きに4マス）
     const plain = new Map();
-    const sig = (ch, x) => ch.i + ':' + ch.d + ':' + ch.k + ':' + Array.from(ch.st.cell).join(',');
+    const sig = (ch, x) => Array.from(ch.st.cell).join(',');
     const res = (x, ri) => x.term !== null ? 'T' + x.term : x.p + ':' + (revMask(x.st) & ~(ri >= 0 ? 1 << ri : 0));
     for (const ri of revealIdx) {
       const s = copy(root); if (ri >= 0) s.rev[ri] = 1;
       const before = sandwich(s, 0);
       for (const ch of gen(s, 0)) {
         const x = apply(s, 0, ch, before);
-        if (ri < 0) { plain.set(sig(ch, x), res(x, -1)); options.push({ ri, ch, x, base: s }); continue; }
+        if (ri < 0) { const k = sig(ch, x); if (!plain.has(k)) plain.set(k, new Set()); plain.get(k).add(res(x, -1)); options.push({ ri, ch, x, base: s }); continue; }
         const k = sig(ch, x);
-        if (plain.has(k) && plain.get(k) === res(x, ri)) continue;
+        if (plain.has(k) && plain.get(k).has(res(x, ri))) continue;
         options.push({ ri, ch, x, base: s });
       }
     }
@@ -1433,13 +1434,14 @@ function cpuChoose() {
   const me = cpuColor, op = myColor, P0 = game.pieces, options = [];
   const revs = [null, ...Object.keys(P0).filter((id) => P0[id].o === me && !P0[id].rev && cpuSecret[id] !== 'K' && E.canSelfReveal(P0, id))];
   // 自分から公開するのは、その手で能力を使うとき（公開しないとできない手、または挟んだ結果が変わる手）だけ
-  const plain = new Map(), key = (mv) => mv.id + mv.d + mv.k + JSON.stringify(mv.pos);
-  for (const mv of E.legalMoves(P0, me)) plain.set(key(mv), E.resolveMove(P0, mv, me).reveal.sort().join());
+  // 向きや歩数が違っても、公開せずに同じ盤面・同じ結果にできるなら公開しない
+  const plain = new Map(), key = (mv) => { const q = E.applyMove(P0, mv); return Object.keys(q).sort().map((id) => id + q[id].r + q[id].c).join(); };
+  for (const mv of E.legalMoves(P0, me)) { const k = key(mv); if (!plain.has(k)) plain.set(k, new Set()); plain.get(k).add(E.resolveMove(P0, mv, me).reveal.sort().join()); }
   for (const rid of revs) {
     const pcs = clonePieces(P0);
     if (rid) { pcs[rid].rev = true; pcs[rid].t = cpuSecret[rid]; }
     for (const mv of E.legalMoves(pcs, me)) {
-      if (rid && plain.has(key(mv)) && plain.get(key(mv)) === E.resolveMove(pcs, mv, me).reveal.sort().join()) continue;
+      if (rid && plain.has(key(mv)) && plain.get(key(mv)).has(E.resolveMove(pcs, mv, me).reveal.sort().join())) continue;
       options.push({ rid, pcs, mv });
     }
   }
@@ -1735,7 +1737,7 @@ function drawIntro(dir) {
     <button class="introarr l" id="introl" aria-label="前へ" ${introPage ? '' : 'disabled'}><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M15 5 L8 12 L15 19" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
     <button class="introarr r" id="intror" aria-label="次へ" ${last ? 'disabled' : ''}><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M9 5 L16 12 L9 19" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
     <div class="introbox">
-    <button class="introx" id="introx" aria-label="閉じる">×</button>
+    <button class="introx" id="introx" aria-label="閉じる"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M6 6 L18 18 M18 6 L6 18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></button>
     <div class="intropage" style="--ix:${dir * 24}px">
       <h3>${p.title || ''}</h3>
       ${p.fig ? `<div class="introfig">${p.fig}</div>` : ''}
