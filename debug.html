@@ -1,0 +1,720 @@
+<!DOCTYPE html>
+<html lang="ja" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>トーラスチェス 盤面デバッグツール</title>
+<style>
+:root{--bg:#141110;--panel:#1f1a17;--panel2:#2a231f;--ink:#f1e8dc;--mute:#a8998a;--line:#3d332c;--tor:#2ec4b6;--hl:#ffd23f;--red:#e5484d;--lt:#ecd9b8;--dk:#b5835a}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif}
+h1{font-size:18px;margin:0}
+button,select,input,textarea{font:inherit;color:var(--ink)}
+button{min-height:36px;padding:0 12px;border-radius:8px;border:1px solid var(--line);background:var(--panel2);cursor:pointer}
+button:hover{border-color:#6b5a4c}
+button.on{background:var(--hl);color:#2a1c00;border-color:#e0b400;font-weight:700}
+button.pri{background:var(--tor);color:#06231f;border-color:#1f9a8f;font-weight:700}
+button.danger{border-color:#7a2f31;color:#ffb3b5}
+button:disabled{opacity:.4;cursor:default}
+input[type=text],input[type=number],select,textarea{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:6px 8px;min-height:36px}
+textarea{width:100%;min-height:70px;resize:vertical}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 16px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.wrap{display:grid;grid-template-columns:minmax(300px,520px) minmax(320px,1fr);gap:20px;padding:16px;max-width:1200px;margin:0 auto}
+@media(max-width:860px){.wrap{grid-template-columns:1fr}}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.note{color:var(--mute);font-size:13px;margin:4px 0}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:14px}
+.card h2{font-size:15px;margin:0 0 10px}
+.tabs{display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap}
+.tabs button{flex:1}
+/* 盤 */
+.boardbox{background:#3a2414;border-radius:16px;padding:22px;position:relative;box-shadow:inset 0 0 0 2px #6b4a2a}
+.board{display:grid;grid-template-columns:repeat(5,1fr);aspect-ratio:1;gap:0;position:relative}
+.cell{position:relative;border:0;border-radius:0;padding:0;min-height:0;display:grid;place-items:center;aspect-ratio:1}
+.cell.lt{background:var(--lt)}.cell.dk{background:var(--dk)}
+.cell .co{position:absolute;left:4px;top:2px;font-size:11px;color:rgba(60,35,15,.6);pointer-events:none}
+.cell.tr::before,.cell.tc::after{content:"";position:absolute;pointer-events:none}
+.cell.dest::after{content:"";position:absolute;width:24%;height:24%;border-radius:50%;background:var(--tor);opacity:.85}
+.cell.dest.occ::after{width:100%;height:100%;border-radius:0;background:none;box-shadow:inset 0 0 0 4px var(--tor);opacity:1}
+.cell.mark{box-shadow:inset 0 0 0 4px var(--hl)}
+.cell.sel{box-shadow:inset 0 0 0 4px var(--red)}
+.cell.last{background-image:linear-gradient(rgba(255,210,63,.35),rgba(255,210,63,.35))}
+.pc{width:76%;height:76%;border-radius:50%;display:grid;place-items:center;font:700 clamp(16px,4.4vw,30px)/1 Georgia,"Times New Roman",serif;position:relative;z-index:1}
+.pc.w{background:radial-gradient(circle at 35% 28%,#fffdf6,#f3e9d6 50%,#d6c6a6);color:#3d2516;box-shadow:0 3px 0 #a8956f,0 6px 10px rgba(0,0,0,.35)}
+.pc.b{background:radial-gradient(circle at 35% 28%,#5a524c,#2a2523 55%,#141110);color:#efe3d2;box-shadow:0 3px 0 #000,0 6px 10px rgba(0,0,0,.45)}
+.pc.rev{outline:4px solid var(--tor);outline-offset:-2px}
+.pc.w:not(.rev){color:rgba(61,37,22,.5)}.pc.b:not(.rev){color:rgba(239,227,210,.5)}
+.pc.hidden{opacity:.55}
+.pc .q{opacity:.35}
+.edge{position:absolute;background:repeating-linear-gradient(90deg,var(--tor) 0 6px,transparent 6px 11px);height:3px}
+.edgev{position:absolute;background:repeating-linear-gradient(0deg,var(--tor) 0 6px,transparent 6px 11px);width:3px}
+.lbl{position:absolute;font-size:12px;color:#c9b49a}
+.status{margin-top:10px;padding:8px 12px;border-radius:10px;background:var(--panel);border:1px solid var(--line);min-height:40px}
+.status.win{background:#3b3010;border-color:var(--hl)}
+.log{max-height:200px;overflow:auto;font-size:13px;margin:0;padding-left:1.4em}
+pre.out{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px;font-size:12px;white-space:pre-wrap;word-break:break-all;max-height:220px;overflow:auto;margin:6px 0}
+.steps{display:grid;gap:6px;max-height:320px;overflow:auto}
+.step{display:flex;gap:8px;align-items:center;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--bg)}
+.step.cur{border-color:var(--hl)}
+.step b{min-width:2em}.step span{flex:1;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.step button{min-height:30px;padding:0 8px}
+.plist{display:grid;gap:6px;max-height:260px;overflow:auto}
+.ok{color:#7ee2a8}.ng{color:#ff9b9e}
+.cap{margin-top:10px;padding:10px 12px;border-radius:10px;background:var(--panel2);white-space:pre-wrap;min-height:44px}
+.hide{display:none!important}
+kbd{border:1px solid var(--line);border-radius:4px;padding:0 4px;font-size:12px}
+</style>
+</head>
+<body>
+<div class="top">
+  <h1>トーラスチェス 盤面デバッグツール</h1>
+  <div class="row">
+    <label>表示：<select id="view"><option value="b">黒が下（黒視点）</option><option value="w">白が下（白視点）</option></select></label>
+    <button id="undo" title="Ctrl+Z">↶ 戻す</button><button id="redo" title="Ctrl+Y">↷ やり直す</button>
+  </div>
+</div>
+<div class="wrap">
+  <div>
+    <div class="boardbox"><div class="board" id="board"></div></div>
+    <div class="status" id="status"></div>
+    <div class="cap hide" id="cap"></div>
+  </div>
+  <div>
+    <div class="tabs" id="tabs">
+      <button data-tab="edit" class="on">編集</button>
+      <button data-tab="play">ルール通りに動かす</button>
+      <button data-tab="puzzle">パズル作成</button>
+      <button data-tab="tut">チュートリアル</button>
+    </div>
+
+    <!-- 編集 -->
+    <section data-pane="edit">
+      <div class="card">
+        <h2>コマを置く</h2>
+        <div class="row" id="palette"></div>
+        <div class="row" style="margin-top:8px">
+          <label><input type="checkbox" id="placeRev"> 公開状態で置く</label>
+        </div>
+        <p class="note">道具を選んで盤をクリック。「つかむ」で盤上のコマを選び、空きマスをクリックすると自由に移動（ルール無視）。</p>
+      </div>
+      <div class="card" id="selCard">
+        <h2>選択中のコマ</h2>
+        <div id="selInfo" class="note">「つかむ」でコマをクリックすると、ここで編集できます。</div>
+        <div class="row" id="selBtns"></div>
+      </div>
+      <div class="card">
+        <h2>盤全体</h2>
+        <div class="row">
+          <button id="init">初期配置</button>
+          <button id="clear" class="danger">全部消す</button>
+          <button id="revAll">全部公開</button>
+          <button id="hideAll">全部未公開</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ルール通りに動かす -->
+    <section data-pane="play" class="hide">
+      <div class="card">
+        <h2>手番</h2>
+        <div class="row">
+          <button data-turn="b">黒の番</button><button data-turn="w">白の番</button>
+          <label><input type="checkbox" id="freeTurn"> 手番を無視（どちらのコマも動かせる）</label>
+        </div>
+        <p class="note">コマをクリック → 光るマスをクリックで移動。同じマスに行ける手が複数あるときは、クリックするたびに切り替わります（候補は下に一覧）。挟みの判定・公開・勝敗はゲームと同じルールです。</p>
+        <div class="row" id="moveList"></div>
+        <div class="row" style="margin-top:8px">
+          <button id="selfRev">選択中のコマを自分から公開</button>
+          <button id="doMove" class="pri" disabled>この手で動かす</button>
+        </div>
+      </div>
+      <div class="card">
+        <h2>棋譜</h2>
+        <ol class="log" id="log"></ol>
+      </div>
+    </section>
+
+    <!-- パズル作成 -->
+    <section data-pane="puzzle" class="hide">
+      <div class="card">
+        <h2>いまの盤面をパズルにする</h2>
+        <div class="row">
+          <label>ID <input type="text" id="pzId" size="6" value="p1"></label>
+          <label>難易度 <select id="pzDiff"><option value="1">EASY</option><option value="2">NORMAL</option><option value="3">HARD</option></select></label>
+          <label>手番 <select id="pzPlayer"><option value="b">黒</option><option value="w">白</option></select></label>
+        </div>
+        <div class="row" style="margin-top:6px"><label style="flex:1">タイトル <input type="text" id="pzTitle" style="width:100%" value="無題"></label></div>
+        <div id="pzCheck" style="margin-top:8px"></div>
+        <pre class="out" id="pzJson"></pre>
+        <div class="row">
+          <button id="pzCopy">JSONをコピー</button>
+          <button id="pzCopyXl">Excel用にコピー</button>
+          <button id="pzAdd" class="pri">リストに追加</button>
+        </div>
+        <p class="note">手番の側から見た向きで書き出します（ゲームのパズルと同じ形式）。「Excel用にコピー」はパズル用Excelのシートにそのまま貼り付けられる形です。</p>
+      </div>
+      <div class="card">
+        <h2>パズルのリスト</h2>
+        <div class="plist" id="plist"></div>
+        <div class="row" style="margin-top:8px">
+          <button id="pzSave" class="pri">puzzles.json をダウンロード</button>
+          <label class="row"><button id="pzLoadBtn">puzzles.json を読み込む</button><input type="file" id="pzLoad" accept=".json,application/json" hidden></label>
+        </div>
+      </div>
+    </section>
+
+    <!-- チュートリアル -->
+    <section data-pane="tut" class="hide">
+      <div class="card">
+        <h2>ステップ</h2>
+        <textarea id="tCap" placeholder="このステップの説明文（例：黒のトーラスを公開すると、この列の両端がつながる）"></textarea>
+        <div class="row" style="margin-top:6px">
+          <button id="tAdd" class="pri">いまの盤面をステップに追加</button>
+          <button id="tUpd">選択中のステップを上書き</button>
+          <label><button id="tMarkBtn">マスに印をつける</button></label>
+        </div>
+        <div class="row" style="margin-top:6px">
+          <label><input type="checkbox" id="tAuto"> ルール通りに動かすたびに自動でステップを追加</label>
+        </div>
+        <div class="steps" id="steps" style="margin-top:10px"></div>
+      </div>
+      <div class="card">
+        <h2>再生・書き出し</h2>
+        <div class="row">
+          <button id="tPrev">◀ 前</button><span id="tPos" class="note">0 / 0</span><button id="tNext">次 ▶</button>
+        </div>
+        <div class="row" style="margin-top:8px">
+          <label><input type="checkbox" id="tHideOpp" checked> 画像では上側の未公開コマの文字を隠す</label>
+          <label><input type="checkbox" id="tImgCap"> 画像の下に説明文を入れる</label>
+        </div>
+        <div class="row" style="margin-top:8px">
+          <button id="tPng">いまの盤面を画像で保存</button>
+          <button id="tPngAll">全ステップを画像で保存</button>
+        </div>
+        <div class="row" style="margin-top:8px">
+          <button id="tSave">ステップをJSONで保存</button>
+          <label class="row"><button id="tLoadBtn">JSONを読み込む</button><input type="file" id="tLoad" accept=".json,application/json" hidden></label>
+          <button id="tIntro">説明フロート用にコピー</button>
+        </div>
+        <p class="note">「説明フロート用にコピー」は、ゲームの index.html の intro-pages に貼れる形で書き出します。画像は tutorial1.png, tutorial2.png… の名前で参照するので、保存した画像をその名前でリポジトリに置いてください。</p>
+      </div>
+    </section>
+  </div>
+</div>
+
+<script>/* トーラスチェス ルールエンジン（純粋関数）。盤は5×5、白は0行目、黒は4行目から開始。 */
+(function (root) {
+  const N = 5;
+  const DIRS = { U: [-1, 0], D: [1, 0], L: [0, -1], R: [0, 1] };
+  const other = (c) => (c === 'w' ? 'b' : 'w');
+
+  function initialPieces() {
+    const p = {};
+    for (let i = 0; i < N; i++) {
+      p['w' + i] = { id: 'w' + i, o: 'w', r: 0, c: i, rev: false };
+      p['b' + i] = { id: 'b' + i, o: 'b', r: N - 1, c: i, rev: false };
+    }
+    return p;
+  }
+
+  function grid(pieces) {
+    const g = Array.from({ length: N }, () => Array(N).fill(null));
+    for (const id in pieces) { const q = pieces[id]; g[q.r][q.c] = id; }
+    return g;
+  }
+
+  function torusLines(pieces) {
+    const rows = new Set(), cols = new Set();
+    for (const id in pieces) {
+      const q = pieces[id];
+      if (q.rev && q.t === 'T') { rows.add(q.r); cols.add(q.c); }
+    }
+    return { rows, cols };
+  }
+
+  // 1マス進めた座標。盤外かつ非トーラスなら null。
+  function step(r, c, d, wrap) {
+    const [dr, dc] = DIRS[d];
+    let nr = r + dr, nc = c + dc;
+    if (nr < 0 || nr >= N || nc < 0 || nc >= N) {
+      if (!wrap) return null;
+      nr = (nr + N) % N; nc = (nc + N) % N;
+    }
+    return [nr, nc];
+  }
+
+  const lineWraps = (tl, q, d) => (d === 'L' || d === 'R') ? tl.rows.has(q.r) : tl.cols.has(q.c);
+
+  // 1つのコマの、1方向の合法手（距離k=1,2,...）を返す。各手は動いたコマの新座標 pos を持つ。
+  function movesInDir(pieces, id, d) {
+    const q = pieces[id];
+    const tl = torusLines(pieces);
+    const wrap = lineWraps(tl, q, d);
+    const out = [];
+    const isPower = q.rev && q.t === 'P';
+    if (!isPower) {
+      let r = q.r, c = q.c, g = grid(pieces);
+      for (let k = 1; k <= N; k++) {
+        const n = step(r, c, d, wrap);
+        if (!n) break;
+        if (n[0] === q.r && n[1] === q.c) break; // 一周して元の位置に戻る
+        if (g[n[0]][n[1]]) break;
+        r = n[0]; c = n[1];
+        out.push({ id, d, k, pos: { [id]: [r, c] } });
+      }
+      return out;
+    }
+    // パワー：進行方向のコマの列を押す
+    let pos = {};
+    for (const k in pieces) pos[k] = [pieces[k].r, pieces[k].c];
+    const seen = new Set([lineKey(pos, q, d)]);
+    for (let k = 1; k <= N * N; k++) {
+      const g = Array.from({ length: N }, () => Array(N).fill(null));
+      for (const k2 in pos) g[pos[k2][0]][pos[k2][1]] = k2;
+      const chain = [id];
+      let [r, c] = pos[id];
+      let blocked = false;
+      for (;;) {
+        const n = step(r, c, d, wrap);
+        if (!n) { blocked = true; break; }
+        const occ = g[n[0]][n[1]];
+        if (occ === id) break; // 行・列が全部埋まっている→全体が回転
+        if (occ) { chain.push(occ); r = n[0]; c = n[1]; continue; }
+        break; // 空きマス
+      }
+      if (blocked) break;
+      const np = Object.assign({}, pos);
+      for (const m of chain) np[m] = step(pos[m][0], pos[m][1], d, wrap);
+      pos = np;
+      const key = lineKey(pos, q, d);
+      if (seen.has(key)) break;
+      seen.add(key);
+      const moved = {};
+      for (const m in pos) if (pos[m][0] !== pieces[m].r || pos[m][1] !== pieces[m].c) moved[m] = pos[m];
+      moved[id] = pos[id]; // 一周して元のマスに戻った場合も、動かしたコマとして扱う
+      out.push({ id, d, k, pos: moved });
+    }
+    return out;
+  }
+
+  function lineKey(pos, q, d) {
+    const horiz = d === 'L' || d === 'R';
+    const parts = [];
+    for (const m in pos) {
+      const [r, c] = pos[m];
+      if (horiz ? r === q.r : c === q.c) parts.push(m + ':' + r + ',' + c);
+    }
+    return parts.sort().join('|');
+  }
+
+  function legalMoves(pieces, color) {
+    const out = [];
+    for (const id in pieces) {
+      if (pieces[id].o !== color) continue;
+      for (const d of 'UDLR') out.push(...movesInDir(pieces, id, d));
+    }
+    return out;
+  }
+
+  function applyMove(pieces, mv) {
+    const np = {};
+    for (const id in pieces) np[id] = Object.assign({}, pieces[id]);
+    for (const id in mv.pos) { np[id].r = mv.pos[id][0]; np[id].c = mv.pos[id][1]; }
+    return np;
+  }
+
+  // mover の色のコマに挟まれている相手コマ（公開済み含む）の id 集合
+  function sandwiched(pieces, mover) {
+    const g = grid(pieces), tl = torusLines(pieces), out = new Set();
+    const owner = (id) => (id ? pieces[id].o : null);
+    const scan = (cells, circ) => {
+      const os = cells.map(owner), O = other(mover);
+      if (circ) {
+        if (os.every((x) => x === O)) return;
+        for (let i = 0; i < N; i++) {
+          if (os[i] !== O || os[(i - 1 + N) % N] === O) continue;
+          let j = i; const run = [];
+          while (os[j] === O) { run.push(cells[j]); j = (j + 1) % N; }
+          // 挟むには別々の2つのコマが必要（1つのコマが輪の両側から挟む形は無効）
+          if ((i - 1 + N) % N !== j && os[(i - 1 + N) % N] === mover && os[j] === mover) run.forEach((x) => out.add(x));
+        }
+      } else {
+        let i = 0;
+        while (i < N) {
+          if (os[i] !== O) { i++; continue; }
+          let j = i; const run = [];
+          while (j < N && os[j] === O) { run.push(cells[j]); j++; }
+          if (i - 1 >= 0 && j < N && os[i - 1] === mover && os[j] === mover) run.forEach((x) => out.add(x));
+          i = j;
+        }
+      }
+    };
+    for (let r = 0; r < N; r++) scan(g[r], tl.rows.has(r));
+    for (let c = 0; c < N; c++) scan(g.map((row) => row[c]), tl.cols.has(c));
+    return out;
+  }
+
+  // 手を指した結果：新しい配置と、新たに挟まれて公開される相手コマ
+  function resolveMove(pieces, mv, mover) {
+    const before = sandwiched(pieces, mover);
+    const np = applyMove(pieces, mv);
+    const after = sandwiched(np, mover);
+    // 新しく挟まれたコマに加え、挟まれた状態で動かされ（押され）、動いた後も挟まれている相手コマも公開する
+    const moved = new Set(Object.keys(mv.pos));
+    const reveal = [...after].filter((id) => !np[id].rev && (!before.has(id) || moved.has(id)));
+    return { pieces: np, reveal };
+  }
+
+  const revealedNonKing = (pieces, color) =>
+    Object.values(pieces).filter((q) => q.o === color && q.rev && q.t !== 'K').length;
+
+  const canSelfReveal = (pieces, id) => {
+    const q = pieces[id];
+    return !q.rev && revealedNonKing(pieces, q.o) < 3;
+  };
+
+  const posHash = (pieces, turn) =>
+    turn + '#' + Object.keys(pieces).sort().map((id) => {
+      const q = pieces[id]; return id + q.r + q.c + (q.rev ? q.t : '-');
+    }).join('');
+
+  root.TorusEngine = { N, DIRS, other, initialPieces, grid, torusLines, movesInDir, legalMoves,
+    applyMove, sandwiched, resolveMove, revealedNonKing, canSelfReveal, posHash };
+})(typeof window !== 'undefined' ? window : globalThis);
+</script>
+<script>
+(() => {
+const E = window.TorusEngine, N = 5;
+const $ = (id) => document.getElementById(id);
+const NAME = { K: 'キング', P: 'パワー', T: 'トーラス' }, CN = { w: '白', b: '黒' };
+const sq = (r, c) => 'edcba'[c] + (r + 1);
+const clone = (x) => JSON.parse(JSON.stringify(x));
+
+// ---------- 状態 ----------
+let S = { pieces: E.initialPieces(), turn: 'b', log: [], last: null };
+for (const id in S.pieces) S.pieces[id].t = ['P', 'T', 'K', 'T', 'P'][+id.slice(1)];
+let undoStack = [], redoStack = [];
+let tab = 'edit', tool = 'grab', sel = null, cand = null, view = 'b', marks = new Set(), markMode = false;
+let steps = [], curStep = -1, puzzles = [];
+try { steps = JSON.parse(localStorage.getItem('torus-dbg-steps') || '[]'); puzzles = JSON.parse(localStorage.getItem('torus-dbg-puzzles') || '[]'); } catch (e) {}
+const saveLocal = () => { try { localStorage.setItem('torus-dbg-steps', JSON.stringify(steps)); localStorage.setItem('torus-dbg-puzzles', JSON.stringify(puzzles)); } catch (e) {} };
+
+function push() { undoStack.push(clone(S)); if (undoStack.length > 300) undoStack.shift(); redoStack = []; }
+function newId(o) { for (let i = 0; ; i++) if (!S.pieces[o + i]) return o + i; }
+const at = (r, c) => Object.values(S.pieces).find((q) => q.r === r && q.c === c);
+const scr = (r, c) => view === 'w' ? [N - 1 - r, N - 1 - c] : [r, c];
+const SDIR = (d) => view === 'w' ? ({ U: '下', D: '上', L: '右', R: '左' }[d]) : ({ U: '上', D: '下', L: '左', R: '右' }[d]);
+
+// ---------- 盤の描画 ----------
+function render() {
+  const b = $('board'); b.innerHTML = '';
+  const tl = E.torusLines(S.pieces);
+  const dests = new Map();
+  if (tab === 'play' && sel) for (const m of movesOf(sel)) { const k = m.pos[sel].join(','); if (!dests.has(k)) dests.set(k, []); dests.get(k).push(m); }
+  for (let sr = 0; sr < N; sr++) for (let sc = 0; sc < N; sc++) {
+    const [r, c] = view === 'w' ? [N - 1 - sr, N - 1 - sc] : [sr, sc];
+    const q = at(r, c), el = document.createElement('button');
+    el.className = 'cell ' + ((r + c) % 2 ? 'dk' : 'lt');
+    if (dests.has(r + ',' + c)) el.classList.add('dest');
+    if (dests.has(r + ',' + c) && q && q.id !== sel) el.classList.add('occ');
+    if (q && q.id === sel) el.classList.add('sel');
+    if (marks.has(r + ',' + c)) el.classList.add('mark');
+    if (S.last && S.last.some(([lr, lc]) => lr === r && lc === c)) el.classList.add('last');
+    el.innerHTML = `<span class="co">${sq(r, c)}</span>` + (q ? `<span class="pc ${q.o}${q.rev ? ' rev' : ''}" title="${CN[q.o]}${NAME[q.t]}${q.rev ? '（公開）' : '（未公開）'}">${q.t}</span>` : '');
+    el.onclick = () => clickCell(r, c);
+    b.appendChild(el);
+  }
+  // トーラスの行・列：盤の端に点線
+  const box = b.getBoundingClientRect(), cw = b.clientWidth / N;
+  for (const r of tl.rows) { const [y] = scr(r, 0); for (const side of ['l', 'r']) { const e = document.createElement('div'); e.className = 'edgev'; e.style.top = (y * cw + 4) + 'px'; e.style.height = (cw - 8) + 'px'; e.style[side === 'l' ? 'left' : 'right'] = '-10px'; b.appendChild(e); } }
+  for (const c of tl.cols) { const [, x] = scr(0, c); for (const side of ['t', 'b']) { const e = document.createElement('div'); e.className = 'edge'; e.style.left = (x * cw + 4) + 'px'; e.style.width = (cw - 8) + 'px'; e.style[side === 't' ? 'top' : 'bottom'] = '-10px'; b.appendChild(e); } }
+  renderStatus(); renderSide();
+}
+function renderStatus() {
+  const st = $('status'), cnt = (o) => Object.values(S.pieces).filter((q) => q.o === o);
+  const warn = [];
+  for (const o of ['w', 'b']) { const k = cnt(o).filter((q) => q.t === 'K').length; if (k !== 1) warn.push(`${CN[o]}のキングが${k}個`); if (cnt(o).length > 5) warn.push(`${CN[o]}のコマが${cnt(o).length}個`); if (cnt(o).some((q) => q.t === 'K' && q.rev)) warn.push(`${CN[o]}のキングが公開済み`); }
+  const res = winner();
+  st.className = 'status' + (res ? ' win' : '');
+  st.innerHTML = (res ? `<b>${res}</b>　` : '') + `手番：<b>${CN[S.turn]}</b>　公開数（キング以外）　黒 ${E.revealedNonKing(S.pieces, 'b')} ／ 白 ${E.revealedNonKing(S.pieces, 'w')}` + (warn.length ? `<br><span class="ng">⚠ ${warn.join('・')}</span>` : '');
+}
+function winner() {
+  for (const o of ['w', 'b']) {
+    if (Object.values(S.pieces).some((q) => q.o === o && q.t === 'K' && q.rev)) return `${CN[E.other(o)]}の勝ち（${CN[o]}のキングが公開）`;
+    if (E.revealedNonKing(S.pieces, o) >= 4) return `${CN[E.other(o)]}の勝ち（${CN[o]}のキング以外が4個公開）`;
+  }
+  return '';
+}
+
+// ---------- クリック ----------
+function clickCell(r, c) {
+  const q = at(r, c), key = r + ',' + c;
+  if (markMode) { marks.has(key) ? marks.delete(key) : marks.add(key); render(); return; }
+  if (tab === 'play') return playClick(r, c, q);
+  if (tool === 'grab') {
+    if (q && (!sel || q.id !== sel)) { sel = q.id; render(); return; }
+    if (q && q.id === sel) { sel = null; render(); return; }
+    if (!q && sel) { push(); S.pieces[sel].r = r; S.pieces[sel].c = c; S.last = null; render(); }
+    return;
+  }
+  if (tool === 'erase') { if (q) { push(); delete S.pieces[q.id]; if (sel === q.id) sel = null; render(); } return; }
+  // コマを置く（同じマスの同じコマなら公開を切り替え）
+  const [o, t] = tool.split('');
+  push();
+  if (q && q.o === o && q.t === t) q.rev = !q.rev;
+  else { if (q) delete S.pieces[q.id]; const id = newId(o); S.pieces[id] = { id, o, r, c, t, rev: $('placeRev').checked && t !== 'K' }; sel = id; }
+  render();
+}
+function movesOf(id) {
+  const q = S.pieces[id]; if (!q) return [];
+  if (!$('freeTurn').checked && q.o !== S.turn) return [];
+  const out = []; for (const d of 'UDLR') out.push(...E.movesInDir(S.pieces, id, d));
+  return out.sort((a, b) => a.k - b.k);
+}
+function playClick(r, c, q) {
+  if (sel) {
+    const ms = movesOf(sel).filter((m) => m.pos[sel][0] === r && m.pos[sel][1] === c);
+    if (ms.length) { const i = cand ? ms.findIndex((m) => m.d === cand.d && m.k === cand.k) : -1; cand = ms[(i + 1) % ms.length]; if (i >= 0 && ms.length === 1) return doMove(); renderSide(); return; }
+  }
+  if (q) { sel = q.id === sel ? null : q.id; cand = null; render(); }
+}
+function doMove() {
+  if (!cand) return;
+  const q = S.pieces[cand.id], mover = q.o;
+  push();
+  const res = E.resolveMove(S.pieces, cand, mover);
+  for (const id of res.reveal) res.pieces[id].rev = true;
+  const pushTxt = Object.keys(cand.pos).filter((id) => id !== cand.id).map((id) => `${CN[S.pieces[id].o]}${S.pieces[id].t} ${sq(S.pieces[id].r, S.pieces[id].c)}→${sq(...cand.pos[id])}`);
+  const txt = `${CN[mover]}${q.t} ${sq(q.r, q.c)}→${sq(...cand.pos[cand.id])}（${SDIR(cand.d)}${cand.k}）` + (pushTxt.length ? `　押し出し：${pushTxt.join('、')}` : '') + (res.reveal.length ? `　挟んで公開：${res.reveal.map((id) => CN[res.pieces[id].o] + res.pieces[id].t).join('、')}` : '');
+  S.last = Object.values(cand.pos).concat([[q.r, q.c]]);
+  S.pieces = res.pieces; S.log.push(txt); S.turn = E.other(mover);
+  sel = null; cand = null;
+  render();
+  if ($('tAuto').checked) addStep(txt);
+}
+function selfReveal() {
+  if (!sel) return; const q = S.pieces[sel];
+  if (q.rev) return alert('すでに公開されています');
+  if (q.t === 'K') return alert('キングは自分から公開できません');
+  if (!E.canSelfReveal(S.pieces, sel)) return alert('キング以外がすでに3個公開されているので、これ以上は公開できません');
+  push(); q.rev = true; S.log.push(`${CN[q.o]}が${q.t}（${sq(q.r, q.c)}）を自分から公開`); cand = null; render();
+  if ($('tAuto').checked) addStep(`${CN[q.o]}が${NAME[q.t]}を自分から公開`);
+}
+
+// ---------- 右側のパネル ----------
+function renderSide() {
+  // 編集：選択中
+  const q = sel && S.pieces[sel];
+  $('selInfo').textContent = q ? `${CN[q.o]}の${NAME[q.t]}（${sq(q.r, q.c)}）・${q.rev ? '公開' : '未公開'}` : '「つかむ」でコマをクリックすると、ここで編集できます。';
+  $('selBtns').innerHTML = q ? `<button data-a="rev">${q.rev ? '未公開にする' : '公開にする'}</button><button data-a="K">キングに</button><button data-a="P">パワーに</button><button data-a="T">トーラスに</button><button data-a="col">色を反転</button><button data-a="del" class="danger">削除</button>` : '';
+  $('selBtns').querySelectorAll('button').forEach((b) => b.onclick = () => {
+    push(); const a = b.dataset.a;
+    if (a === 'rev') q.rev = !q.rev; else if (a === 'del') { delete S.pieces[q.id]; sel = null; }
+    else if (a === 'col') { const o = q.o === 'w' ? 'b' : 'w', id = newId(o); delete S.pieces[q.id]; S.pieces[id] = Object.assign(q, { id, o }); sel = id; }
+    else { q.t = a; if (a === 'K') q.rev = false; }
+    render();
+  });
+  // 手番
+  document.querySelectorAll('[data-turn]').forEach((b) => b.classList.toggle('on', b.dataset.turn === S.turn));
+  // 候補の手
+  const ml = $('moveList');
+  if (tab === 'play' && sel) {
+    const ms = movesOf(sel);
+    ml.innerHTML = ms.length ? ms.map((m, i) => `<button data-m="${i}" class="${cand && cand.d === m.d && cand.k === m.k ? 'on' : ''}">${SDIR(m.d)}${m.k}→${sq(...m.pos[sel])}${Object.keys(m.pos).length > 1 ? '（押す）' : ''}</button>`).join('') : '<span class="note">このコマは動かせません（手番が違う場合は「手番を無視」）</span>';
+    ml.querySelectorAll('[data-m]').forEach((b) => b.onclick = () => { cand = ms[+b.dataset.m]; renderSide(); });
+  } else ml.innerHTML = tab === 'play' ? '<span class="note">動かすコマをクリックしてください</span>' : '';
+  $('doMove').disabled = !cand;
+  $('log').innerHTML = S.log.map((t) => `<li>${t}</li>`).join('');
+  $('log').scrollTop = 1e9;
+  renderPuzzle(); renderSteps();
+  $('undo').disabled = !undoStack.length; $('redo').disabled = !redoStack.length;
+}
+
+// ---------- パズル ----------
+function boardTokens(player, excel) {
+  const fl = player === 'w', rows = [];
+  for (let sr = 0; sr < N; sr++) {
+    const row = [];
+    for (let sc = 0; sc < N; sc++) {
+      const r = fl ? N - 1 - sr : sr, c = fl ? N - 1 - sc : sc, q = at(r, c);
+      if (!q) { row.push('.'); continue; }
+      row.push(excel ? (q.rev ? q.o.toUpperCase() : q.o) + q.t.toLowerCase() : q.o + q.t + (q.rev ? '*' : ''));
+    }
+    rows.push(row);
+  }
+  return rows;
+}
+function puzzleObj() {
+  const player = $('pzPlayer').value;
+  return { id: $('pzId').value.trim() || 'p1', title: $('pzTitle').value.trim() || '無題', difficulty: +$('pzDiff').value, player, board: boardTokens(player).map((r) => r.join(' ')) };
+}
+function solve(pieces, player) {
+  const own = Object.keys(pieces).filter((id) => pieces[id].o === player && !pieces[id].rev && pieces[id].t !== 'K');
+  const opp = E.other(player), sols = [];
+  for (let mask = 0; mask < 1 << own.length; mask++) {
+    const p = clone(pieces), rv = []; let ok = true;
+    own.forEach((id, i) => { if (!(mask & (1 << i)) || !ok) return; if (!E.canSelfReveal(p, id)) ok = false; else { p[id].rev = true; rv.push(id); } });
+    if (!ok) continue;
+    for (const mv of E.legalMoves(p, player)) {
+      const res = E.resolveMove(p, mv, player);
+      for (const id of res.reveal) res.pieces[id].rev = true;
+      if (res.reveal.some((id) => res.pieces[id].t === 'K') || E.revealedNonKing(res.pieces, opp) >= 4) sols.push({ rv, mv, p });
+    }
+  }
+  return sols;
+}
+function renderPuzzle() {
+  if (tab !== 'puzzle') return;
+  const pz = puzzleObj();
+  $('pzJson').textContent = JSON.stringify(pz, null, 2);
+  const errs = [];
+  for (const o of ['w', 'b']) { const k = Object.values(S.pieces).filter((q) => q.o === o && q.t === 'K').length; if (k !== 1) errs.push(`${CN[o]}のキングはちょうど1つにしてください（いま${k}個）`); }
+  if (winner()) errs.push('すでに勝敗がついている盤面です');
+  if (errs.length) { $('pzCheck').innerHTML = `<span class="ng">✕ ${errs.join('<br>✕ ')}</span>`; return; }
+  const sols = solve(S.pieces, pz.player);
+  const uniq = new Map();
+  for (const s of sols) { const k = s.mv.id + s.mv.d + s.mv.k; if (!uniq.has(k) || uniq.get(k).rv.length > s.rv.length) uniq.set(k, s); }
+  $('pzCheck').innerHTML = uniq.size
+    ? `<span class="ok">✓ 1ターンで勝てる手が ${uniq.size} 通りあります</span><div class="note">${[...uniq.values()].slice(0, 8).map((s) => { const q = S.pieces[s.mv.id]; return (s.rv.length ? s.rv.map((id) => sq(S.pieces[id].r, S.pieces[id].c) + 'を公開→').join('') : '') + `${sq(q.r, q.c)} ${SDIR(s.mv.d)}${s.mv.k}`; }).join('<br>')}${uniq.size > 8 ? '<br>…' : ''}</div>`
+    : '<span class="ng">✕ 1ターンで勝てる手がありません（このままではゲームに入れても解けません）</span>';
+}
+function renderPList() {
+  $('plist').innerHTML = puzzles.length ? puzzles.map((p, i) => `<div class="step"><b>${['', 'E', 'N', 'H'][p.difficulty] || p.difficulty}</b><span>${p.id}：${p.title}</span><button data-pl="${i}">盤に読み込む</button><button data-pu="${i}">↑</button><button data-pdel="${i}" class="danger">削除</button></div>`).join('') : '<p class="note">まだありません</p>';
+  $('plist').querySelectorAll('[data-pl]').forEach((b) => b.onclick = () => loadPuzzle(puzzles[+b.dataset.pl]));
+  $('plist').querySelectorAll('[data-pu]').forEach((b) => b.onclick = () => { const i = +b.dataset.pu; if (i) { [puzzles[i - 1], puzzles[i]] = [puzzles[i], puzzles[i - 1]]; saveLocal(); renderPList(); } });
+  $('plist').querySelectorAll('[data-pdel]').forEach((b) => b.onclick = () => { if (confirm('このパズルをリストから消しますか？')) { puzzles.splice(+b.dataset.pdel, 1); saveLocal(); renderPList(); } });
+}
+function loadPuzzle(p) {
+  const player = p.player === 'w' ? 'w' : 'b', fl = player === 'w', pieces = {}, cnt = { w: 0, b: 0 };
+  (p.board || []).forEach((row, sr) => String(row).trim().split(/\s+/).forEach((tk, sc) => {
+    const m = /^([wbWB])([KPTkpt])(\*)?$/.exec(tk); if (!m) return;
+    const o = m[1].toLowerCase(), id = o + cnt[o]++;
+    pieces[id] = { id, o, r: fl ? N - 1 - sr : sr, c: fl ? N - 1 - sc : sc, t: m[2].toUpperCase(), rev: !!m[3] || m[1] === m[1].toUpperCase() };
+  }));
+  push(); S = { pieces, turn: player, log: [], last: null }; sel = null; cand = null;
+  $('pzId').value = p.id || ''; $('pzTitle').value = p.title || ''; $('pzPlayer').value = player;
+  $('pzDiff').value = { EASY: 1, NORMAL: 2, HARD: 3 }[String(p.difficulty).toUpperCase()] || +p.difficulty || 1;
+  view = player; $('view').value = view; render();
+}
+
+// ---------- チュートリアル ----------
+function addStep(caption) {
+  steps.push({ caption: caption != null ? caption : $('tCap').value, pieces: clone(S.pieces), turn: S.turn, marks: [...marks], last: S.last, view });
+  curStep = steps.length - 1; saveLocal(); renderSteps(); showCap();
+}
+function loadStep(i) {
+  const s = steps[i]; if (!s) return;
+  curStep = i; S = { pieces: clone(s.pieces), turn: s.turn, log: S.log, last: s.last || null }; marks = new Set(s.marks || []); view = s.view || view; $('view').value = view;
+  $('tCap').value = s.caption || ''; sel = null; cand = null; render(); showCap();
+}
+function showCap() { const s = steps[curStep]; $('cap').classList.toggle('hide', !(tab === 'tut' && s && s.caption)); $('cap').textContent = s ? s.caption : ''; }
+function renderSteps() {
+  if (tab !== 'tut') return;
+  $('steps').innerHTML = steps.length ? steps.map((s, i) => `<div class="step${i === curStep ? ' cur' : ''}"><b>${i + 1}</b><span>${(s.caption || '（説明なし）').replace(/</g, '&lt;')}</span><button data-sl="${i}">表示</button><button data-su="${i}">↑</button><button data-sd="${i}">↓</button><button data-sx="${i}" class="danger">✕</button></div>`).join('') : '<p class="note">「いまの盤面をステップに追加」で、チュートリアルの1コマずつを記録します。</p>';
+  $('tPos').textContent = `${curStep + 1} / ${steps.length}`;
+  const mv = (i, j) => { if (j < 0 || j >= steps.length) return; [steps[i], steps[j]] = [steps[j], steps[i]]; curStep = j; saveLocal(); renderSteps(); };
+  $('steps').querySelectorAll('[data-sl]').forEach((b) => b.onclick = () => loadStep(+b.dataset.sl));
+  $('steps').querySelectorAll('[data-su]').forEach((b) => b.onclick = () => mv(+b.dataset.su, +b.dataset.su - 1));
+  $('steps').querySelectorAll('[data-sd]').forEach((b) => b.onclick = () => mv(+b.dataset.sd, +b.dataset.sd + 1));
+  $('steps').querySelectorAll('[data-sx]').forEach((b) => b.onclick = () => { if (!confirm('このステップを消しますか？')) return; steps.splice(+b.dataset.sx, 1); curStep = Math.min(curStep, steps.length - 1); saveLocal(); renderSteps(); showCap(); });
+}
+
+// 盤を画像（PNG）に描く
+function drawPNG(st, caption) {
+  const cell = 120, pad = 40, W = cell * N + pad * 2, capH = caption ? 120 : 0;
+  const cv = document.createElement('canvas'); cv.width = W; cv.height = W + capH;
+  const g = cv.getContext('2d'), v = st.view || view;
+  const sc = (r, c) => v === 'w' ? [N - 1 - r, N - 1 - c] : [r, c];
+  g.fillStyle = '#3a2414'; g.fillRect(0, 0, W, W + capH);
+  const tl = E.torusLines(st.pieces);
+  g.strokeStyle = '#2ec4b6'; g.lineWidth = 6; g.setLineDash([14, 10]);
+  for (const r of tl.rows) { const [y] = sc(r, 0); g.beginPath(); g.moveTo(pad - 14, pad + y * cell + 10); g.lineTo(pad - 14, pad + (y + 1) * cell - 10); g.moveTo(W - pad + 14, pad + y * cell + 10); g.lineTo(W - pad + 14, pad + (y + 1) * cell - 10); g.stroke(); }
+  for (const c of tl.cols) { const [, x] = sc(0, c); g.beginPath(); g.moveTo(pad + x * cell + 10, pad - 14); g.lineTo(pad + (x + 1) * cell - 10, pad - 14); g.moveTo(pad + x * cell + 10, W - pad + 14); g.lineTo(pad + (x + 1) * cell - 10, W - pad + 14); g.stroke(); }
+  g.setLineDash([]);
+  const mk = new Set(st.marks || []), last = new Set((st.last || []).map((x) => x.join(',')));
+  const bottom = v; // 下側の色
+  for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) {
+    const [y, x] = sc(r, c), X = pad + x * cell, Y = pad + y * cell;
+    g.fillStyle = (r + c) % 2 ? '#b5835a' : '#ecd9b8'; g.fillRect(X, Y, cell, cell);
+    if (last.has(r + ',' + c)) { g.fillStyle = 'rgba(255,210,63,.35)'; g.fillRect(X, Y, cell, cell); }
+    if (mk.has(r + ',' + c)) { g.strokeStyle = '#ffd23f'; g.lineWidth = 8; g.strokeRect(X + 4, Y + 4, cell - 8, cell - 8); }
+  }
+  for (const q of Object.values(st.pieces)) {
+    const [y, x] = sc(q.r, q.c), cx = pad + x * cell + cell / 2, cy = pad + y * cell + cell / 2, rad = cell * 0.38;
+    g.fillStyle = 'rgba(0,0,0,.35)'; g.beginPath(); g.arc(cx, cy + 6, rad, 0, 7); g.fill();
+    const gr = g.createRadialGradient(cx - rad * .3, cy - rad * .45, 2, cx, cy, rad);
+    if (q.o === 'w') { gr.addColorStop(0, '#fffdf6'); gr.addColorStop(.5, '#f3e9d6'); gr.addColorStop(1, '#d6c6a6'); } else { gr.addColorStop(0, '#5a524c'); gr.addColorStop(.55, '#2a2523'); gr.addColorStop(1, '#141110'); }
+    g.fillStyle = gr; g.beginPath(); g.arc(cx, cy, rad, 0, 7); g.fill();
+    if (q.rev) { g.strokeStyle = '#2ec4b6'; g.lineWidth = 7; g.beginPath(); g.arc(cx, cy, rad - 3, 0, 7); g.stroke(); }
+    const hideTxt = !q.rev && $('tHideOpp').checked && q.o !== bottom;
+    if (!hideTxt) { g.fillStyle = q.o === 'w' ? '#3d2516' : '#efe3d2'; g.globalAlpha = q.rev ? 1 : .55; g.font = 'bold 50px Georgia,serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(q.t, cx, cy + 2); g.globalAlpha = 1; }
+  }
+  if (caption) {
+    g.fillStyle = '#1f1a17'; g.fillRect(0, W, W, capH); g.fillStyle = '#f1e8dc'; g.font = '26px "Hiragino Sans","Noto Sans JP",sans-serif'; g.textAlign = 'left'; g.textBaseline = 'top';
+    let line = '', y = W + 18; for (const ch of caption.replace(/\n/g, '')) { if (g.measureText(line + ch).width > W - 48) { g.fillText(line, 24, y); line = ''; y += 34; } line += ch; } g.fillText(line, 24, y);
+  }
+  return cv;
+}
+function download(name, blobOrUrl) {
+  const a = document.createElement('a'); a.download = name;
+  a.href = typeof blobOrUrl === 'string' ? blobOrUrl : URL.createObjectURL(blobOrUrl); document.body.appendChild(a); a.click(); a.remove();
+}
+const pngOf = (st, cap) => drawPNG(st, $('tImgCap').checked ? cap : '').toDataURL('image/png');
+
+// ---------- イベント ----------
+const PAL = [['grab', 'つかむ'], ['bK', '黒K'], ['bP', '黒P'], ['bT', '黒T'], ['wK', '白K'], ['wP', '白P'], ['wT', '白T'], ['erase', '消す']];
+$('palette').innerHTML = PAL.map(([k, l]) => `<button data-tool="${k}">${l}</button>`).join('');
+const paintTools = () => document.querySelectorAll('[data-tool]').forEach((b) => b.classList.toggle('on', b.dataset.tool === tool));
+document.querySelectorAll('[data-tool]').forEach((b) => b.onclick = () => { tool = b.dataset.tool; paintTools(); });
+paintTools();
+document.querySelectorAll('[data-tab]').forEach((b) => b.onclick = () => {
+  tab = b.dataset.tab; document.querySelectorAll('[data-tab]').forEach((x) => x.classList.toggle('on', x === b));
+  document.querySelectorAll('[data-pane]').forEach((p) => p.classList.toggle('hide', p.dataset.pane !== tab));
+  cand = null; markMode = false; $('tMarkBtn').classList.remove('on');
+  if (tab === 'puzzle') { $('pzPlayer').value = S.turn; renderPList(); }
+  render(); showCap();
+});
+document.querySelectorAll('[data-turn]').forEach((b) => b.onclick = () => { push(); S.turn = b.dataset.turn; sel = null; cand = null; render(); });
+$('view').onchange = () => { view = $('view').value; render(); };
+$('freeTurn').onchange = () => { cand = null; render(); };
+$('undo').onclick = () => { if (!undoStack.length) return; redoStack.push(clone(S)); S = undoStack.pop(); sel = null; cand = null; render(); };
+$('redo').onclick = () => { if (!redoStack.length) return; undoStack.push(clone(S)); S = redoStack.pop(); sel = null; cand = null; render(); };
+document.addEventListener('keydown', (e) => {
+  if (/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) return;
+  if ((e.ctrlKey || e.metaKey) && e.key === 'z') { e.preventDefault(); (e.shiftKey ? $('redo') : $('undo')).click(); }
+  else if ((e.ctrlKey || e.metaKey) && e.key === 'y') { e.preventDefault(); $('redo').click(); }
+});
+$('init').onclick = () => { push(); S.pieces = E.initialPieces(); for (const id in S.pieces) S.pieces[id].t = ['P', 'T', 'K', 'T', 'P'][+id.slice(1)]; S.last = null; S.log = []; sel = null; render(); };
+$('clear').onclick = () => { push(); S.pieces = {}; S.last = null; sel = null; render(); };
+$('revAll').onclick = () => { push(); for (const q of Object.values(S.pieces)) if (q.t !== 'K') q.rev = true; render(); };
+$('hideAll').onclick = () => { push(); for (const q of Object.values(S.pieces)) q.rev = false; render(); };
+$('selfRev').onclick = selfReveal;
+$('doMove').onclick = doMove;
+['pzId', 'pzTitle', 'pzDiff', 'pzPlayer'].forEach((id) => $(id).oninput = $(id).onchange = renderPuzzle);
+const copy = (t, btn) => navigator.clipboard.writeText(t).then(() => { const o = btn.textContent; btn.textContent = 'コピーしました'; setTimeout(() => btn.textContent = o, 1200); }, () => prompt('コピーしてください', t));
+$('pzCopy').onclick = () => copy(JSON.stringify(puzzleObj(), null, 2), $('pzCopy'));
+$('pzCopyXl').onclick = () => { const p = puzzleObj(); copy([['id', p.id], ['difficulty', p.difficulty], ['title', p.title], ['player', p.player], ['board'], ...boardTokens(p.player, true)].map((r) => r.join('\t')).join('\n'), $('pzCopyXl')); };
+$('pzAdd').onclick = () => { const p = puzzleObj(), i = puzzles.findIndex((x) => x.id === p.id); if (i >= 0) { if (!confirm(`ID「${p.id}」は既にあります。上書きしますか？`)) return; puzzles[i] = p; } else puzzles.push(p); saveLocal(); renderPList(); };
+$('pzSave').onclick = () => download('puzzles.json', new Blob([JSON.stringify({ puzzles }, null, 2)], { type: 'application/json' }));
+$('pzLoadBtn').onclick = () => $('pzLoad').click();
+$('pzLoad').onchange = async (e) => { const f = e.target.files[0]; if (!f) return; try { const j = JSON.parse(await f.text()); puzzles = Array.isArray(j) ? j : j.puzzles || []; saveLocal(); renderPList(); } catch (err) { alert('読み込めませんでした：' + err.message); } e.target.value = ''; };
+$('tAdd').onclick = () => addStep();
+$('tUpd').onclick = () => { if (curStep < 0) return alert('上書きするステップを「表示」で選んでください'); steps[curStep] = { caption: $('tCap').value, pieces: clone(S.pieces), turn: S.turn, marks: [...marks], last: S.last, view }; saveLocal(); renderSteps(); showCap(); };
+$('tMarkBtn').onclick = () => { markMode = !markMode; $('tMarkBtn').classList.toggle('on', markMode); $('tMarkBtn').textContent = markMode ? '印をつけ終わる' : 'マスに印をつける'; };
+$('tPrev').onclick = () => loadStep(Math.max(0, curStep - 1));
+$('tNext').onclick = () => loadStep(Math.min(steps.length - 1, curStep + 1));
+$('tPng').onclick = () => download('board.png', pngOf({ pieces: S.pieces, marks: [...marks], last: S.last, view }, $('tCap').value));
+$('tPngAll').onclick = async () => { for (let i = 0; i < steps.length; i++) { download(`tutorial${i + 1}.png`, pngOf(steps[i], steps[i].caption)); await new Promise((r) => setTimeout(r, 350)); } };
+$('tSave').onclick = () => download('tutorial.json', new Blob([JSON.stringify({ steps }, null, 2)], { type: 'application/json' }));
+$('tLoadBtn').onclick = () => $('tLoad').click();
+$('tLoad').onchange = async (e) => { const f = e.target.files[0]; if (!f) return; try { const j = JSON.parse(await f.text()); steps = j.steps || []; curStep = steps.length ? 0 : -1; saveLocal(); if (steps.length) loadStep(0); else renderSteps(); } catch (err) { alert('読み込めませんでした：' + err.message); } e.target.value = ''; };
+$('tIntro').onclick = () => {
+  const pages = steps.map((s, i) => { const lines = (s.caption || '').split('\n').filter(Boolean); return { title: lines[0] || `ステップ${i + 1}`, fig: `<img src="tutorial${i + 1}.png" alt="">`, items: lines.slice(1) }; });
+  copy(JSON.stringify({ button: 'ゲーム開始！', pages }, null, 2), $('tIntro'));
+};
+window.addEventListener('resize', render);
+render();
+})();
+</script>
+</body>
+</html>
