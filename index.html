@@ -235,6 +235,43 @@ body.tutfocus #game .card button:not(.tutcta),body.tutfocus .act button:not(.tut
 body.tutfocus #game .card>.status{opacity:.45}
 .tutcta{position:relative;z-index:6;background:#ffd23f!important;color:#2a1c00!important;border-color:#ffd23f!important;font-weight:800;filter:none!important;animation:ctapulse 1.1s ease-in-out infinite}
 @keyframes ctapulse{0%,100%{box-shadow:0 0 0 3px rgba(255,210,63,.9),0 0 14px 2px rgba(255,210,63,.55)}50%{box-shadow:0 0 0 6px rgba(255,210,63,.35),0 0 26px 8px rgba(255,210,63,.35)}}
+
+.lvbtn .wr{font-size:11px;font-weight:600;opacity:.75;letter-spacing:0}
+.lvbtn{flex-wrap:wrap;column-gap:10px}
+.lvbtn.abyss .wr{letter-spacing:0}
+.boardbox{position:relative}
+.boardcta{position:absolute;inset:0;display:grid;place-items:center;background:rgba(10,8,6,.45);border-radius:inherit;z-index:20}
+.boardcta button{min-height:56px;padding:0 30px;font-size:19px;border-radius:14px}
+.tutpop.clear{background:transparent}
+/* ===== デザイン整理案 ===== */
+/* 1. 色の役割：金＝あなたが操作する所／ターコイズ＝トーラスと公開／赤＝選択中のコマと危険（公開数） */
+:root{--gold:#ffd23f;--gold-ink:#2a1c00;--teal:#2ec4b6;--red:#e5484d;--accent:var(--red);
+/* 2. 余白と角丸の目盛り */
+--s1:4px;--s2:8px;--s3:12px;--s4:16px;--s5:24px;--s6:32px;--r-s:8px;--r-m:14px}
+button{border-radius:var(--r-s)}
+button.pri{background:var(--gold);color:var(--gold-ink);border-color:var(--gold);font-weight:800}
+button.pri:hover{background:#ffdc5e}
+.card,.turnbar{border-radius:var(--r-m);border-color:transparent}
+.card{padding:var(--s4)}
+.sides .card{padding:var(--s3)}
+.cell.moved{box-shadow:inset 0 0 0 100px rgba(255,255,255,.16)}
+.cell.sel,.cell.sel.moved{box-shadow:inset 0 0 0 4px #ff3b3b}
+.dots i.on{background:var(--red);border-color:var(--red)}
+.legend .l2{background:rgba(255,255,255,.35)!important}
+.lvbtn{border-radius:var(--r-m)}
+.hcard{border-radius:var(--r-m)}
+/* 3. 操作パネル */
+.cp-sel{display:flex;align-items:center;gap:var(--s2);flex-wrap:wrap}
+.cp-sel b{font-size:18px}
+.cp-tag{font-size:12px;padding:2px 8px;border-radius:99px;background:var(--line);color:var(--mute)}
+.cp-tag.on{background:rgba(46,196,182,.18);color:var(--teal)}
+.cp-sel #rev{margin-left:auto;min-height:36px}
+.cp-hint{color:var(--mute);margin:var(--s2) 0 var(--s3)}
+.cp-ok{display:grid;grid-template-columns:2fr 1fr;gap:var(--s2)}
+.cp-ok button{min-height:48px}
+.cp-more{margin-top:var(--s3);color:var(--mute);font-size:14px}
+.cp-more summary{cursor:pointer}
+.cp-more .row{margin-top:var(--s2)}
 </style>
 </head>
 <body>
@@ -1251,6 +1288,17 @@ setInterval(() => { if (myPublic) setPublicRoom(myPublic); else if (lob.isHost) 
 /* ---------- 画面の切り替え（ホーム／ロビー／パズル一覧） ---------- */
 let screen = 'home';
 function showSection(id) { for (const s of ['home', 'plist', 'lobby', 'game']) { const el = $(s); if (el) el.hidden = s !== id; } document.body.classList.toggle('abyss-bg', id === 'game' && mode === 'cpu' && cpuLevel === 'abyss'); if (id === 'game' && $('intro').hidden && !store.get('torus-intro-seen') && !(mode === 'cpu' && cpuLevel === 'tut')) openIntro(); }
+// CPU戦の成績（この端末に保存）
+const cpuStats = () => store.get('torus-cpu-stats') || {};
+function wrHTML(lv) {
+  const t = cpuStats()[lv] || { w: 0, l: 0, d: 0 }, n = t.w + t.l + t.d;
+  return `<small class="wr">${n ? `勝率 ${Math.round((t.w / n) * 100)}%（${t.w}勝${t.l}敗${t.d ? t.d + '分' : ''}）` : '未対戦'}</small>`;
+}
+function noteCpuResult() {
+  const st = cpuStats(), t = st[cpuLevel] || { w: 0, l: 0, d: 0 };
+  if (game.winner === 'draw') t.d++; else if (game.winner === myColor) t.w++; else t.l++;
+  st[cpuLevel] = t; store.set('torus-cpu-stats', st);
+}
 function renderHome() {
   document.body.classList.remove('tutfocus');
   screen = 'home'; mode = null; game = null; showSection('home');
@@ -1258,12 +1306,10 @@ function renderHome() {
   $('home').innerHTML = `<div class="homegrid">
     <button class="hcard" id="go-tut"><span class="hic">✎</span><b>チュートリアル</b><span>実際に動かしながらルールを覚えよう</span></button>
     <button class="hcard" id="go-online"><span class="hic">⚔</span><b>オンライン対戦</b><span>部屋を作って友達や誰かと対戦</span></button>
-    <button class="hcard" id="go-puzzle"><span class="hic">◈</span><b>パズル</b><span>1ターンで勝つ手を探そう（クリア ${cleared}/${puzzles.length}）</span></button>
-    <div class="hcard cpu"><span class="hic">♟</span><b>CPU戦</b><span>CPUと対戦。強さを選んでください</span><div class="lvrow"><button class="lvbtn" id="cpu-easy">EASY</button><button class="lvbtn" id="cpu-normal">NORMAL</button><button class="lvbtn" id="cpu-hard">HARD</button><div class="abwrap"><button class="lvbtn abyss${abyssOpen() ? '' : ' locked'}" id="cpu-abyss" aria-disabled="${!abyssOpen()}">ABYSS</button>${abyssOpen() ? '' : '<span class="lockmsg">HARDクリアで解放</span>'}</div></div></div>
+    <div class="hcard cpu"><span class="hic">♟</span><b>CPU戦</b><span>CPUと対戦。強さを選んでください</span><div class="lvrow"><button class="lvbtn" id="cpu-easy">EASY${wrHTML('easy')}</button><button class="lvbtn" id="cpu-normal">NORMAL${wrHTML('normal')}</button><button class="lvbtn" id="cpu-hard">HARD${wrHTML('hard')}</button><div class="abwrap"><button class="lvbtn abyss${abyssOpen() ? '' : ' locked'}" id="cpu-abyss" aria-disabled="${!abyssOpen()}">ABYSS${abyssOpen() ? wrHTML('abyss') : ''}</button>${abyssOpen() ? '' : '<span class="lockmsg">HARDクリアで解放</span>'}</div></div></div>
   </div>`;
   $('go-online').onclick = () => renderNameScreen();
   $('go-tut').onclick = startTutorial;
-  $('go-puzzle').onclick = () => showPuzzleList();
   $('cpu-easy').onclick = () => startCpu('easy');
   $('cpu-normal').onclick = () => startCpu('normal');
   $('cpu-hard').onclick = () => startCpu('hard');
@@ -1455,25 +1501,26 @@ function startCpu(level) {
    msg：文章をポップアップで出す（その間は盤を触れない）
    you：プレイヤーに [動かすコマのマス, 行き先のマス] の手を指させる
    cpu：白を自動で [マス, 行き先] へ動かす
-   reveal：プレイヤーにそのマスのコマを自分から公開させる */
+   reveal：プレイヤーにそのマスのコマを自分から公開させる
+   focus：msg と一緒に書くと、文章を出している間そのマスのコマだけを明るく強調する */
 const TUT_STEPS = [
-  { msg: ['トーラスチェスははさみ将棋です。コマは壁や他のコマにぶつかるまで十字に動け、挟まれると公開されます。', '相手のキングを公開する。もしくはそれ以外のコマを公開すればあなたの勝利です。'] },
-  { msg: ['まずはコマを動かしてみましょう'] },
+  { msg: ['トーラスチェスははさみ将棋です。<br>コマは壁や他のコマにぶつかるまで十字に動けますが相手のコマに挟まれると公開されます。', '相手のキングを公開する。<br>もしくはそれ以外のコマをすべて公開すればあなたの勝利です。'] },
+  { msg: ['まずはコマを動かしてみましょう。'] },
   { you: ['b5', 'b3'] },
   { cpu: ['a1', 'a3'] },
   { you: ['e5', 'e3'] },
   { cpu: ['c1', 'c3'] },
-  { msg: ['相手のコマに挟まれてしまいました。挟まれたコマは公開され、特殊な効果を持つようになります。', 'Pはパワーコマです。自分以外のコマを押して動くことができます。', '実際に相手のコマを押して動かしてみましょう。'] },
+  { focus: 'b3', msg: ['自分のコマが相手のコマに挟まれてしまいました。<br>挟まれたコマは公開され、特殊な効果を持つようになります。', 'Pはパワーコマです。<br>コマを押して動くことができます。', '実際に相手のコマを押して動かしてみましょう。'] },
   { you: ['b3', 'c3'] },
-  { msg: ['相手のコマを押して挟むことができました。挟んだのでそのコマを公開します。', '残念ながらキングではありませんでした。まだゲームは続きます。'] },
+  { msg: ['相手のコマを押して挟むことができました。<br>挟んだコマは公開します。', '今回は残念ながらキングではありませんでした。<br>まだゲームは続きそうです。'] },
   { cpu: ['b1', 'b4'] },
   { you: ['d5', 'e5'] },
-  { cpu: ['b4', 'e4'] },
-  { msg: ['自分の番であれば自身のコマは好きなだけ公開することができます。', 'リスクもありますがここぞというときは狙ってみましょう。'] },
+  { cpu: ['e1', 'e2'] },
+  { msg: ['自分の番であれば自身のコマを自分から公開することができます。', '公開すると相手に正体を知られてしまいます。<br>それでも能力を使えば、相手の意表をつく一手になるかもしれません。'] },
   { reveal: 'e5' },
-  { msg: ['Tはトーラスです。', 'Tの効果はTのいる両端のマスをつなげることができます。', '一番左の列は上下がつながりました。これで相手の角にあるコマを挟んでみましょう。'] },
-  { you: ['e3', 'e2'] },
-  { msg: ['相手のキングが公開されたのであなたの勝利です。', '特殊なコマを使って相手のキングを狙いましょう'] }
+  { msg: ['Tはトーラスコマです。<br>Tの効果はTのいる両端のマスをつなげることができます。', '一番左の列は上下がつながりました。<br>これで相手のコマを後ろから回り込んで挟んでみましょう。'] },
+  { you: ['e5', 'e1'] },
+  { msg: ['相手のキングが公開されたのであなたの勝利です。', 'パワーコマやトーラスコマを駆使してたくさん相手のコマを挟みましょう。'], end: true }
 ];
 // 配置（左の e 列から順に）
 const TUT_WHITE = ['K', 'T', 'P', 'T', 'P'], TUT_BLACK = ['P', 'T', 'K', 'P', 'T'];
@@ -1497,9 +1544,10 @@ function startTutorial() {
   screen = 'game'; showSection('game'); render();
   setTimeout(tutRun, 400);
 }
-function tutFocus() { return isTut() && !!tut.goal && canAct() && !replay; }
+function tutFocus() { return isTut() && !replay && (!!tut.focus || (!!tut.goal && canAct())); }
 function tutLit(r, c, id) {
   if (!tutFocus()) return null;
+  if (tut.focus) return !!id && id === tut.focus;
   const g = tut.goal;
   if (id && id === g.id) return true;
   if (g.type === 'you' && sel === g.id) {
@@ -1510,7 +1558,7 @@ function tutLit(r, c, id) {
 }
 // 押すべきボタン（確定・公開）
 function tutCta() {
-  if (!tutFocus()) return null;
+  if (!tutFocus() || tut.focus) return null;
   const g = tut.goal;
   if (g.type === 'reveal') return sel === g.id ? 'rev' : null;
   const pv = preview(); if (!pv || sel !== g.id) return null;
@@ -1525,7 +1573,7 @@ async function tutRun() {
   if (!isTut() || !game) return;
   const gen = tut.gen, step = TUT_STEPS[tut.i];
   if (!step) return;
-  if (step.msg) { tutPopup(step.msg, () => { if (isTut() && tut.gen === gen) { tut.i++; tutRun(); } }); return; }
+  if (step.msg) { tut.focus = step.focus ? pieceAt(step.focus) : null; if (tut.focus) render(); tutPopup(step.msg, !!tut.focus, () => { if (isTut() && tut.gen === gen) { if (tut.focus) { tut.focus = null; render(); } if (step.end) { tut.done = true; render(); } tut.i++; tutRun(); } }); return; }
   if (step.you) { tut.goal = { type: 'you', id: pieceAt(step.you[0]), to: step.you[1] }; sel = null; selDir = null; render(); return; }
   if (step.reveal) { tut.goal = { type: 'reveal', id: pieceAt(step.reveal) }; sel = null; selDir = null; render(); return; }
   if (step.cpu) {
@@ -1544,16 +1592,16 @@ function tutDone() {
   const gen = tut.gen; tut.goal = null; tut.i++;
   setTimeout(() => { if (isTut() && tut.gen === gen) tutRun(); }, 1200);
 }
-function tutPopup(lines, done) {
+function tutPopup(lines, clear, done) {
   let el = $('tutpop');
   if (!el) { el = document.createElement('div'); el.id = 'tutpop'; el.className = 'tutpop'; document.body.appendChild(el); }
   let i = 0;
   const draw = () => {
     const last = i === lines.length - 1;
-    el.innerHTML = `<div class="tutbox"><p>${esc(lines[i])}</p><div class="tutnav"><span class="introdots">${lines.length > 1 ? lines.map((_, j) => `<i class="${j === i ? 'on' : ''}"></i>`).join('') : ''}</span><button class="pri tutcta" id="tutnext">${last ? 'OK' : '次へ'}</button></div></div>`;
+    el.innerHTML = `<div class="tutbox"><p>${esc(lines[i]).replace(/&lt;br\s*\/?&gt;/g, '<br>')}</p><div class="tutnav"><span class="introdots">${lines.length > 1 ? lines.map((_, j) => `<i class="${j === i ? 'on' : ''}"></i>`).join('') : ''}</span><button class="pri tutcta" id="tutnext">${last ? 'OK' : '次へ'}</button></div></div>`;
     $('tutnext').onclick = () => { if (!last) { i++; draw(); } else { el.hidden = true; lockScroll(false); done(); } };
   };
-  el.hidden = false; lockScroll(true); draw();
+  el.classList.toggle('clear', !!clear); el.hidden = false; lockScroll(true); draw();
 }
 const clonePieces = (p) => JSON.parse(JSON.stringify(p));
 function cpuChoose() {
@@ -1919,6 +1967,7 @@ async function afterChange() {
     }
     if (mode === 'p2p' && myColor && conn && conn.open && (game.names || {})[myColor] !== myName()) { await commit({ names: { [myColor]: myName() } }); return; }
     if (game.status === 'ended' && mode === 'p2p') noteResult();
+    if (game.status === 'ended' && mode === 'cpu' && cpuLevel !== 'tut' && !game.recorded) { game.recorded = true; noteCpuResult(); }
     if (game.status === 'ended' && mode === 'cpu' && cpuLevel === 'hard' && game.winner === myColor && !abyssOpen()) { unlockAbyss(); await commit({ log: addLog('HARDクリア！ ホーム画面のCPU戦でABYSSが解放されました') }); return; }
     if (game.status === 'ended' && mode === 'p2p' && mySecret && !(game.secrets && game.secrets[myColor])) { await commit({ secrets: { [myColor]: mySecret } }); return; }
     if (game.status !== 'playing' || game.turn !== act) return;
@@ -2225,7 +2274,7 @@ function boardHTML() {
     const lit = tutLit(r, c, id);
     if (lit === false) inner += '<span class="tutshade"></span>';
     const label = `${r + 1}行${c + 1}列${p.label}`;
-    h += `<button class="cell${(r + c) % 2 ? ' dk' : ' lt'}${tor ? ' tor' : ''}${id ? ' occ' : ''}${dests.has(r + ',' + c) ? ' dest' : ''}${(sel === id && id) || (setupPick !== null && id === v + setupPick && (game.status === 'setup' || game.status === 'waiting')) ? ' sel' : ''}${moved.has(id) ? ' moved' : ''}${isTut() && tut.goal && id === tut.goal.id && sel !== id ? ' tutgo' : ''}${lit ? ' tutlit' : ''}" data-r="${r}" data-c="${c}" aria-label="${esc(label)}">${inner}${sr === N - 1 ? `<span class="co cf">${'edcba'[c]}</span>` : ''}${sc === 0 ? `<span class="co cr">${r + 1}</span>` : ''}</button>`;
+    h += `<button class="cell${(r + c) % 2 ? ' dk' : ' lt'}${tor ? ' tor' : ''}${id ? ' occ' : ''}${dests.has(r + ',' + c) ? ' dest' : ''}${(sel === id && id) || (setupPick !== null && id === v + setupPick && (game.status === 'setup' || game.status === 'waiting')) ? ' sel' : ''}${moved.has(id) ? ' moved' : ''}${isTut() && ((tut.goal && id === tut.goal.id && sel !== id) || (tut.focus && id === tut.focus)) ? ' tutgo' : ''}${lit ? ' tutlit' : ''}" data-r="${r}" data-c="${c}" aria-label="${esc(label)}">${inner}${sr === N - 1 ? `<span class="co cf">${'edcba'[c]}</span>` : ''}${sc === 0 ? `<span class="co cr">${r + 1}</span>` : ''}</button>`;
   }
   return h;
 }
@@ -2304,6 +2353,16 @@ function playLastMove() {
     an.currentTime = Math.min(elapsed, delay + total * STEP_MS);
     an.onfinish = () => { el.style.zIndex = ''; };
   }
+  // 盤の外の薄いマス（反対側の写し）は動き終わるまで前の状態を見せない：動いたコマの出発・到着マスの写しを隠す
+  const busy = new Set();
+  for (const [id, fr, fc] of L.from) { busy.add(fr + ',' + fc); const q = G.pieces[id]; if (q) busy.add(q.r + ',' + q.c); }
+  const left = (pre + K * STEP_MS) - elapsed;
+  if (left > 0) document.querySelectorAll('#board .gut[data-gs]').forEach((g) => {
+    if (!busy.has(g.dataset.r + ',' + g.dataset.c)) return;
+    const pcs = g.querySelectorAll('.ghost > *:not(.co)');
+    pcs.forEach((x) => { x.style.visibility = 'hidden'; });
+    setTimeout(() => pcs.forEach((x) => { if (x.isConnected) { x.style.visibility = ''; if (x.animate) x.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 160 }); } }), left);
+  });
 }
 function sideCard(c) {
   const n = E.revealedNonKing(game.pieces, c);
@@ -2347,16 +2406,15 @@ function controlsCore() {
   const dbtn = (sd, g) => `<button data-d="${sd}" ${dn[sd] ? '' : 'disabled'} aria-label="${({ U: '上', D: '下', L: '左', R: '右' })[sd]}へ"${selDir === SCREEN2BOARD(sd) ? ' class="pri"' : ''}>${g}</button>`;
   const undo = pendRev.length ? `<div class="row"><button id="unrev">公開を取り消す（${pendRev.map((id) => NAME[game.pieces[id].t]).join('・')}）</button><span class="note">コマを動かす前なら取り消せます</span></div>` : '';
   const undo2 = isTut() ? '' : undo;
-  return `<p class="status">あなたの番（${CNAME[v]}）</p>${isTut() && tut.goal ? `<p class="tuthint">${esc(tutHint())}</p>` : ''}${undo2}
-    ${!sel ? '<p>動かすコマ、または公開するコマを選んでください。</p>' : `
-    <p>選択中：${q.rev ? NAME[q.t] : sec ? NAME[sec[sel]] + '（未公開）' : 'コマ'}</p>
-    <div class="row"><button id="rev" ${canRev ? '' : 'disabled'}>① このコマを公開</button><span class="note">${esc(revWhy)}</span></div>
-    <p class="note" style="margin:12px 0 6px">② 向きを選び、距離を決めます（盤の光るマスを押しても可。同じマスをもう一度押すと別の向きに切り替わります）</p>
-    <div class="row" style="gap:16px">
+  const nm = q ? (q.rev ? NAME[q.t] : sec ? NAME[sec[sel]] : 'コマ') : '';
+  return `${isTut() && tut.goal ? `<p class="tuthint">${esc(tutHint())}</p>` : ''}${undo2}
+    ${!sel ? '<p class="cp-hint" style="margin:0">動かすコマをタップ → 光るマスをタップ</p>' : `
+    <div class="cp-sel"><b>${nm}</b><span class="cp-tag${q.rev ? ' on' : ''}">${q.rev ? '公開' : '未公開'}</span>${canRev ? '<button id="rev">公開する</button>' : !q.rev && revWhy ? `<span class="note" style="margin-left:auto">${esc(revWhy)}</span>` : ''}</div>
+    <p class="cp-hint">${pv ? `${selK}マス進みます` : '光るマスをタップ'}</p>
+    <div class="cp-ok"><button class="pri" id="ok" ${pv ? '' : 'disabled'}>確定</button><button id="cancel">やめる</button></div>
+    <details class="cp-more"><summary>矢印で選ぶ</summary><div class="row" style="gap:16px">
       <div class="pad"><span></span>${dbtn('U', '↑')}<span></span>${dbtn('L', '←')}<span></span>${dbtn('R', '→')}<span></span>${dbtn('D', '↓')}<span></span></div>
-      <div><div class="dist"><button id="km" ${selDir && selK > 1 ? '' : 'disabled'} aria-label="距離を減らす">−</button><b>${selDir ? selK + 'マス' : '—'}</b><button id="kp" ${selDir && selK < max ? '' : 'disabled'} aria-label="距離を増やす">＋</button></div>
-      <div class="row okrow" style="margin-top:8px"><button class="pri" id="ok" ${pv ? '' : 'disabled'}>この手で確定</button><button id="cancel">取り消し</button></div></div>
-    </div>`}`;
+      <div class="dist"><button id="km" ${selDir && selK > 1 ? '' : 'disabled'} aria-label="距離を減らす">−</button><b>${selDir ? selK + 'マス' : '—'}</b><button id="kp" ${selDir && selK < max ? '' : 'disabled'} aria-label="距離を増やす">＋</button></div></div></details>`}`;
 }
 function orderHTML() {
   const f = game.first || 'w', v = viewer();
@@ -2407,7 +2465,7 @@ function renderGame() {
   <div class="row" style="justify-content:space-between;margin-bottom:12px"><span>${head}</span><span class="row" style="gap:8px;flex-wrap:nowrap"><button class="infobtn" id="infobtn" aria-label="遊び方を見る" title="遊び方">i</button><button id="leave">${mode === 'p2p' ? 'ロビーへ' : mode === 'puzzle' ? '問題一覧へ' : mode === 'cpu' ? 'ホームへ' : '終了'}</button></span></div>
   <div class="turnbar ${ti.cls}" role="status"><span class="tdot ${game.status === 'playing' ? game.turn : viewer() || 'w'}"></span><b>${esc(ti.big)}</b><span>${esc(ti.small)}</span></div>
   <div class="game">
-    <div class="leftcol"><div class="boardbox ${ti.cls === 'mine' ? 'myturn' : ''}"><div class="board" id="board">${boardHTML()}</div></div>${actHTML()}${replayHTML()}<div class="legend" aria-label="表示の意味"><span><i class="l4"></i>盤の外の薄いマス：反対側とつながっている</span><span><i class="l5"></i>移動できるマス（角の印は押し出し）</span><span><i class="l2"></i>直前に動いた</span></div></div>
+    <div class="leftcol"><div class="boardbox ${ti.cls === 'mine' ? 'myturn' : ''}"><div class="board" id="board">${boardHTML()}</div>${isTut() && tut.done ? '<div class="boardcta"><button class="pri tutcta" id="gocpu">CPUに挑戦！</button></div>' : ''}</div>${actHTML()}${replayHTML()}<div class="legend" aria-label="表示の意味"><span><i class="l4"></i>盤の外の薄いマス：反対側とつながっている</span><span><i class="l5"></i>移動できるマス（角の印は押し出し）</span><span><i class="l2"></i>直前に動いた</span></div></div>
     <div style="display:grid;gap:14px">
       <div class="card">${controlsHTML()}<p class="note" id="flash"></p></div>
       <div class="sides">${sideCard(E.other(viewer() || 'b'))}${sideCard(viewer() || 'b')}</div>
@@ -2416,6 +2474,7 @@ function renderGame() {
   </div>`;
   $('leave').onclick = leave;
   $('infobtn').onclick = openIntro;
+  if ($('gocpu')) $('gocpu').onclick = () => startCpu('easy');
   if (!replay && game.moveNo !== lastAnim) {
     if (lastAnim !== null && game.last && game.last.from) {
       const L = game.last, other = L.self && L.self.length && E.other(game.turn) !== viewer();
