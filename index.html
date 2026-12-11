@@ -67,7 +67,7 @@ input{font:inherit;font-size:16px;min-height:44px;padding:0 12px;border-radius:1
 .pc.w.live{box-shadow:0 0 12px 3px rgba(31,209,191,.65),0 4px 0 #a8956f,0 8px 12px rgba(0,0,0,.4),inset 0 0 0 3px rgba(255,255,255,.55)}
 .cell.sel .pc{transform:translateY(-4px) scale(1.06)}
 .pc.pop{animation:pop .32s ease-out}@keyframes pop{0%{transform:scale(.7) translateY(-6px);opacity:.4}70%{transform:scale(1.06)}100%{transform:none;opacity:1}}
-.badge{position:absolute;top:2px;right:2px;font-size:11px;font-weight:700;background:var(--tor);color:#06302c;border-radius:6px;padding:0 5px;line-height:18px}
+.badge{position:absolute;top:3px;right:3px;width:24px;height:24px;display:grid;place-items:center;background:var(--tor);color:#06302c;border-radius:50%;box-shadow:0 1px 4px rgba(0,0,0,.4);z-index:3}.badge svg{display:block}
 .turnbar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:12px 16px;border-radius:14px;margin-bottom:14px;border:1px solid var(--line);background:var(--panel)}
 .turnbar b{font-size:clamp(20px,3vw,26px);line-height:1.2}
 .turnbar span:last-child{color:var(--mute);font-size:15px}
@@ -217,6 +217,24 @@ body.abyss-bg{background:radial-gradient(ellipse at 50% -10%,#3a2258 0%,#1d1028 
 .introarr.l{left:-23px}.introarr.r{right:-23px}.introarr[disabled]{opacity:0;pointer-events:none}
 .intropage{animation:introin .22s ease-out}@keyframes introin{from{opacity:0;transform:translateX(var(--ix,0))}to{opacity:1;transform:none}}
 .infobtn{width:40px;height:40px;min-height:40px;padding:0;border-radius:50%;font:italic 700 19px/1 Georgia,'Times New Roman',serif;display:grid;place-items:center;flex:none}
+.tutpop{position:fixed;inset:0;z-index:30;background:rgba(8,6,10,.55);display:flex;align-items:flex-end;justify-content:center;padding:16px 16px 28px;touch-action:none}
+.tutpop[hidden]{display:none}
+.tutbox{width:min(460px,100%);background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:18px;padding:20px 20px 16px;box-shadow:0 20px 60px rgba(0,0,0,.5);animation:introin .22s ease-out}
+.tutbox p{margin:0;font-size:16px;line-height:1.7;min-height:3.4em}
+.tutnav{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:14px}
+.tuthint{margin:6px 0;padding:8px 12px;border-radius:10px;background:rgba(255,210,63,.14);border:1px solid rgba(255,210,63,.5);font-weight:700}
+.cell.tutgo::after{content:"";position:absolute;inset:6%;border-radius:50%;box-shadow:0 0 0 4px #ffd23f;animation:tutpulse 1.1s ease-in-out infinite;pointer-events:none;z-index:3}
+@keyframes tutpulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.35;transform:scale(1.08)}}
+
+.tutshade{position:absolute;inset:0;background:rgba(0,0,0,.62);z-index:5;pointer-events:none}
+body.tutfocus #board .gut{filter:brightness(.38)}
+body.tutfocus .cell.tutlit{z-index:2}
+body.tutfocus .cell.tutlit.dest::after{box-shadow:0 0 0 4px #ffd23f}
+body.tutfocus .turnbar,body.tutfocus .sides,body.tutfocus .legend,body.tutfocus #game .log,body.tutfocus #game>.row:first-child{filter:brightness(.38)}
+body.tutfocus #game .card button:not(.tutcta),body.tutfocus .act button:not(.tutcta){filter:brightness(.45)}
+body.tutfocus #game .card>.status{opacity:.45}
+.tutcta{position:relative;z-index:6;background:#ffd23f!important;color:#2a1c00!important;border-color:#ffd23f!important;font-weight:800;filter:none!important;animation:ctapulse 1.1s ease-in-out infinite}
+@keyframes ctapulse{0%,100%{box-shadow:0 0 0 3px rgba(255,210,63,.9),0 0 14px 2px rgba(255,210,63,.55)}50%{box-shadow:0 0 0 6px rgba(255,210,63,.35),0 0 26px 8px rgba(255,210,63,.35)}}
 </style>
 </head>
 <body>
@@ -1232,16 +1250,19 @@ setInterval(() => { if (myPublic) setPublicRoom(myPublic); else if (lob.isHost) 
 
 /* ---------- 画面の切り替え（ホーム／ロビー／パズル一覧） ---------- */
 let screen = 'home';
-function showSection(id) { for (const s of ['home', 'plist', 'lobby', 'game']) { const el = $(s); if (el) el.hidden = s !== id; } document.body.classList.toggle('abyss-bg', id === 'game' && mode === 'cpu' && cpuLevel === 'abyss'); if (id === 'game' && $('intro').hidden && !store.get('torus-intro-seen')) openIntro(); }
+function showSection(id) { for (const s of ['home', 'plist', 'lobby', 'game']) { const el = $(s); if (el) el.hidden = s !== id; } document.body.classList.toggle('abyss-bg', id === 'game' && mode === 'cpu' && cpuLevel === 'abyss'); if (id === 'game' && $('intro').hidden && !store.get('torus-intro-seen') && !(mode === 'cpu' && cpuLevel === 'tut')) openIntro(); }
 function renderHome() {
+  document.body.classList.remove('tutfocus');
   screen = 'home'; mode = null; game = null; showSection('home');
   const cleared = Object.keys(store.get('torus-puzzle-clear') || {}).length;
   $('home').innerHTML = `<div class="homegrid">
+    <button class="hcard" id="go-tut"><span class="hic">✎</span><b>チュートリアル</b><span>実際に動かしながらルールを覚えよう</span></button>
     <button class="hcard" id="go-online"><span class="hic">⚔</span><b>オンライン対戦</b><span>部屋を作って友達や誰かと対戦</span></button>
     <button class="hcard" id="go-puzzle"><span class="hic">◈</span><b>パズル</b><span>1ターンで勝つ手を探そう（クリア ${cleared}/${puzzles.length}）</span></button>
     <div class="hcard cpu"><span class="hic">♟</span><b>CPU戦</b><span>CPUと対戦。強さを選んでください</span><div class="lvrow"><button class="lvbtn" id="cpu-easy">EASY</button><button class="lvbtn" id="cpu-normal">NORMAL</button><button class="lvbtn" id="cpu-hard">HARD</button><div class="abwrap"><button class="lvbtn abyss${abyssOpen() ? '' : ' locked'}" id="cpu-abyss" aria-disabled="${!abyssOpen()}">ABYSS</button>${abyssOpen() ? '' : '<span class="lockmsg">HARDクリアで解放</span>'}</div></div></div>
   </div>`;
   $('go-online').onclick = () => renderNameScreen();
+  $('go-tut').onclick = startTutorial;
   $('go-puzzle').onclick = () => showPuzzleList();
   $('cpu-easy').onclick = () => startCpu('easy');
   $('cpu-normal').onclick = () => startCpu('normal');
@@ -1429,6 +1450,111 @@ function startCpu(level) {
     reps: {}, last: null, moveNo: 0, log: ['CPU戦（' + CPU_LABEL[level] + '）'], hist: [], round: 0 };
   screen = 'game'; showSection('game'); afterChange();
 }
+
+/* ---------- チュートリアル（流れを変えるときは TUT_STEPS を書き換える） ----------
+   msg：文章をポップアップで出す（その間は盤を触れない）
+   you：プレイヤーに [動かすコマのマス, 行き先のマス] の手を指させる
+   cpu：白を自動で [マス, 行き先] へ動かす
+   reveal：プレイヤーにそのマスのコマを自分から公開させる */
+const TUT_STEPS = [
+  { msg: ['トーラスチェスははさみ将棋です。コマは壁や他のコマにぶつかるまで十字に動け、挟まれると公開されます。', '相手のキングを公開する。もしくはそれ以外のコマを公開すればあなたの勝利です。'] },
+  { msg: ['まずはコマを動かしてみましょう'] },
+  { you: ['b5', 'b3'] },
+  { cpu: ['a1', 'a3'] },
+  { you: ['e5', 'e3'] },
+  { cpu: ['c1', 'c3'] },
+  { msg: ['相手のコマに挟まれてしまいました。挟まれたコマは公開され、特殊な効果を持つようになります。', 'Pはパワーコマです。自分以外のコマを押して動くことができます。', '実際に相手のコマを押して動かしてみましょう。'] },
+  { you: ['b3', 'c3'] },
+  { msg: ['相手のコマを押して挟むことができました。挟んだのでそのコマを公開します。', '残念ながらキングではありませんでした。まだゲームは続きます。'] },
+  { cpu: ['b1', 'b4'] },
+  { you: ['d5', 'e5'] },
+  { cpu: ['b4', 'e4'] },
+  { msg: ['自分の番であれば自身のコマは好きなだけ公開することができます。', 'リスクもありますがここぞというときは狙ってみましょう。'] },
+  { reveal: 'e5' },
+  { msg: ['Tはトーラスです。', 'Tの効果はTのいる両端のマスをつなげることができます。', '一番左の列は上下がつながりました。これで相手の角にあるコマを挟んでみましょう。'] },
+  { you: ['e3', 'e2'] },
+  { msg: ['相手のキングが公開されたのであなたの勝利です。', '特殊なコマを使って相手のキングを狙いましょう'] }
+];
+// 配置（左の e 列から順に）
+const TUT_WHITE = ['K', 'T', 'P', 'T', 'P'], TUT_BLACK = ['P', 'T', 'K', 'P', 'T'];
+let tut = null;
+const isTut = () => mode === 'cpu' && cpuLevel === 'tut' && !!tut;
+const cellOf = (s) => [Number(s[1]) - 1, 'edcba'.indexOf(s[0])];
+const pieceAt = (s) => { const [r, c] = cellOf(s); return E.grid(game.pieces)[r][c]; };
+function tutMoveFor(at, to) {
+  const id = pieceAt(at), [r, c] = cellOf(to); if (!id) return null;
+  return E.legalMoves(game.pieces, game.pieces[id].o).filter((m) => m.id === id && m.pos[id][0] === r && m.pos[id][1] === c).sort((a, b) => a.k - b.k)[0] || null;
+}
+function startTutorial() {
+  cpuHistory = new Map(); cpuSeenMove = -1; cpuObs = {}; pendRev = [];
+  mode = 'cpu'; cpuLevel = 'tut'; myColor = 'b'; cpuColor = 'w'; cpuBusy = false;
+  cpuSecret = {}; mySecret = {}; TUT_WHITE.forEach((t, i) => cpuSecret['w' + i] = t); TUT_BLACK.forEach((t, i) => mySecret['b' + i] = t);
+  code = null; replay = null; sel = null; selDir = null; selK = 1; setupPick = null; lastAnim = null; animState = null; revAnim = null; myRound = null;
+  game = { status: 'playing', ready: { w: true, b: true }, pieces: E.initialPieces(), turn: 'b', first: 'b', pending: [], winner: null, reason: '',
+    reps: {}, last: null, moveNo: 0, log: ['チュートリアル'], hist: [], round: 0 };
+  tut = { i: 0, goal: null, gen: (tut ? tut.gen : 0) + 1 };
+  const pop = $('tutpop'); if (pop) pop.hidden = true;
+  screen = 'game'; showSection('game'); render();
+  setTimeout(tutRun, 400);
+}
+function tutFocus() { return isTut() && !!tut.goal && canAct() && !replay; }
+function tutLit(r, c, id) {
+  if (!tutFocus()) return null;
+  const g = tut.goal;
+  if (id && id === g.id) return true;
+  if (g.type === 'you' && sel === g.id) {
+    const [tr, tc] = cellOf(g.to); if (tr === r && tc === c) return true;
+    const pv = preview(); if (pv && Object.values(pv.pos).some(([pr, pc]) => pr === r && pc === c)) return true; // 押されるコマの行き先も見せる
+  }
+  return false;
+}
+// 押すべきボタン（確定・公開）
+function tutCta() {
+  if (!tutFocus()) return null;
+  const g = tut.goal;
+  if (g.type === 'reveal') return sel === g.id ? 'rev' : null;
+  const pv = preview(); if (!pv || sel !== g.id) return null;
+  const [r, c] = cellOf(g.to); return pv.pos[pv.id][0] === r && pv.pos[pv.id][1] === c ? 'ok' : null;
+}
+function tutHint() {
+  const g = tut && tut.goal; if (!g || !game.pieces[g.id]) return '';
+  const q = game.pieces[g.id], t = mySecret[g.id];
+  return g.type === 'reveal' ? `${sq(q.r, q.c)}の${NAME[t]}を選んで「公開」を押しましょう` : `${sq(q.r, q.c)}の${NAME[t]}を${g.to}へ動かしましょう`;
+}
+async function tutRun() {
+  if (!isTut() || !game) return;
+  const gen = tut.gen, step = TUT_STEPS[tut.i];
+  if (!step) return;
+  if (step.msg) { tutPopup(step.msg, () => { if (isTut() && tut.gen === gen) { tut.i++; tutRun(); } }); return; }
+  if (step.you) { tut.goal = { type: 'you', id: pieceAt(step.you[0]), to: step.you[1] }; sel = null; selDir = null; render(); return; }
+  if (step.reveal) { tut.goal = { type: 'reveal', id: pieceAt(step.reveal) }; sel = null; selDir = null; render(); return; }
+  if (step.cpu) {
+    await new Promise((r) => setTimeout(r, 600));
+    if (!isTut() || tut.gen !== gen) return;
+    const mv = tutMoveFor(step.cpu[0], step.cpu[1]);
+    if (mv) await applyMove(mv, cpuColor);
+    tut.i++;
+    await new Promise((r) => setTimeout(r, 1200));
+    if (isTut() && tut.gen === gen) tutRun();
+  }
+}
+// プレイヤーが決められた手を指した／公開したら次へ
+function tutDone() {
+  if (!isTut()) return;
+  const gen = tut.gen; tut.goal = null; tut.i++;
+  setTimeout(() => { if (isTut() && tut.gen === gen) tutRun(); }, 1200);
+}
+function tutPopup(lines, done) {
+  let el = $('tutpop');
+  if (!el) { el = document.createElement('div'); el.id = 'tutpop'; el.className = 'tutpop'; document.body.appendChild(el); }
+  let i = 0;
+  const draw = () => {
+    const last = i === lines.length - 1;
+    el.innerHTML = `<div class="tutbox"><p>${esc(lines[i])}</p><div class="tutnav"><span class="introdots">${lines.length > 1 ? lines.map((_, j) => `<i class="${j === i ? 'on' : ''}"></i>`).join('') : ''}</span><button class="pri tutcta" id="tutnext">${last ? 'OK' : '次へ'}</button></div></div>`;
+    $('tutnext').onclick = () => { if (!last) { i++; draw(); } else { el.hidden = true; lockScroll(false); done(); } };
+  };
+  el.hidden = false; lockScroll(true); draw();
+}
 const clonePieces = (p) => JSON.parse(JSON.stringify(p));
 function cpuChoose() {
   const me = cpuColor, op = myColor, P0 = game.pieces, options = [];
@@ -1526,7 +1652,7 @@ function cpuOpening() {
   return { rid: null, mv: { id, d: fwd, k: 3 } };
 }
 function scheduleCpu() {
-  if (cpuBusy) return;
+  if (cpuBusy || cpuLevel === 'tut') return;
   cpuBusy = true;
   setTimeout(async () => {
     try {
@@ -1814,7 +1940,13 @@ async function afterChange() {
 }
 
 /* ---------- 操作 ---------- */
-function myMoves() { return sel ? E.legalMoves(game.pieces, viewer()).filter((m) => m.id === sel) : []; }
+function myMoves() {
+  if (!sel) return [];
+  const ms = E.legalMoves(game.pieces, viewer()).filter((m) => m.id === sel);
+  if (!isTut()) return ms;
+  const g = tut.goal; if (!g || g.type !== 'you' || sel !== g.id) return [];
+  const [r, c] = cellOf(g.to); return ms.filter((m) => m.pos[sel][0] === r && m.pos[sel][1] === c).sort((a, b) => a.k - b.k).slice(0, 1);
+}
 function preview() {
   if (!sel || !selDir) return null;
   const list = E.movesInDir(game.pieces, sel, selDir);
@@ -1835,6 +1967,7 @@ function clickCell(r, c) {
     return;
   }
   if (!canAct()) return;
+  if (isTut()) { const id0 = E.grid(game.pieces)[r][c]; if (id0 && game.pieces[id0].o === myColor && (!tut.goal || id0 !== tut.goal.id)) { flash(tutHint()); return; } }
   // 選択中のコマの移動先なら、その手を選ぶ（押し出しで相手コマのいるマスも可）。同じマスに複数の手があれば押すたびに切り替える
   if (sel) {
     const cands = myMoves().filter((m) => m.pos[sel] && m.pos[sel][0] === r && m.pos[sel][1] === c).sort((a, b) => a.k - b.k);
@@ -1885,6 +2018,11 @@ async function rematch() {
 }
 async function confirmMove() {
   const mv = preview(); if (!mv || !canAct()) return;
+  if (isTut()) {
+    const g = tut.goal, [r, c] = g && g.to ? cellOf(g.to) : [-1, -1];
+    if (!g || g.type !== 'you' || mv.id !== g.id || mv.pos[mv.id][0] !== r || mv.pos[mv.id][1] !== c) { flash(tutHint()); return; }
+    await applyMove(mv, viewer()); tutDone(); return;
+  }
   await applyMove(mv, viewer());
 }
 async function applyMove(mv, c) {
@@ -1914,6 +2052,7 @@ function syncPend() {
   for (const id of pendRev) if (game.pieces[id] && sec) { game.pieces[id].rev = true; game.pieces[id].t = sec[id]; }
 }
 async function selfReveal() {
+  if (isTut() && !(tut.goal && tut.goal.type === 'reveal' && sel === tut.goal.id)) { flash(tutHint() || 'いまは公開できません'); return; }
   const c = viewer(), sec = secretsFor(c);
   if (!sel || !sec || !canAct() || sec[sel] === 'K' || !E.canSelfReveal(game.pieces, sel)) return;
   const id = sel;
@@ -1924,6 +2063,7 @@ async function selfReveal() {
   restorePlan(keep);
   revAnim = { ids: [id], t0: performance.now(), delay: 0 };
   render();
+  if (isTut()) { sel = null; selDir = null; tutDone(); }
 }
 // 公開・取り消しの前後で、予定していた移動先をそのまま保つ（同じ向きで同じマスに行ける手があれば）
 function planTo() {
@@ -1937,7 +2077,7 @@ function restorePlan(p) {
   if (i >= 0) { selDir = p.d; selK = i + 1; } else { selDir = null; selK = 1; }
 }
 function undoReveal() {
-  if (!pendRev.length || !canAct()) return;
+  if (!pendRev.length || !canAct() || isTut()) return;
   const id = pendRev.pop();
   const keep = sel === id ? planTo() : null;
   game.pieces[id].rev = false; delete game.pieces[id].t;
@@ -2081,9 +2221,11 @@ function boardHTML() {
     const [r, c] = toBoard(sr, sc), p = pieceAt(r, c), id = p.id;
     const tor = tl.rows.has(r) || tl.cols.has(c);
     let inner = p.inner;
-    if (id && willRev.has(id)) inner += '<span class="badge">公開</span>';
+    if (id && willRev.has(id)) inner += '<span class="badge eye" title="この手で公開される" aria-label="この手で公開される"><svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/><circle cx="12" cy="12" r="3.2" fill="currentColor"/></svg></span>';
+    const lit = tutLit(r, c, id);
+    if (lit === false) inner += '<span class="tutshade"></span>';
     const label = `${r + 1}行${c + 1}列${p.label}`;
-    h += `<button class="cell${(r + c) % 2 ? ' dk' : ' lt'}${tor ? ' tor' : ''}${id ? ' occ' : ''}${dests.has(r + ',' + c) ? ' dest' : ''}${(sel === id && id) || (setupPick !== null && id === v + setupPick && (game.status === 'setup' || game.status === 'waiting')) ? ' sel' : ''}${moved.has(id) ? ' moved' : ''}" data-r="${r}" data-c="${c}" aria-label="${esc(label)}">${inner}${sr === N - 1 ? `<span class="co cf">${'edcba'[c]}</span>` : ''}${sc === 0 ? `<span class="co cr">${r + 1}</span>` : ''}</button>`;
+    h += `<button class="cell${(r + c) % 2 ? ' dk' : ' lt'}${tor ? ' tor' : ''}${id ? ' occ' : ''}${dests.has(r + ',' + c) ? ' dest' : ''}${(sel === id && id) || (setupPick !== null && id === v + setupPick && (game.status === 'setup' || game.status === 'waiting')) ? ' sel' : ''}${moved.has(id) ? ' moved' : ''}${isTut() && tut.goal && id === tut.goal.id && sel !== id ? ' tutgo' : ''}${lit ? ' tutlit' : ''}" data-r="${r}" data-c="${c}" aria-label="${esc(label)}">${inner}${sr === N - 1 ? `<span class="co cf">${'edcba'[c]}</span>` : ''}${sc === 0 ? `<span class="co cr">${r + 1}</span>` : ''}</button>`;
   }
   return h;
 }
@@ -2190,6 +2332,7 @@ function controlsCore() {
   }
   if (game.status === 'ended') {
     const res = game.winner === 'draw' ? '引き分け' : (mode !== 'local' ? (game.winner === myColor ? 'あなたの勝ち' : 'あなたの負け') : CNAME[game.winner] + 'の勝ち');
+    if (isTut()) return `<p class="status">チュートリアル完了！</p><p>${esc(game.reason)}</p><div class="row"><button class="pri" id="tutagain">もう一度</button><button id="replaybtn">棋譜を再生</button></div>`;
     return `<p class="status">${esc(res)}</p><p>${esc(game.reason)}</p><div class="row"><button class="pri" id="rematch">再戦する</button><button id="replaybtn">棋譜を再生</button></div><p class="note">同じ部屋のまま、配置からやり直します。</p>`;
   }
   if (!canAct()) {
@@ -2203,7 +2346,8 @@ function controlsCore() {
   const revWhy = !q ? '' : q.rev ? '公開済みです' : sec && sec[sel] === 'K' ? 'キングは自分から公開できません' : !E.canSelfReveal(game.pieces, sel) ? '4個目は自分から公開できません' : '';
   const dbtn = (sd, g) => `<button data-d="${sd}" ${dn[sd] ? '' : 'disabled'} aria-label="${({ U: '上', D: '下', L: '左', R: '右' })[sd]}へ"${selDir === SCREEN2BOARD(sd) ? ' class="pri"' : ''}>${g}</button>`;
   const undo = pendRev.length ? `<div class="row"><button id="unrev">公開を取り消す（${pendRev.map((id) => NAME[game.pieces[id].t]).join('・')}）</button><span class="note">コマを動かす前なら取り消せます</span></div>` : '';
-  return `<p class="status">あなたの番（${CNAME[v]}）</p>${undo}
+  const undo2 = isTut() ? '' : undo;
+  return `<p class="status">あなたの番（${CNAME[v]}）</p>${isTut() && tut.goal ? `<p class="tuthint">${esc(tutHint())}</p>` : ''}${undo2}
     ${!sel ? '<p>動かすコマ、または公開するコマを選んでください。</p>' : `
     <p>選択中：${q.rev ? NAME[q.t] : sec ? NAME[sec[sel]] + '（未公開）' : 'コマ'}</p>
     <div class="row"><button id="rev" ${canRev ? '' : 'disabled'}>① このコマを公開</button><span class="note">${esc(revWhy)}</span></div>
@@ -2246,7 +2390,7 @@ function actHTML() {
   }
   if (game.status !== 'playing' || !canAct()) return '';
   const undo = pendRev.length ? '<button data-act="unrev">公開取消</button>' : '';
-  if (!sel) return `<div class="act"><span>動かすコマを選んでください</span>${undo}</div>`;
+  if (!sel) return `<div class="act"><span>${isTut() && tut.goal ? esc(tutHint()) : '動かすコマを選んでください'}</span>${isTut() ? '' : undo}</div>`;
   const v = viewer(), sec = secretsFor(v), q = game.pieces[sel], pv = preview();
   const max = selDir ? E.movesInDir(game.pieces, sel, selDir).length : 0;
   const canRev = q && !q.rev && sec && sec[sel] !== 'K' && E.canSelfReveal(game.pieces, sel);
@@ -2255,7 +2399,7 @@ function actHTML() {
     <button class="pri" data-act="ok" ${pv ? '' : 'disabled'}>確定</button><button data-act="cancel">取消</button></div>`;
 }
 function renderGame() {
-  const head = mode === 'cpu' ? `CPU戦（${CPU_LABEL[cpuLevel]}）` : mode === 'p2p' ? `部屋 <b>${esc(code)}</b>　対戦相手：<b>${esc(oppName())}</b>　<span class="note" id="connstate">${esc(connState)}</span>` : mode === 'puzzle' ? `パズル ${levelOf(puzzles[pIndex])} ${tabList(levelOf(puzzles[pIndex])).indexOf(pIndex) + 1}　<b>${esc(P.title)}</b>` : 'この端末で対戦中';
+  const head = mode === 'cpu' && cpuLevel === 'tut' ? 'チュートリアル' : mode === 'cpu' ? `CPU戦（${CPU_LABEL[cpuLevel]}）` : mode === 'p2p' ? `部屋 <b>${esc(code)}</b>　対戦相手：<b>${esc(oppName())}</b>　<span class="note" id="connstate">${esc(connState)}</span>` : mode === 'puzzle' ? `パズル ${levelOf(puzzles[pIndex])} ${tabList(levelOf(puzzles[pIndex])).indexOf(pIndex) + 1}　<b>${esc(P.title)}</b>` : 'この端末で対戦中';
   if (!game) { $('game').innerHTML = `<div class="row" style="justify-content:space-between;margin-bottom:12px"><span>${head}</span><span class="row" style="gap:8px;flex-wrap:nowrap"><button class="infobtn" id="infobtn" aria-label="遊び方を見る" title="遊び方">i</button><button id="leave">ロビーへ</button></span></div><div class="card"><p class="status">部屋に接続しています…</p><p class="note" id="flash"></p></div>`; $('leave').onclick = leave; $('infobtn').onclick = openIntro; return; }
   const ti = turnInfo();
   const log = game.log || [];
@@ -2280,6 +2424,9 @@ function renderGame() {
     }
     lastAnim = game.moveNo;
   }
+  document.body.classList.toggle('tutfocus', tutFocus());
+  const cta = tutCta();
+  if (cta) [$(cta), document.querySelector(`.act [data-act="${cta}"]`)].forEach((b) => b && b.classList.add('tutcta'));
   playReveal();
   playLastMove();
   $('board').querySelectorAll('button.cell').forEach((b) => b.onclick = () => clickCell(+b.dataset.r, +b.dataset.c));
@@ -2289,7 +2436,7 @@ function renderGame() {
   const on = (id, f) => { const el = $(id); if (el) el.onclick = f; };
   const cancel = () => { sel = null; selDir = null; selK = 1; render(); };
   on('pz-retry', () => startPuzzle(pIndex)); on('pz-next', () => { const n = nextInTab(); if (n >= 0) startPuzzle(n); }); on('pz-list', showPuzzleList);
-  on('rematch', rematch); on('ready', ready); on('rev', selfReveal); on('unrev', undoReveal); on('ok', confirmMove); on('copy', copyLink);
+  on('rematch', rematch); on('tutagain', startTutorial); on('ready', ready); on('rev', selfReveal); on('unrev', undoReveal); on('ok', confirmMove); on('copy', copyLink);
   on('km', () => changeK(-1)); on('kp', () => changeK(1)); on('cancel', cancel);
   on('swapfirst', () => commit({ first: E.other(game.first || 'w'), log: addLog('先手を' + CNAME[E.other(game.first || 'w')] + 'に変更') }));
   on('randfirst', () => { const f = Math.random() < 0.5 ? 'w' : 'b'; commit({ first: f, log: addLog('ランダムで先手が' + CNAME[f] + 'に決定') }); });
