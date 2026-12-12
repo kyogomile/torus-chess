@@ -67,7 +67,7 @@ input{font:inherit;font-size:16px;min-height:44px;padding:0 12px;border-radius:1
 .pc.w.live{box-shadow:0 0 12px 3px rgba(31,209,191,.65),0 4px 0 #a8956f,0 8px 12px rgba(0,0,0,.4),inset 0 0 0 3px rgba(255,255,255,.55)}
 .cell.sel .pc{transform:translateY(-4px) scale(1.06)}
 .pc.pop{animation:pop .32s ease-out}@keyframes pop{0%{transform:scale(.7) translateY(-6px);opacity:.4}70%{transform:scale(1.06)}100%{transform:none;opacity:1}}
-.badge{position:absolute;top:3px;right:3px;width:24px;height:24px;display:grid;place-items:center;background:var(--tor);color:#06302c;border-radius:50%;box-shadow:0 1px 4px rgba(0,0,0,.4);z-index:3}.badge svg{display:block}
+.badge{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:44%;aspect-ratio:1;display:grid;place-items:center;color:#9a9a9a;z-index:3;pointer-events:none;filter:drop-shadow(0 1px 2px rgba(0,0,0,.45))}.badge svg{display:block;width:100%;height:auto}
 .turnbar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:12px 16px;border-radius:14px;margin-bottom:14px;border:1px solid var(--line);background:var(--panel)}
 .turnbar b{font-size:clamp(20px,3vw,26px);line-height:1.2}
 .turnbar span:last-child{color:var(--mute);font-size:15px}
@@ -267,12 +267,25 @@ button.pri:hover{background:#ffdc5e}
 .cp-tag.on{background:rgba(46,196,182,.18);color:var(--teal)}
 .cp-sel #rev{margin-left:auto;min-height:36px}
 .cp-hint{color:var(--mute);margin:var(--s2) 0 var(--s3)}
-.cp-ok{display:grid;grid-template-columns:2fr 1fr;gap:var(--s2)}
+.cp-ok{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--s2)}
 .cp-ok button{min-height:48px}
 .cp-more{margin-top:var(--s3);color:var(--mute);font-size:14px}
 .cp-more summary{cursor:pointer}
 .cp-more .row{margin-top:var(--s2)}
 .gwr{margin-left:12px;font-size:13px;color:var(--mute)}.gwr b{color:var(--ink)}
+.resultov{position:absolute;inset:0;z-index:20;display:grid;place-items:center;border-radius:inherit;background:rgba(10,8,6,.55);animation:rfade .35s ease-out}
+.resultbox{display:grid;justify-items:center;gap:10px;text-align:center;padding:24px 20px;width:min(88%,420px);border-radius:var(--r-m,14px);background:rgba(27,25,27,.92);box-shadow:0 18px 40px rgba(0,0,0,.5);animation:rpop .45s cubic-bezier(.2,1.4,.4,1)}
+.rbig{margin:0;font-weight:900;font-size:clamp(40px,9vw,64px);line-height:1.05;letter-spacing:.04em}
+.resultov.win .rbig{color:#ffd23f;text-shadow:0 0 24px rgba(255,210,63,.45)}
+.resultov.lose .rbig{color:#e5484d}
+.resultov.draw .rbig{color:#efeae6}
+.rwhy{margin:0;color:#d8d0cb;font-size:15px}
+.rbtns{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:6px}
+.rbtns button{min-height:48px}
+.rclose{min-height:32px;background:none;border:0;color:#a69ea2;text-decoration:underline;font-size:13px}
+@keyframes rfade{from{opacity:0}to{opacity:1}}
+@keyframes rpop{from{transform:scale(.8);opacity:0}to{transform:none;opacity:1}}
+@media(prefers-reduced-motion:reduce){.resultov,.resultbox{animation:none}}
 </style>
 </head>
 <body>
@@ -319,6 +332,121 @@ button.pri:hover{background:#ffdc5e}
   </details>
 </section>
 
+<!-- ===== チュートリアルの流れと文言（ここを書き換えると変わる） =====
+  msg：文章をポップアップで出す。["1枚目", "2枚目"] のように並べると「次へ」で順に出る。<br> で改行
+  you：プレイヤーに動かさせる手 ["動かすコマのマス", "行き先のマス"]（マスは e1〜a5。左の列が e、上の行が 1）
+  cpu：白を自動で動かす手 ["マス", "行き先"]
+  reveal：プレイヤーに自分から公開させるコマのマス
+  focus：msg と一緒に書くと、文章を出している間そのマスのコマだけを明るく強調する
+  end：最後の msg に true を付けると、閉じたあとに「CPUに挑戦！」が出る -->
+<script type="application/json" id="tutorial-steps">
+{
+  "steps": [
+    {
+      "msg": [
+        "トーラスチェスは特殊なはさみ将棋です。<br>コマは壁や他のコマにぶつかるまで十字に動かせます。",
+        "相手のコマを挟んでも盤面から取り除かず、コマを裏返して正体を公開します。",
+        "相手のK（キングコマ）を公開する。<br>もしくはキングコマ以外のコマをすべて公開すればあなたの勝利です。"
+      ]
+    },
+    {
+      "msg": [
+        "まずはコマを動かしてみましょう。"
+      ]
+    },
+    {
+      "you": [
+        "b5",
+        "b3"
+      ]
+    },
+    {
+      "cpu": [
+        "a1",
+        "a3"
+      ]
+    },
+    {
+      "you": [
+        "e5",
+        "e3"
+      ]
+    },
+    {
+      "cpu": [
+        "c1",
+        "c3"
+      ]
+    },
+    {
+      "focus": "b3",
+      "msg": [
+        "自分のコマが相手のコマに挟まれてしまいました。<br>挟まれたコマは公開され、特殊な効果を持つようになります。",
+        "Pはパワーコマです。<br>コマを押して動くことができます。",
+        "実際に相手のコマを押して動かしてみましょう。"
+      ]
+    },
+    {
+      "you": [
+        "b3",
+        "c3"
+      ]
+    },
+    {
+      "msg": [
+        "相手のコマを押して挟むことができました。<br>挟んだコマは公開します。",
+        "今回は残念ながらキングコマではありませんでした。<br>まだゲームは続きます。"
+      ]
+    },
+    {
+      "cpu": [
+        "b1",
+        "b4"
+      ]
+    },
+    {
+      "you": [
+        "d5",
+        "e5"
+      ]
+    },
+    {
+      "cpu": [
+        "e1",
+        "e2"
+      ]
+    },
+    {
+      "msg": [
+        "自分の番であれば自身のコマを公開することができます。",
+        "公開するとそのコマがキングコマでないことがバレてしまいます。<br>公開をするときは慎重に行いましょう。"
+      ]
+    },
+    {
+      "reveal": "e5"
+    },
+    {
+      "msg": [
+        "Tはトーラスコマです。<br>トーラスコマの効果はトーラスコマのいる上下左右の両端のマスをつなげることができます。",
+        "トーラスコマを公開したことで一番左の列は上下がつながりました。<br>これで相手のコマを後ろから回り込んで挟んでみましょう。"
+      ]
+    },
+    {
+      "you": [
+        "e5",
+        "e1"
+      ]
+    },
+    {
+      "msg": [
+        "相手のキングコマが公開されたのであなたの勝利です。",
+        "パワーコマやトーラスコマを駆使してたくさん相手のコマを挟みましょう。"
+      ],
+      "end": true
+    }
+  ]
+}
+</script>
 <!-- ===== はじめての人向けの説明（ページを足す・消す・書き換えるときはここだけ直す） =====
   title：見出し / fig：図（HTML。画像なら <img src="intro1.png" alt=""> のように書ける。不要なら "" ）
   items：説明の行。["…", "…"] のように配列にすると、1つ上の行の小見出しとして字下げされる
@@ -1297,6 +1425,11 @@ function wrHTML(lv) {
   const t = cpuStats()[lv] || { w: 0, l: 0, d: 0 }, n = t.w + t.l + t.d;
   return `<small class="wr">${n ? `勝率 ${Math.round((t.w / n) * 100)}%（${t.w}勝${t.l}敗${t.d ? t.d + '分' : ''}）` : '未対戦'}</small>`;
 }
+// CPUに勝ったとき、次に挑戦する難易度（ABYSSはHARDに勝つと解放される）
+function nextLv() {
+  if (replay || mode !== 'cpu' || !game || game.status !== 'ended' || game.winner !== myColor) return null;
+  return { easy: 'normal', normal: 'hard', hard: 'abyss' }[cpuLevel] || null;
+}
 function noteCpuResult() {
   const st = cpuStats(), t = st[cpuLevel] || { w: 0, l: 0, d: 0 };
   if (game.winner === 'draw') t.d++; else if (game.winner === myColor) t.w++; else t.l++;
@@ -1338,7 +1471,7 @@ function globalRate(lv) {
   for (const v of Object.values(store.get('torus-cpu-all') || {})) { const a = v.cs && v.cs[lv]; if (a) { w += a[0]; n += a[0] + a[1] + a[2]; } }
   return { w, n };
 }
-function gwrHTML(lv) { const g = globalRate(lv); return `<span class="gwr">${g.n ? `全体の勝率 <b>${Math.round((g.w / g.n) * 100)}%</b>（${g.n}戦）` : '全体の勝率 —（まだ記録なし）'}</span>`; }
+function gwrHTML(lv) { const g = globalRate(lv); return `<span class="gwr">${g.n ? `全体の勝率 <b>${Math.round((g.w / g.n) * 100)}%</b>` : '全体の勝率 —'}</span>`; }
 function renderHome() {
   document.body.classList.remove('tutfocus');
   screen = 'home'; mode = null; game = null; showSection('home');
@@ -1543,25 +1676,8 @@ function startCpu(level) {
    cpu：白を自動で [マス, 行き先] へ動かす
    reveal：プレイヤーにそのマスのコマを自分から公開させる
    focus：msg と一緒に書くと、文章を出している間そのマスのコマだけを明るく強調する */
-const TUT_STEPS = [
-  { msg: ['トーラスチェスははさみ将棋です。<br>コマは壁や他のコマにぶつかるまで十字に動けますが相手のコマに挟まれると公開されます。', '相手のキングを公開する。<br>もしくはそれ以外のコマをすべて公開すればあなたの勝利です。'] },
-  { msg: ['まずはコマを動かしてみましょう。'] },
-  { you: ['b5', 'b3'] },
-  { cpu: ['a1', 'a3'] },
-  { you: ['e5', 'e3'] },
-  { cpu: ['c1', 'c3'] },
-  { focus: 'b3', msg: ['自分のコマが相手のコマに挟まれてしまいました。<br>挟まれたコマは公開され、特殊な効果を持つようになります。', 'Pはパワーコマです。<br>コマを押して動くことができます。', '実際に相手のコマを押して動かしてみましょう。'] },
-  { you: ['b3', 'c3'] },
-  { msg: ['相手のコマを押して挟むことができました。<br>挟んだコマは公開します。', '今回は残念ながらキングではありませんでした。<br>まだゲームは続きそうです。'] },
-  { cpu: ['b1', 'b4'] },
-  { you: ['d5', 'e5'] },
-  { cpu: ['e1', 'e2'] },
-  { msg: ['自分の番であれば自身のコマを自分から公開することができます。', '公開すると相手に正体を知られてしまいます。<br>それでも能力を使えば、相手の意表をつく一手になるかもしれません。'] },
-  { reveal: 'e5' },
-  { msg: ['Tはトーラスコマです。<br>Tの効果はTのいる両端のマスをつなげることができます。', '一番左の列は上下がつながりました。<br>これで相手のコマを後ろから回り込んで挟んでみましょう。'] },
-  { you: ['e5', 'e1'] },
-  { msg: ['相手のキングが公開されたのであなたの勝利です。', 'パワーコマやトーラスコマを駆使してたくさん相手のコマを挟みましょう。'], end: true }
-];
+// 流れと文言は index.html の <script id="tutorial-steps"> に書いてある（読めないときはここの最低限の流れ）
+const TUT_STEPS = (() => { try { return JSON.parse(document.getElementById('tutorial-steps').textContent).steps; } catch (e) { return [{ msg: ['チュートリアルを読み込めませんでした。'] }]; } })();
 // 配置（左の e 列から順に）
 const TUT_WHITE = ['K', 'T', 'P', 'T', 'P'], TUT_BLACK = ['P', 'T', 'K', 'P', 'T'];
 let tut = null;
@@ -2425,6 +2541,37 @@ function playLastMove() {
     setTimeout(() => pcs.forEach((x) => { if (x.isConnected) { x.style.visibility = ''; if (x.animate) x.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 160 }); } }), left);
   });
 }
+/* ---------- 勝敗の表示：動く → 裏返る → 少し間を置いて、盤の上に結果を大きく出す ---------- */
+const resultUI = { key: null, at: 0, hidden: false, timer: null };
+const resultKey = () => (code || mode) + ':' + (game.round || 0) + ':' + game.moveNo;
+// 決着したが、まだ結果を見せる前（アニメーション中）か
+function resultPending() {
+  if (!game || game.status !== 'ended' || replay || isTut() || mode === 'puzzle') return false;
+  return resultUI.key !== resultKey() || performance.now() < resultUI.at;
+}
+function resultHTML() {
+  if (!game || game.status !== 'ended' || replay || isTut() || mode === 'puzzle') return '';
+  const key = resultKey();
+  const now = performance.now();
+  if (resultUI.key !== key) {
+    // 最後の移動と裏返りのアニメーションが終わる時刻 + 0.5秒
+    let end = now;
+    if (animState && animState.moveNo === game.moveNo && game.last) end = Math.max(end, animState.t0 + (animState.pre || 0) + (game.last.k || 1) * STEP_MS);
+    for (const a of revAnims.concat(revAnim ? [revAnim] : [])) end = Math.max(end, a.t0 + a.delay + REV_MS);
+    if (game.last && Array.isArray(game.last.rev) && game.last.rev.length && end === now && lastAnim !== null) end = now + REV_MS + 300; // 公開の処理がまだ届いていないとき
+    resultUI.key = key; resultUI.hidden = false; resultUI.at = end + 500;
+  }
+  if (resultUI.hidden) return '';
+  const wait = resultUI.at - now;
+  if (wait > 0) { clearTimeout(resultUI.timer); resultUI.timer = setTimeout(() => { if (game && game.status === 'ended') render(); }, wait + 20); return ''; }
+  const win = game.winner !== 'draw' && (mode === 'local' || game.winner === myColor), draw = game.winner === 'draw';
+  const big = draw ? '引き分け' : mode === 'local' ? CNAME[game.winner] + 'の勝ち' : win ? '勝利！' : '敗北';
+  const nl = nextLv();
+  return `<div class="resultov ${draw ? 'draw' : win ? 'win' : 'lose'}"><div class="resultbox">
+    <p class="rbig">${esc(big)}</p><p class="rwhy">${esc(game.reason || '')}</p>
+    <div class="rbtns">${nl ? `<button class="pri" id="golv">${CPU_LABEL[nl]}に挑戦</button>` : ''}<button class="${nl ? '' : 'pri'}" id="ov-rematch">再戦する</button><button id="ov-replay">棋譜を再生</button></div>
+    <button class="rclose" id="ov-close">盤面を見る</button></div></div>`;
+}
 function sideCard(c) {
   const n = E.revealedNonKing(game.pieces, c);
   const list = Object.values(game.pieces).filter((q) => q.o === c && q.rev).map((q) => NAME[q.t]).join('・') || 'なし';
@@ -2451,6 +2598,7 @@ function controlsCore() {
       <div class="row" style="margin-top:12px"><button class="pri" id="ready">この配置で準備完了</button></div>`}`;
   }
   if (game.status === 'ended') {
+    if (resultPending()) return '<p class="status">…</p>';
     const res = game.winner === 'draw' ? '引き分け' : (mode !== 'local' ? (game.winner === myColor ? 'あなたの勝ち' : 'あなたの負け') : CNAME[game.winner] + 'の勝ち');
     if (isTut()) return `<p class="status">チュートリアル完了！</p><p>${esc(game.reason)}</p><div class="row"><button class="pri" id="tutagain">もう一度</button><button id="replaybtn">棋譜を再生</button></div>`;
     return `<p class="status">${esc(res)}</p><p>${esc(game.reason)}</p><div class="row"><button class="pri" id="rematch">再戦する</button><button id="replaybtn">棋譜を再生</button></div><p class="note">同じ部屋のまま、配置からやり直します。</p>`;
@@ -2470,9 +2618,9 @@ function controlsCore() {
   const nm = q ? (q.rev ? NAME[q.t] : sec ? NAME[sec[sel]] : 'コマ') : '';
   return `${isTut() && tut.goal ? `<p class="tuthint">${esc(tutHint())}</p>` : ''}${undo2}
     ${!sel ? '<p class="cp-hint" style="margin:0">動かすコマをタップ → 光るマスをタップ</p>' : `
-    <div class="cp-sel"><b>${nm}</b><span class="cp-tag${q.rev ? ' on' : ''}">${q.rev ? '公開' : '未公開'}</span>${canRev ? '<button id="rev">公開する</button>' : !q.rev && revWhy ? `<span class="note" style="margin-left:auto">${esc(revWhy)}</span>` : ''}</div>
-    <p class="cp-hint">${pv ? `${selK}マス進みます` : '光るマスをタップ'}</p>
-    <div class="cp-ok"><button class="pri" id="ok" ${pv ? '' : 'disabled'}>確定</button><button id="cancel">やめる</button></div>
+    <div class="cp-sel"><b>${nm}</b><span class="cp-tag${q.rev ? ' on' : ''}">${q.rev ? '公開' : '未公開'}</span></div>
+    <p class="cp-hint">${pv ? `${selK}マス進みます` : '光るマスをタップ'}${!canRev && !q.rev && revWhy ? `<br><span class="note">${esc(revWhy)}</span>` : ''}</p>
+    <div class="cp-ok"><button id="rev" ${canRev ? '' : 'disabled'}>${q.rev ? '公開済み' : '公開する'}</button><button class="pri" id="ok" ${pv ? '' : 'disabled'}>確定</button><button id="cancel">やめる</button></div>
     <details class="cp-more" id="cpmore"${store.get('torus-arrows-open') ? ' open' : ''}><summary>矢印で選ぶ</summary><div class="row" style="gap:16px">
       <div class="pad"><span></span>${dbtn('U', '↑')}<span></span>${dbtn('L', '←')}<span></span>${dbtn('R', '→')}<span></span>${dbtn('D', '↓')}<span></span></div>
       <div class="dist"><button id="km" ${selDir && selK > 1 ? '' : 'disabled'} aria-label="距離を減らす">−</button><b>${selDir ? selK + 'マス' : '—'}</b><button id="kp" ${selDir && selK < max ? '' : 'disabled'} aria-label="距離を増やす">＋</button></div></div></details>`}`;
@@ -2492,6 +2640,7 @@ function turnInfo() {
   const role = (c) => (c === f ? '先手' : '後手') + '・' + CNAME[c];
   if (game.status === 'waiting' || game.status === 'setup') return { cls: 'wait', big: '配置中', small: mode === 'local' ? `先手は${CNAME[f]}` : `あなたは${role(v)}` };
   if (game.status === 'ended') {
+    if (resultPending()) return { cls: 'theirs', big: '…', small: '' };
     const res = game.winner === 'draw' ? '引き分け' : (mode !== 'local' ? (game.winner === myColor ? 'あなたの勝ち' : 'あなたの負け') : CNAME[game.winner] + 'の勝ち');
     if (replay) return { cls: 'end', big: '棋譜を再生中', small: res + '・両者のコマの正体を表示しています' };
     return { cls: 'end', big: res, small: game.reason || '' };
@@ -2538,6 +2687,7 @@ function renderGame() {
   // 「矢印で選ぶ」の開閉を覚えておく（描き直しても閉じない）
   if ($('cpmore')) $('cpmore').ontoggle = () => store.set('torus-arrows-open', $('cpmore').open);
   if ($('gocpu')) $('gocpu').onclick = () => startCpu('easy');
+
   const firstRender = lastAnim === null;
   if (!replay && game.moveNo !== lastAnim) {
     if (lastAnim !== null && game.last && game.last.from) {
@@ -2553,6 +2703,13 @@ function renderGame() {
   queueSandwichReveals(firstRender);
   playReveal();
   playLastMove();
+  // 結果は、動きと裏返りのアニメーションの時刻が決まったあとで重ねる
+  const rh = resultHTML();
+  if (rh) {
+    $('board').parentElement.insertAdjacentHTML('beforeend', rh);
+    const on2 = (id, f) => { const el = $(id); if (el) el.onclick = f; };
+    on2('golv', () => startCpu(nextLv())); on2('ov-rematch', rematch); on2('ov-replay', startReplay); on2('ov-close', () => { resultUI.hidden = true; render(); });
+  }
   $('board').querySelectorAll('button.cell').forEach((b) => b.onclick = () => clickCell(+b.dataset.r, +b.dataset.c));
   $('board').querySelectorAll('.gut[data-gs]').forEach((b) => b.onclick = () => clickGhost(b.dataset.gs, +b.dataset.r, +b.dataset.c));
   $('game').querySelectorAll('[data-s]').forEach((b) => b.onclick = () => setupClick(+b.dataset.s));
