@@ -272,6 +272,7 @@ button.pri:hover{background:#ffdc5e}
 .cp-more{margin-top:var(--s3);color:var(--mute);font-size:14px}
 .cp-more summary{cursor:pointer}
 .cp-more .row{margin-top:var(--s2)}
+.gwr{margin-left:12px;font-size:13px;color:var(--mute)}.gwr b{color:var(--ink)}
 </style>
 </head>
 <body>
@@ -1248,7 +1249,7 @@ function lobbyStart() {
   p.on('open', () => { lob.isHost = true; lob.state = ''; lob.rooms = {}; if (myPublic) lob.rooms[myPublic.code] = Object.assign({ at: Date.now() }, myPublic); lobbyPublish(); });
   p.on('connection', (c) => {
     lob.conns.push(c);
-    c.on('open', () => { try { c.send({ t: 'rooms', rooms: lobbyList() }); c.send({ t: 'rank', recs: rankList() }); } catch (e) {} });
+    c.on('open', () => { try { c.send({ t: 'rooms', rooms: lobbyList() }); c.send({ t: 'rank', recs: rankList() }); c.send({ t: 'cstat', list: csList() }); } catch (e) {} });
     c.on('data', lobbyHostMsg);
     c.on('close', () => { lob.conns = lob.conns.filter((x) => x !== c); });
   });
@@ -1258,10 +1259,11 @@ function lobbyJoin() {
   const p = new Peer(); lob.peer = p;
   p.on('open', () => {
     const c = p.connect(LOBBY_ID, { reliable: true }); lob.conn = c;
-    c.on('open', () => { lob.state = ''; if (myPublic) c.send({ t: 'reg', room: myPublic }); try { c.send({ t: 'recs', recs: rankList() }); } catch (e) {} refreshLobbyView(); });
+    c.on('open', () => { lob.state = ''; if (myPublic) c.send({ t: 'reg', room: myPublic }); try { c.send({ t: 'recs', recs: rankList() }); c.send({ t: 'cstats', list: csList() }); } catch (e) {} refreshLobbyView(); });
     c.on('data', (msg) => {
       if (msg && msg.t === 'rooms' && Array.isArray(msg.rooms)) { lob.list = cleanRooms(msg.rooms); refreshLobbyView(); }
       if (msg && msg.t === 'rank' && Array.isArray(msg.recs)) { mergeRecs(msg.recs.slice(0, 60)); refreshLobbyView(); }
+      if (msg && msg.t === 'cstat' && Array.isArray(msg.list)) { if (mergeCs(msg.list.slice(0, 500)) && mode === 'cpu' && game) render(); }
     });
     c.on('close', lobbyRetry);
   });
@@ -1274,6 +1276,7 @@ function lobbyHostMsg(msg) {
   if (msg.t === 'reg' && msg.room && /^[A-Z0-9]{6}$/.test(msg.room.code)) { lob.rooms[msg.room.code] = { code: msg.room.code, name: String(msg.room.name || '').slice(0, 16), at: Date.now() }; lobbyPublish(); }
   if (msg.t === 'unreg' && typeof msg.code === 'string') { delete lob.rooms[msg.code]; lobbyPublish(); }
   if (msg.t === 'recs' && Array.isArray(msg.recs)) { mergeRecs(msg.recs.slice(0, 60)); shareRank(); }
+  if (msg.t === 'cstats' && Array.isArray(msg.list)) { if (mergeCs(msg.list.slice(0, 500))) { shareCs(); if (mode === 'cpu' && game) render(); } }
 }
 function lobbyList() { const now = Date.now(); for (const k in lob.rooms) if (now - lob.rooms[k].at > 60000) delete lob.rooms[k]; return Object.values(lob.rooms).sort((a, b) => b.at - a.at).slice(0, 30); }
 function lobbyPublish() { const rooms = lobbyList(); lob.list = rooms; for (const c of lob.conns) if (c.open) { try { c.send({ t: 'rooms', rooms }); } catch (e) {} } refreshLobbyView(); }
@@ -1297,8 +1300,45 @@ function wrHTML(lv) {
 function noteCpuResult() {
   const st = cpuStats(), t = st[cpuLevel] || { w: 0, l: 0, d: 0 };
   if (game.winner === 'draw') t.d++; else if (game.winner === myColor) t.w++; else t.l++;
-  st[cpuLevel] = t; store.set('torus-cpu-stats', st);
+  st[cpuLevel] = t; store.set('torus-cpu-stats', st); store.set('torus-cpu-at', Date.now());
+  shareCs();
 }
+/* 全ユーザーのCPU戦成績（サーバーなし：連勝ランキングと同じく、ロビーで各端末の成績を見せ合って集計する） */
+const CS_LV = ['easy', 'normal', 'hard', 'abyss'];
+function myCpuEntry() {
+  const st = cpuStats(), cs = {};
+  for (const lv of CS_LV) if (st[lv]) cs[lv] = [st[lv].w | 0, st[lv].l | 0, st[lv].d | 0];
+  return { pid: myPid, cs, ct: +store.get('torus-cpu-at') || 0 };
+}
+function cleanCs(e) {
+  if (!e || !/^[a-z0-9]{8,40}$/.test(e.pid) || !e.cs || typeof e.cs !== 'object') return null;
+  const cs = {};
+  for (const lv of CS_LV) if (Array.isArray(e.cs[lv])) cs[lv] = [0, 1, 2].map((i) => Math.max(0, Math.min(100000, parseInt(e.cs[lv][i], 10) || 0)));
+  return { pid: e.pid, cs, ct: Math.min(+e.ct || 0, Date.now() + 864e5) };
+}
+function mergeCs(list) {
+  const cache = store.get('torus-cpu-all') || {}; let changed = false;
+  for (const raw of list) {
+    const e = cleanCs(raw); if (!e || !Object.keys(e.cs).length) continue;
+    const o = cache[e.pid];
+    if (!o || e.ct > (o.ct || 0)) { cache[e.pid] = { cs: e.cs, ct: e.ct }; changed = true; }
+  }
+  if (changed) store.set('torus-cpu-all', Object.fromEntries(Object.entries(cache).sort((a, b) => b[1].ct - a[1].ct).slice(0, 2000)));
+  return changed;
+}
+function csList() { mergeCs([myCpuEntry()]); return Object.entries(store.get('torus-cpu-all') || {}).sort((a, b) => b[1].ct - a[1].ct).slice(0, 400).map(([pid, v]) => ({ pid, cs: v.cs, ct: v.ct })); }
+function shareCs() {
+  const list = csList();
+  if (lob.isHost) { for (const c of lob.conns) if (c.open) { try { c.send({ t: 'cstat', list }); } catch (e) {} } }
+  else if (lob.conn && lob.conn.open) { try { lob.conn.send({ t: 'cstats', list }); } catch (e) {} }
+}
+function globalRate(lv) {
+  mergeCs([myCpuEntry()]);
+  let w = 0, n = 0;
+  for (const v of Object.values(store.get('torus-cpu-all') || {})) { const a = v.cs && v.cs[lv]; if (a) { w += a[0]; n += a[0] + a[1] + a[2]; } }
+  return { w, n };
+}
+function gwrHTML(lv) { const g = globalRate(lv); return `<span class="gwr">${g.n ? `全体の勝率 <b>${Math.round((g.w / g.n) * 100)}%</b>（${g.n}戦）` : '全体の勝率 —（まだ記録なし）'}</span>`; }
 function renderHome() {
   document.body.classList.remove('tutfocus');
   screen = 'home'; mode = null; game = null; showSection('home');
@@ -1306,7 +1346,7 @@ function renderHome() {
   $('home').innerHTML = `<div class="homegrid">
     <button class="hcard" id="go-tut"><span class="hic">✎</span><b>チュートリアル</b><span>実際に動かしながらルールを覚えよう</span></button>
     <button class="hcard" id="go-online"><span class="hic">⚔</span><b>オンライン対戦</b><span>部屋を作って友達や誰かと対戦</span></button>
-    <div class="hcard cpu"><span class="hic">♟</span><b>CPU戦</b><span>CPUと対戦。強さを選んでください</span><div class="lvrow"><button class="lvbtn" id="cpu-easy">EASY${wrHTML('easy')}</button><button class="lvbtn" id="cpu-normal">NORMAL${wrHTML('normal')}</button><button class="lvbtn" id="cpu-hard">HARD${wrHTML('hard')}</button><div class="abwrap"><button class="lvbtn abyss${abyssOpen() ? '' : ' locked'}" id="cpu-abyss" aria-disabled="${!abyssOpen()}">ABYSS${abyssOpen() ? wrHTML('abyss') : ''}</button>${abyssOpen() ? '' : '<span class="lockmsg">HARDクリアで解放</span>'}</div></div></div>
+    <div class="hcard cpu"><span class="hic">♟</span><b>CPU戦</b><span>CPUと対戦。強さを選んでください</span><div class="lvrow"><button class="lvbtn" id="cpu-easy">EASY</button><button class="lvbtn" id="cpu-normal">NORMAL</button><button class="lvbtn" id="cpu-hard">HARD</button><div class="abwrap"><button class="lvbtn abyss${abyssOpen() ? '' : ' locked'}" id="cpu-abyss" aria-disabled="${!abyssOpen()}">ABYSS</button>${abyssOpen() ? '' : '<span class="lockmsg">HARDクリアで解放</span>'}</div></div></div>
   </div>`;
   $('go-online').onclick = () => renderNameScreen();
   $('go-tut').onclick = startTutorial;
@@ -2457,7 +2497,7 @@ function actHTML() {
     <button class="pri" data-act="ok" ${pv ? '' : 'disabled'}>確定</button><button data-act="cancel">取消</button></div>`;
 }
 function renderGame() {
-  const head = mode === 'cpu' && cpuLevel === 'tut' ? 'チュートリアル' : mode === 'cpu' ? `CPU戦（${CPU_LABEL[cpuLevel]}）` : mode === 'p2p' ? `部屋 <b>${esc(code)}</b>　対戦相手：<b>${esc(oppName())}</b>　<span class="note" id="connstate">${esc(connState)}</span>` : mode === 'puzzle' ? `パズル ${levelOf(puzzles[pIndex])} ${tabList(levelOf(puzzles[pIndex])).indexOf(pIndex) + 1}　<b>${esc(P.title)}</b>` : 'この端末で対戦中';
+  const head = mode === 'cpu' && cpuLevel === 'tut' ? 'チュートリアル' : mode === 'cpu' ? `CPU戦（${CPU_LABEL[cpuLevel]}）${gwrHTML(cpuLevel)}` : mode === 'p2p' ? `部屋 <b>${esc(code)}</b>　対戦相手：<b>${esc(oppName())}</b>　<span class="note" id="connstate">${esc(connState)}</span>` : mode === 'puzzle' ? `パズル ${levelOf(puzzles[pIndex])} ${tabList(levelOf(puzzles[pIndex])).indexOf(pIndex) + 1}　<b>${esc(P.title)}</b>` : 'この端末で対戦中';
   if (!game) { $('game').innerHTML = `<div class="row" style="justify-content:space-between;margin-bottom:12px"><span>${head}</span><span class="row" style="gap:8px;flex-wrap:nowrap"><button class="infobtn" id="infobtn" aria-label="遊び方を見る" title="遊び方">i</button><button id="leave">ロビーへ</button></span></div><div class="card"><p class="status">部屋に接続しています…</p><p class="note" id="flash"></p></div>`; $('leave').onclick = leave; $('infobtn').onclick = openIntro; return; }
   const ti = turnInfo();
   const log = game.log || [];
