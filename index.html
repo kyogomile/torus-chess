@@ -1478,7 +1478,7 @@ function showPuzzleList() {
 const nextInTab = () => { const l = tabList(levelOf(puzzles[pIndex])), k = l.indexOf(pIndex); return k >= 0 && k + 1 < l.length ? l[k + 1] : -1; };
 function startPuzzle(i, answer) {
   pIndex = i; P = parsePuzzle(puzzles[i]);
-  mode = 'puzzle'; myColor = P.player; replay = null; sel = null; selDir = null; selK = 1; lastAnim = null; animState = null; pendRev = []; revAnim = null;
+  mode = 'puzzle'; myColor = P.player; replay = null; sel = null; selDir = null; selK = 1; lastAnim = null; animState = null; pendRev = []; revAnim = null; revAnims = [];
   mySecret = {}; for (const id in P.types) if (P.pieces[id].o === P.player) mySecret[id] = P.types[id];
   game = { status: 'playing', pieces: JSON.parse(JSON.stringify(P.pieces)), turn: P.player, first: P.player, ready: { w: true, b: true },
     pending: [], log: ['問題：' + P.title], hist: [], reps: {}, moveNo: 0, last: null, answer: !!answer };
@@ -1530,7 +1530,7 @@ function randomArrangement(c) {
 function startCpu(level) {
   cpuHistory = new Map(); cpuSeenMove = -1; cpuObs = {}; pendRev = [];
   mode = 'cpu'; cpuLevel = level; myColor = 'b'; cpuColor = 'w'; cpuSecret = randomArrangement(cpuColor); cpuBusy = false;
-  mySecret = null; code = null; replay = null; sel = null; selDir = null; selK = 1; setupPick = null; lastAnim = null; animState = null; pendRev = []; revAnim = null; myRound = null;
+  mySecret = null; code = null; replay = null; sel = null; selDir = null; selK = 1; setupPick = null; lastAnim = null; animState = null; pendRev = []; revAnim = null; revAnims = []; myRound = null;
   setupOrder = ['P', 'T', 'K', 'T', 'P'];
   game = { status: 'setup', ready: { w: true, b: false }, pieces: E.initialPieces(), turn: 'b', first: 'b', pending: [], winner: null, reason: '',
     reps: {}, last: null, moveNo: 0, log: ['CPU戦（' + CPU_LABEL[level] + '）'], hist: [], round: 0 };
@@ -1742,6 +1742,7 @@ function cpuOpening() {
 function scheduleCpu() {
   if (cpuBusy || cpuLevel === 'tut') return;
   cpuBusy = true;
+  const t0 = Date.now();
   setTimeout(async () => {
     try {
       if (mode !== 'cpu' || !game || game.status !== 'playing' || game.turn !== cpuColor) return;
@@ -1750,6 +1751,8 @@ function scheduleCpu() {
       else if (cpuLevel === 'hard' || cpuLevel === 'abyss') { const pl = await hardThink(); o = pl && { rid: pl.reveal, mv: { id: pl.id, d: pl.d, k: pl.k } }; }
       else o = cpuChoose();
       if (!o || mode !== 'cpu' || !game || game.turn !== cpuColor) return;
+      const wait = 1000 - (Date.now() - t0); if (wait > 0) await new Promise((r) => setTimeout(r, wait));
+      if (mode !== 'cpu' || !game || game.turn !== cpuColor) return;
       if (o.rid) {
         const id = o.rid, t = cpuSecret[id], txt = CNAME[cpuColor] + 'が' + t + '（' + sq(game.pieces[id].r, game.pieces[id].c) + '）を自分から公開';
         deepMerge(game, { pieces: { [id]: { rev: true, t } }, log: addLog(txt), hist: (game.hist || []).concat({ e: 'self', c: cpuColor, id, text: txt }) });
@@ -2178,14 +2181,18 @@ function undoReveal() {
 const REV_MS = 520;
 let revAnim = null;
 function playReveal() {
-  if (!revAnim) return;
-  const el0 = performance.now() - revAnim.t0;
-  if (el0 > revAnim.delay + REV_MS + 50) { revAnim = null; return; }
-  for (const id of revAnim.ids) {
+  if (revAnim && !playRevOne(revAnim)) revAnim = null;
+  revAnims = revAnims.filter(playRevOne);
+}
+// 1つの公開アニメーション。終わっていたら false
+function playRevOne(a) {
+  const el0 = performance.now() - a.t0;
+  if (el0 > a.delay + REV_MS + 50) return false;
+  for (const id of a.ids) {
     const el = document.querySelector(`#board .pc[data-id="${id}"]`);
     if (!el || !el.animate) continue;
-    // 裏返る前半は未公開の見た目のまま。真横を向いた瞬間に公開の見た目へ切り替える
-    const mid = revAnim.delay + REV_MS * 0.45 - el0;
+    // 裏返る前半（と、移動が終わるまで）は未公開の見た目のまま。真横を向いた瞬間に公開の見た目へ切り替える
+    const mid = a.delay + REV_MS * 0.45 - el0;
     if (mid > 0 && el.classList.contains('live')) {
       const pre = game.pieces[id] && game.pieces[id].o === viewer() ? 'dim' : 'hid';
       el.classList.replace('live', pre);
@@ -2195,9 +2202,23 @@ function playReveal() {
       { transform: 'perspective(240px) rotateY(0deg)', filter: 'brightness(1)' },
       { transform: 'perspective(240px) rotateY(90deg)', filter: 'brightness(1.25)', offset: 0.45 },
       { transform: 'perspective(240px) rotateY(0deg)', filter: 'brightness(1)' }
-    ], { duration: REV_MS, delay: revAnim.delay, easing: 'ease-in-out', composite: 'add' });
-    an.currentTime = Math.min(el0, revAnim.delay + REV_MS);
+    ], { duration: REV_MS, delay: a.delay, easing: 'ease-in-out', composite: 'add' });
+    an.currentTime = Math.min(el0, a.delay + REV_MS);
   }
+  return true;
+}
+// 挟まれて公開されたコマは、移動のアニメーションが終わってから裏返す
+let revAnims = [], revSeen = { moveNo: -1, ids: new Set() };
+function queueSandwichReveals(first) {
+  const L = game && game.last;
+  if (replay || !L || !Array.isArray(L.rev) || !L.rev.length) return;
+  if (revSeen.moveNo !== game.moveNo) revSeen = { moveNo: game.moveNo, ids: new Set(first ? L.rev : []) };
+  const fresh = L.rev.filter((id) => game.pieces[id] && game.pieces[id].rev && !revSeen.ids.has(id));
+  if (!fresh.length) return;
+  fresh.forEach((id) => revSeen.ids.add(id));
+  const now = performance.now();
+  const end = animState && animState.moveNo === game.moveNo ? animState.t0 + (animState.pre || 0) + (L.k || 1) * STEP_MS : now;
+  revAnims.push({ ids: fresh, t0: now, delay: Math.max(0, end - now) + 60 });
 }
 function setupClick(i) {
   if (setupPick === null) setupPick = i;
@@ -2517,6 +2538,7 @@ function renderGame() {
   // 「矢印で選ぶ」の開閉を覚えておく（描き直しても閉じない）
   if ($('cpmore')) $('cpmore').ontoggle = () => store.set('torus-arrows-open', $('cpmore').open);
   if ($('gocpu')) $('gocpu').onclick = () => startCpu('easy');
+  const firstRender = lastAnim === null;
   if (!replay && game.moveNo !== lastAnim) {
     if (lastAnim !== null && game.last && game.last.from) {
       const L = game.last, other = L.self && L.self.length && E.other(game.turn) !== viewer();
@@ -2528,6 +2550,7 @@ function renderGame() {
   document.body.classList.toggle('tutfocus', tutFocus());
   const cta = tutCta();
   if (cta) [$(cta), document.querySelector(`.act [data-act="${cta}"]`)].forEach((b) => b && b.classList.add('tutcta'));
+  queueSandwichReveals(firstRender);
   playReveal();
   playLastMove();
   $('board').querySelectorAll('button.cell').forEach((b) => b.onclick = () => clickCell(+b.dataset.r, +b.dataset.c));
