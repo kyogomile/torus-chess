@@ -2452,7 +2452,7 @@ function controlsCore() {
     <div class="cp-sel"><b>${nm}</b><span class="cp-tag${q.rev ? ' on' : ''}">${q.rev ? '公開' : '未公開'}</span>${canRev ? '<button id="rev">公開する</button>' : !q.rev && revWhy ? `<span class="note" style="margin-left:auto">${esc(revWhy)}</span>` : ''}</div>
     <p class="cp-hint">${pv ? `${selK}マス進みます` : '光るマスをタップ'}</p>
     <div class="cp-ok"><button class="pri" id="ok" ${pv ? '' : 'disabled'}>確定</button><button id="cancel">やめる</button></div>
-    <details class="cp-more"><summary>矢印で選ぶ</summary><div class="row" style="gap:16px">
+    <details class="cp-more" id="cpmore"${store.get('torus-arrows-open') ? ' open' : ''}><summary>矢印で選ぶ</summary><div class="row" style="gap:16px">
       <div class="pad"><span></span>${dbtn('U', '↑')}<span></span>${dbtn('L', '←')}<span></span>${dbtn('R', '→')}<span></span>${dbtn('D', '↓')}<span></span></div>
       <div class="dist"><button id="km" ${selDir && selK > 1 ? '' : 'disabled'} aria-label="距離を減らす">−</button><b>${selDir ? selK + 'マス' : '—'}</b><button id="kp" ${selDir && selK < max ? '' : 'disabled'} aria-label="距離を増やす">＋</button></div></div></details>`}`;
 }
@@ -2514,6 +2514,8 @@ function renderGame() {
   </div>`;
   $('leave').onclick = leave;
   $('infobtn').onclick = openIntro;
+  // 「矢印で選ぶ」の開閉を覚えておく（描き直しても閉じない）
+  if ($('cpmore')) $('cpmore').ontoggle = () => store.set('torus-arrows-open', $('cpmore').open);
   if ($('gocpu')) $('gocpu').onclick = () => startCpu('easy');
   if (!replay && game.moveNo !== lastAnim) {
     if (lastAnim !== null && game.last && game.last.from) {
