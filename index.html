@@ -290,6 +290,7 @@ button.pri:hover{background:#ffdc5e}
 .author b{color:var(--ink);font-weight:700}.author:hover{border-color:var(--mute)}.author[hidden]{display:none}
 .xshare{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:52px;padding:0 26px;border-radius:12px;background:#000;color:#fff;font-weight:800;font-size:17px;text-decoration:none;border:1px solid #444;box-shadow:0 0 0 3px rgba(255,210,63,.6);margin-top:4px}
 .xshare:hover{background:#1a1a1a}
+.hcard{position:relative}.newdot{position:absolute;top:14px;right:14px;width:14px;height:14px;border-radius:50%;background:#e5484d;box-shadow:0 0 0 3px var(--panel),0 0 10px rgba(229,72,77,.6)}
 </style>
 </head>
 <body>
@@ -1482,7 +1483,7 @@ function renderHome() {
   screen = 'home'; mode = null; game = null; showSection('home');
   const cleared = Object.keys(store.get('torus-puzzle-clear') || {}).length;
   $('home').innerHTML = `<div class="homegrid">
-    <button class="hcard" id="go-tut"><span class="hic">✎</span><b>チュートリアル</b><span>実際に動かしながらルールを覚えよう</span></button>
+    <button class="hcard" id="go-tut">${store.get('torus-tut-opened') ? '' : '<span class="newdot" aria-label="未読"></span>'}<span class="hic">✎</span><b>チュートリアル</b><span>実際に動かしながらルールを覚えよう</span></button>
     <button class="hcard" id="go-online"><span class="hic">⚔</span><b>オンライン対戦</b><span>部屋を作って友達や誰かと対戦</span></button>
     <div class="hcard cpu"><span class="hic">♟</span><b>CPU戦</b><span>CPUと対戦。強さを選んでください</span><div class="lvrow"><button class="lvbtn" id="cpu-easy">EASY</button><button class="lvbtn" id="cpu-normal">NORMAL</button><button class="lvbtn" id="cpu-hard">HARD</button><div class="abwrap"><button class="lvbtn abyss${abyssOpen() ? '' : ' locked'}" id="cpu-abyss" aria-disabled="${!abyssOpen()}">ABYSS</button>${abyssOpen() ? '' : '<span class="lockmsg">HARDクリアで解放</span>'}</div></div></div>
   </div>`;
@@ -1694,6 +1695,7 @@ function tutMoveFor(at, to) {
   return E.legalMoves(game.pieces, game.pieces[id].o).filter((m) => m.id === id && m.pos[id][0] === r && m.pos[id][1] === c).sort((a, b) => a.k - b.k)[0] || null;
 }
 function startTutorial() {
+  store.set('torus-tut-opened', true);
   cpuHistory = new Map(); cpuSeenMove = -1; cpuObs = {}; pendRev = [];
   mode = 'cpu'; cpuLevel = 'tut'; myColor = 'b'; cpuColor = 'w'; cpuBusy = false;
   cpuSecret = {}; mySecret = {}; TUT_WHITE.forEach((t, i) => cpuSecret['w' + i] = t); TUT_BLACK.forEach((t, i) => mySecret['b' + i] = t);
