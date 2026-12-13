@@ -286,10 +286,15 @@ button.pri:hover{background:#ffdc5e}
 @keyframes rfade{from{opacity:0}to{opacity:1}}
 @keyframes rpop{from{transform:scale(.8);opacity:0}to{transform:none;opacity:1}}
 @media(prefers-reduced-motion:reduce){.resultov,.resultbox{animation:none}}
+.author{position:absolute;top:clamp(16px,2.6vw,34px);right:max(4vw,16px);display:inline-flex;align-items:center;gap:0;padding:6px 12px;border-radius:99px;background:var(--panel);color:var(--mute);font-size:13px;text-decoration:none;border:1px solid var(--line)}
+.author b{color:var(--ink);font-weight:700}.author:hover{border-color:var(--mute)}.author[hidden]{display:none}
+.xshare{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:52px;padding:0 26px;border-radius:12px;background:#000;color:#fff;font-weight:800;font-size:17px;text-decoration:none;border:1px solid #444;box-shadow:0 0 0 3px rgba(255,210,63,.6);margin-top:4px}
+.xshare:hover{background:#1a1a1a}
 </style>
 </head>
 <body>
-<header class="band wrap">
+<header class="band wrap" style="position:relative">
+  <a class="author" id="author" href="https://x.com/KY0_5" target="_blank" rel="noopener" aria-label="作者のXのプロフィール">作者：<b>@KY0_5</b></a>
   <p class="kicker">トーラスチェス</p>
   <h1 class="logo">TORUS CHESS</h1>
 </header>
@@ -1418,7 +1423,7 @@ setInterval(() => { if (myPublic) setPublicRoom(myPublic); else if (lob.isHost) 
 
 /* ---------- 画面の切り替え（ホーム／ロビー／パズル一覧） ---------- */
 let screen = 'home';
-function showSection(id) { for (const s of ['home', 'plist', 'lobby', 'game']) { const el = $(s); if (el) el.hidden = s !== id; } document.body.classList.toggle('abyss-bg', id === 'game' && mode === 'cpu' && cpuLevel === 'abyss'); if (id === 'game' && $('intro').hidden && !store.get('torus-intro-seen') && !(mode === 'cpu' && cpuLevel === 'tut')) openIntro(); }
+function showSection(id) { for (const s of ['home', 'plist', 'lobby', 'game']) { const el = $(s); if (el) el.hidden = s !== id; } document.body.classList.toggle('abyss-bg', id === 'game' && mode === 'cpu' && cpuLevel === 'abyss'); { const a = $('author'); if (a) a.hidden = id !== 'home'; } if (id === 'game' && $('intro').hidden && !store.get('torus-intro-seen') && !(mode === 'cpu' && cpuLevel === 'tut')) openIntro(); }
 // CPU戦の成績（この端末に保存）
 const cpuStats = () => store.get('torus-cpu-stats') || {};
 function wrHTML(lv) {
@@ -1471,7 +1476,7 @@ function globalRate(lv) {
   for (const v of Object.values(store.get('torus-cpu-all') || {})) { const a = v.cs && v.cs[lv]; if (a) { w += a[0]; n += a[0] + a[1] + a[2]; } }
   return { w, n };
 }
-function gwrHTML(lv) { const g = globalRate(lv); return `<span class="gwr">${g.n ? `全体の勝率 <b>${Math.round((g.w / g.n) * 100)}%</b>` : '全体の勝率 —'}</span>`; }
+function gwrHTML(lv) { const g = globalRate(lv); return `<span class="gwr">${g.n ? `ユーザー勝率 <b>${Math.round((g.w / g.n) * 100)}%</b>` : 'ユーザー勝率 —'}</span>`; }
 function renderHome() {
   document.body.classList.remove('tutfocus');
   screen = 'home'; mode = null; game = null; showSection('home');
@@ -2543,6 +2548,10 @@ function playLastMove() {
 }
 /* ---------- 勝敗の表示：動く → 裏返る → 少し間を置いて、盤の上に結果を大きく出す ---------- */
 const resultUI = { key: null, at: 0, hidden: false, timer: null };
+// ABYSSに勝ったときのXへの投稿（文面はここで変えられる）
+const SHARE_TEXT = 'TORUS CHESSの最高難易度『ABYSS』をクリアしました';
+const SHARE_URL = 'https://kyogomile.github.io/torus-chess/';
+const shareLink = () => 'https://x.com/intent/tweet?text=' + encodeURIComponent(SHARE_TEXT) + '&url=' + encodeURIComponent(SHARE_URL);
 const resultKey = () => (code || mode) + ':' + (game.round || 0) + ':' + game.moveNo;
 // 決着したが、まだ結果を見せる前（アニメーション中）か
 function resultPending() {
@@ -2569,6 +2578,7 @@ function resultHTML() {
   const nl = nextLv();
   return `<div class="resultov ${draw ? 'draw' : win ? 'win' : 'lose'}"><div class="resultbox">
     <p class="rbig">${esc(big)}</p><p class="rwhy">${esc(game.reason || '')}</p>
+    ${mode === 'cpu' && cpuLevel === 'abyss' && win ? `<a class="xshare" href="${shareLink()}" target="_blank" rel="noopener">𝕏 でポストする</a>` : ''}
     <div class="rbtns">${nl ? `<button class="pri" id="golv">${CPU_LABEL[nl]}に挑戦</button>` : ''}<button class="${nl ? '' : 'pri'}" id="ov-rematch">再戦する</button><button id="ov-replay">棋譜を再生</button></div>
     <button class="rclose" id="ov-close">盤面を見る</button></div></div>`;
 }
