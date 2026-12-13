@@ -1783,6 +1783,12 @@ function cpuChoose() {
     }
   }
   if (!options.length) return null;
+  // 挟める手があっても、一定の確率で見逃す（EASY 50%・NORMAL 30%）。挟む手しかないときはそのまま
+  const MISS = { easy: 0.5, normal: 0.3 };
+  if (Math.random() < (MISS[cpuLevel] || 0)) {
+    const quiet = options.filter((o) => !E.resolveMove(o.pcs, o.mv, me).reveal.length);
+    if (quiet.length) options.splice(0, options.length, ...quiet);
+  }
   const hidden = Object.values(P0).filter((q) => q.o === op && !q.rev).length || 1;
   const oppRev = E.revealedNonKing(P0, op);
   let best = null, bestScore = -Infinity;
