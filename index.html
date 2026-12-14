@@ -286,16 +286,15 @@ button.pri:hover{background:#ffdc5e}
 @keyframes rfade{from{opacity:0}to{opacity:1}}
 @keyframes rpop{from{transform:scale(.8);opacity:0}to{transform:none;opacity:1}}
 @media(prefers-reduced-motion:reduce){.resultov,.resultbox{animation:none}}
-.author{position:absolute;top:clamp(16px,2.6vw,34px);right:max(4vw,16px);display:inline-flex;align-items:center;gap:0;padding:6px 12px;border-radius:99px;background:var(--panel);color:var(--mute);font-size:13px;text-decoration:none;border:1px solid var(--line)}
-.author b{color:var(--ink);font-weight:700}.author:hover{border-color:var(--mute)}.author[hidden]{display:none}
 .xshare{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:52px;padding:0 26px;border-radius:12px;background:#000;color:#fff;font-weight:800;font-size:17px;text-decoration:none;border:1px solid #444;box-shadow:0 0 0 3px rgba(255,210,63,.6);margin-top:4px}
 .xshare:hover{background:#1a1a1a}
 .hcard{position:relative}.newdot{position:absolute;top:14px;right:14px;width:14px;height:14px;border-radius:50%;background:#e5484d;box-shadow:0 0 0 3px var(--panel),0 0 10px rgba(229,72,77,.6)}
+/* スマホでダブルタップしてもズームしないようにする（ピンチでの拡大はそのまま） */
+html,body,button,a,.cell,#board,#board *{touch-action:manipulation}
 </style>
 </head>
 <body>
 <header class="band wrap" style="position:relative">
-  <a class="author" id="author" href="https://x.com/KY0_5" target="_blank" rel="noopener" aria-label="作者のXのプロフィール">作者：<b>@KY0_5</b></a>
   <p class="kicker">トーラスチェス</p>
   <h1 class="logo">TORUS CHESS</h1>
 </header>
@@ -333,7 +332,7 @@ button.pri:hover{background:#ffdc5e}
     </div>
 
     <h3 class="rh">挟み込み <span>黒が白を挟む例</span></h3>
-    <p class="sub2 okc">公開されるとき</p><div class="cases"><figure class="ok"><div class="g" style="grid-template-columns:repeat(5,26px)"><i class="lt"><b class="b"></b></i><i class="dk"><b class="w rv">P</b></i><i class="lt"><b class="w rv">T</b></i><i class="dk"><b class="b mvin" style="--dx:1;--dy:0"></b></i><i class="lt"></i></div><figcaption><b>公開</b>縦横の一直線で挟む。並んだ分はまとめて公開</figcaption></figure><figure class="ok"><div class="g" style="grid-template-columns:14px repeat(4,26px) 14px"><i class="gh l"><span class="dk"><b class="b lv">T</b></span></i><i class="lt"><b class="w rv">P</b></i><i class="dk"><b class="b mvin" style="--dx:1;--dy:0"></b></i><i class="lt"></i><i class="dk"><b class="b lv">T</b></i><i class="gh r"><span class="lt"><b class="w">P</b></span></i></div><figcaption><b>公開</b>トーラス列は端をまたいで挟める。黒のTがいる行は両端がつながり、左端の白は右端の黒Tとも隣り合う</figcaption></figure><figure class="ok"><div class="g" style="grid-template-columns:repeat(5,26px)"><i class="lt"></i><i class="dk"><b class="b mvin lv" style="--dx:-1;--dy:0">P</b></i><i class="lt"><b class="b mvin" style="--dx:-1;--dy:0"></b></i><i class="dk"><b class="w mvin rv" style="--dx:-1;--dy:0">K</b></i><i class="lt"><b class="b mvin" style="--dx:-1;--dy:0"></b></i></div><figcaption><b>公開</b>挟まれていた白が黒のパワーに押されて動き、動いた後も挟まれている</figcaption></figure></div><p class="sub2 ngc">公開されないとき</p><div class="cases"><figure class="ng"><div class="g" style="grid-template-columns:repeat(2,26px)"><i class="lt"><b class="w"></b></i><i class="dk"><b class="b"></b></i><i class="dk"><b class="b mvin" style="--dx:1;--dy:0"></b></i><i class="lt"></i></div><figcaption><b>公開しない</b>斜め・角のL字は挟んだことにならない</figcaption></figure><figure class="ng"><div class="g" style="grid-template-columns:repeat(3,26px)"><i class="lt"><b class="b"></b></i><i class="dk"><b class="w mvin" style="--dx:0;--dy:1"></b></i><i class="lt"><b class="b"></b></i><i class="dk"></i><i class="lt"></i><i class="dk"></i></div><figcaption><b>公開しない</b>白が自分から間に入った（自分の手番で自分のコマが挟まれる形になっても公開しない）</figcaption></figure><figure class="ng"><div class="g" style="grid-template-columns:repeat(3,26px)"><i class="lt"><b class="b"></b></i><i class="dk"><b class="w"></b></i><i class="lt"><b class="b"></b></i><i class="dk"><b class="b mvin" style="--dx:2;--dy:0"></b></i><i class="lt"></i><i class="dk"></i></div><figcaption><b>公開しない</b>前から挟まれていて、今回は動いていない</figcaption></figure><figure class="ng"><div class="g" style="grid-template-columns:14px repeat(4,26px) 14px"><i class="gh l"><span class="dk"><b class="b gin"></b></span></i><i class="lt"><b class="w lv">T</b></i><i class="dk"><b class="w"></b></i><i class="lt"><b class="w"></b></i><i class="dk"><b class="b mvin" style="--dx:0;--dy:1"></b></i><i class="gh r"><span class="lt"><b class="w lv">T</b></span></i><i class="gx"></i><i class="dk"></i><i class="lt"></i><i class="dk"></i><i class="lt"></i><i class="gx"></i></div><figcaption><b>公開しない</b>白のTがいるので行の両端がつながっている。黒1つが輪の両側から白を挟む形は無効で、別々の2つのコマが必要</figcaption></figure></div>
+    <p class="sub2 okc">公開されるとき</p><div class="cases"><figure class="ok"><div class="g" style="grid-template-columns:repeat(5,26px)"><i class="lt"><b class="b"></b></i><i class="dk"><b class="w rv">P</b></i><i class="lt"><b class="w rv">T</b></i><i class="dk"><b class="b mvin" style="--dx:1;--dy:0"></b></i><i class="lt"></i></div><figcaption><b>公開</b>縦横の一直線で挟む。並んだ分はまとめて公開</figcaption></figure><figure class="ok"><div class="g" style="grid-template-columns:14px repeat(4,26px) 14px"><i class="gh l"><span class="dk"><b class="b lv">T</b></span></i><i class="lt"><b class="w rv">P</b></i><i class="dk"><b class="b mvin" style="--dx:1;--dy:0"></b></i><i class="lt"></i><i class="dk"><b class="b lv">T</b></i><i class="gh r"><span class="lt"><b class="w">P</b></span></i></div><figcaption><b>公開</b>トーラス列は端をまたいで挟める。黒のTがいる行は両端がつながり、左端の白は右端の黒Tとも隣り合う</figcaption></figure><figure class="ok"><div class="g" style="grid-template-columns:repeat(5,26px)"><i class="lt"></i><i class="dk"><b class="b mvin lv" style="--dx:-1;--dy:0">P</b></i><i class="lt"><b class="b mvin" style="--dx:-1;--dy:0"></b></i><i class="dk"><b class="w mvin rv" style="--dx:-1;--dy:0">K</b></i><i class="lt"><b class="b mvin" style="--dx:-1;--dy:0"></b></i></div><figcaption><b>公開</b>挟まれていた白が黒のパワーに押されて動き、動いた後も挟まれている</figcaption></figure><figure class="ok"><div class="g" style="grid-template-columns:repeat(3,26px)"><i class="lt"></i><i class="dk"></i><i class="lt"></i><i class="dk"><b class="b mvin lv" style="--dx:0;--dy:-1">P</b></i><i class="lt"><b class="w rv">T</b></i><i class="dk"><b class="b"></b></i><i class="lt"><b class="b mvin" style="--dx:0;--dy:-1"></b></i><i class="dk"></i><i class="lt"></i></div><figcaption><b>公開</b>前から挟まれていても、挟んでいる黒がこの手で動いたら公開（パワーが押し出して入れ替わった場合も）</figcaption></figure></div><p class="sub2 ngc">公開されないとき</p><div class="cases"><figure class="ng"><div class="g" style="grid-template-columns:repeat(2,26px)"><i class="lt"><b class="w"></b></i><i class="dk"><b class="b"></b></i><i class="dk"><b class="b mvin" style="--dx:1;--dy:0"></b></i><i class="lt"></i></div><figcaption><b>公開しない</b>斜め・角のL字は挟んだことにならない</figcaption></figure><figure class="ng"><div class="g" style="grid-template-columns:repeat(3,26px)"><i class="lt"><b class="b"></b></i><i class="dk"><b class="w mvin" style="--dx:0;--dy:1"></b></i><i class="lt"><b class="b"></b></i><i class="dk"></i><i class="lt"></i><i class="dk"></i></div><figcaption><b>公開しない</b>白が自分から間に入った（自分の手番で自分のコマが挟まれる形になっても公開しない）</figcaption></figure><figure class="ng"><div class="g" style="grid-template-columns:repeat(3,26px)"><i class="lt"><b class="b"></b></i><i class="dk"><b class="w"></b></i><i class="lt"><b class="b"></b></i><i class="dk"><b class="b mvin" style="--dx:2;--dy:0"></b></i><i class="lt"></i><i class="dk"></i></div><figcaption><b>公開しない</b>前から挟まれていて、今回は白も、挟んでいる黒も動いていない</figcaption></figure><figure class="ng"><div class="g" style="grid-template-columns:14px repeat(4,26px) 14px"><i class="gh l"><span class="dk"><b class="b gin"></b></span></i><i class="lt"><b class="w lv">T</b></i><i class="dk"><b class="w"></b></i><i class="lt"><b class="w"></b></i><i class="dk"><b class="b mvin" style="--dx:0;--dy:1"></b></i><i class="gh r"><span class="lt"><b class="w lv">T</b></span></i><i class="gx"></i><i class="dk"></i><i class="lt"></i><i class="dk"></i><i class="lt"></i><i class="gx"></i></div><figcaption><b>公開しない</b>白のTがいるので行の両端がつながっている。黒1つが輪の両側から白を挟む形は無効で、別々の2つのコマが必要</figcaption></figure></div>
 
   </details>
 </section>
@@ -541,7 +540,9 @@ button.pri:hover{background:#ffdc5e}
   const lineWraps = (tl, q, d) => (d === 'L' || d === 'R') ? tl.rows.has(q.r) : tl.cols.has(q.c);
 
   // 1つのコマの、1方向の合法手（距離k=1,2,...）を返す。各手は動いたコマの新座標 pos を持つ。
-  function movesInDir(pieces, id, d) {
+  // ext を指定すると、トーラスで一周したあとも ext マスまで続ける。一周して元のマスに戻る手
+  // （noop: true。パスのように使える）も、動いたコマとして扱う。合法手の一覧（legalMoves）には使わない
+  function movesInDir(pieces, id, d, ext) {
     const q = pieces[id];
     const tl = torusLines(pieces);
     const wrap = lineWraps(tl, q, d);
@@ -549,21 +550,22 @@ button.pri:hover{background:#ffdc5e}
     const isPower = q.rev && q.t === 'P';
     if (!isPower) {
       let r = q.r, c = q.c, g = grid(pieces);
-      for (let k = 1; k <= N; k++) {
+      for (let k = 1; k <= (ext || N); k++) {
         const n = step(r, c, d, wrap);
         if (!n) break;
-        if (n[0] === q.r && n[1] === q.c) break; // 一周して元の位置に戻る
-        if (g[n[0]][n[1]]) break;
+        const home = n[0] === q.r && n[1] === q.c;
+        if (home && !ext) break; // 一周して元の位置に戻る
+        if (!home && g[n[0]][n[1]]) break;
         r = n[0]; c = n[1];
-        out.push({ id, d, k, pos: { [id]: [r, c] } });
+        out.push(home ? { id, d, k, pos: { [id]: [r, c] }, noop: true } : { id, d, k, pos: { [id]: [r, c] } });
       }
       return out;
     }
     // パワー：進行方向のコマの列を押す
     let pos = {};
     for (const k in pieces) pos[k] = [pieces[k].r, pieces[k].c];
-    const seen = new Set([lineKey(pos, q, d)]);
-    for (let k = 1; k <= N * N; k++) {
+    const seen = new Set([lineKey(pos, q, d)]), touched = new Set([id]);
+    for (let k = 1; k <= Math.max(N * N, ext || 0); k++) {
       const g = Array.from({ length: N }, () => Array(N).fill(null));
       for (const k2 in pos) g[pos[k2][0]][pos[k2][1]] = k2;
       const chain = [id];
@@ -579,15 +581,18 @@ button.pri:hover{background:#ffdc5e}
       }
       if (blocked) break;
       const np = Object.assign({}, pos);
-      for (const m of chain) np[m] = step(pos[m][0], pos[m][1], d, wrap);
+      for (const m of chain) { np[m] = step(pos[m][0], pos[m][1], d, wrap); touched.add(m); }
       pos = np;
       const key = lineKey(pos, q, d);
-      if (seen.has(key)) break;
+      const rep = seen.has(key);
+      if (rep && (!ext || k > ext)) break;
       seen.add(key);
       const moved = {};
       for (const m in pos) if (pos[m][0] !== pieces[m].r || pos[m][1] !== pieces[m].c) moved[m] = pos[m];
+      const noop = !Object.keys(moved).length;
       moved[id] = pos[id]; // 一周して元のマスに戻った場合も、動かしたコマとして扱う
-      out.push({ id, d, k, pos: moved });
+      if (rep) for (const m of touched) moved[m] = pos[m]; // 一周した先の手では、押されて回ってきたコマも動いたコマ
+      out.push(noop && rep ? { id, d, k, pos: moved, noop: true } : { id, d, k, pos: moved });
     }
     return out;
   }
@@ -619,8 +624,11 @@ button.pri:hover{background:#ffdc5e}
   }
 
   // mover の色のコマに挟まれている相手コマ（公開済み含む）の id 集合
-  function sandwiched(pieces, mover) {
-    const g = grid(pieces), tl = torusLines(pieces), out = new Set();
+  function sandwiched(pieces, mover) { return new Set(sandwichedBy(pieces, mover).keys()); }
+  // 挟まれている相手コマ id → その挟みの両端のコマ id
+  function sandwichedBy(pieces, mover) {
+    const g = grid(pieces), tl = torusLines(pieces), out = new Map();
+    const put = (run, a, b) => run.forEach((x) => { const s = out.get(x) || new Set(); s.add(a); s.add(b); out.set(x, s); });
     const owner = (id) => (id ? pieces[id].o : null);
     const scan = (cells, circ) => {
       const os = cells.map(owner), O = other(mover);
@@ -631,7 +639,7 @@ button.pri:hover{background:#ffdc5e}
           let j = i; const run = [];
           while (os[j] === O) { run.push(cells[j]); j = (j + 1) % N; }
           // 挟むには別々の2つのコマが必要（1つのコマが輪の両側から挟む形は無効）
-          if ((i - 1 + N) % N !== j && os[(i - 1 + N) % N] === mover && os[j] === mover) run.forEach((x) => out.add(x));
+          if ((i - 1 + N) % N !== j && os[(i - 1 + N) % N] === mover && os[j] === mover) put(run, cells[(i - 1 + N) % N], cells[j]);
         }
       } else {
         let i = 0;
@@ -639,7 +647,7 @@ button.pri:hover{background:#ffdc5e}
           if (os[i] !== O) { i++; continue; }
           let j = i; const run = [];
           while (j < N && os[j] === O) { run.push(cells[j]); j++; }
-          if (i - 1 >= 0 && j < N && os[i - 1] === mover && os[j] === mover) run.forEach((x) => out.add(x));
+          if (i - 1 >= 0 && j < N && os[i - 1] === mover && os[j] === mover) put(run, cells[i - 1], cells[j]);
           i = j;
         }
       }
@@ -653,10 +661,11 @@ button.pri:hover{background:#ffdc5e}
   function resolveMove(pieces, mv, mover) {
     const before = sandwiched(pieces, mover);
     const np = applyMove(pieces, mv);
-    const after = sandwiched(np, mover);
-    // 新しく挟まれたコマに加え、挟まれた状態で動かされ（押され）、動いた後も挟まれている相手コマも公開する
+    const after = sandwichedBy(np, mover);
+    // 公開するのは：新しく挟まれたコマ／押されて動き、動いた後も挟まれているコマ／
+    // 挟みの端（指した側のコマ）がこの手で動いた組のコマ（前から挟まれていても公開）
     const moved = new Set(Object.keys(mv.pos));
-    const reveal = [...after].filter((id) => !np[id].rev && (!before.has(id) || moved.has(id)));
+    const reveal = [...after.keys()].filter((id) => !np[id].rev && (!before.has(id) || moved.has(id) || [...after.get(id)].some((b) => moved.has(b))));
     return { pieces: np, reveal };
   }
 
@@ -674,7 +683,7 @@ button.pri:hover{background:#ffdc5e}
     }).join('');
 
   root.TorusEngine = { N, DIRS, other, initialPieces, grid, torusLines, movesInDir, legalMoves,
-    applyMove, sandwiched, resolveMove, revealedNonKing, canSelfReveal, posHash };
+    applyMove, sandwiched, sandwichedBy, resolveMove, revealedNonKing, canSelfReveal, posHash };
 })(typeof window !== 'undefined' ? window : globalThis);
 
 </script>
@@ -709,9 +718,11 @@ function makeHardAI() {
     return [rows, cols];
   }
   // 指す側 m に挟まれている相手のコマ（ビットマスク）
-  function sandwich(s, m) {
+  // mv（動いたコマのビット）を渡すと、挟みの端に動いたコマがいる組を trig に記録する
+  let trig = 0;
+  function sandwich(s, m, mv) {
     const [rows, cols] = torus(s);
-    let out = 0;
+    let out = 0; trig = 0;
     const line = new Int8Array(5);
     for (let L = 0; L < 10; L++) {
       const isRow = L < 5, k = L % 5, circ = isRow ? (rows >> k) & 1 : (cols >> k) & 1;
@@ -723,7 +734,7 @@ function makeHardAI() {
           if (line[t] !== 2 || line[(t + 4) % 5] === 2) continue;
           let j = t, mask = 0;
           while (line[j] === 2) { mask |= 1 << (isRow ? s.cell[k * 5 + j] : s.cell[j * 5 + k]); j = (j + 1) % 5; }
-          if ((t + 4) % 5 !== j && line[(t + 4) % 5] === 1 && line[j] === 1) out |= mask;
+          if ((t + 4) % 5 !== j && line[(t + 4) % 5] === 1 && line[j] === 1) { out |= mask; if (mv && (((1 << (isRow ? s.cell[k * 5 + (t + 4) % 5] : s.cell[((t + 4) % 5) * 5 + k])) | (1 << (isRow ? s.cell[k * 5 + j] : s.cell[j * 5 + k]))) & mv)) trig |= mask; }
         }
       } else {
         let t = 0;
@@ -731,7 +742,7 @@ function makeHardAI() {
           if (line[t] !== 2) { t++; continue; }
           let j = t, mask = 0;
           while (j < 5 && line[j] === 2) { mask |= 1 << (isRow ? s.cell[k * 5 + j] : s.cell[j * 5 + k]); j++; }
-          if (t > 0 && j < 5 && line[t - 1] === 1 && line[j] === 1) out |= mask;
+          if (t > 0 && j < 5 && line[t - 1] === 1 && line[j] === 1) { out |= mask; if (mv && (((1 << (isRow ? s.cell[k * 5 + t - 1] : s.cell[(t - 1) * 5 + k])) | (1 << (isRow ? s.cell[k * 5 + j] : s.cell[j * 5 + k]))) & mv)) trig |= mask; }
           t = j;
         }
       }
@@ -753,7 +764,8 @@ function makeHardAI() {
           for (let k = 1; k <= 5; k++) {
             let nr = r + DR[d], nc = c + DC[d];
             if (nr < 0 || nr > 4 || nc < 0 || nc > 4) { if (!wrap) break; nr = (nr + 5) % 5; nc = (nc + 5) % 5; }
-            if (nr === s.r[i] && nc === s.c[i]) break;
+            // 一周して元のマスに戻る手（パスのように使える。動いたコマとして扱う）
+            if (nr === s.r[i] && nc === s.c[i]) { out.push({ st: copy(s), i, d, k, moved: 1 << i }); break; }
             if (s.cell[nr * 5 + nc] >= 0) break;
             r = nr; c = nc;
             const ch = copy(s); ch.cell[s.r[i] * 5 + s.c[i]] = -1; ch.cell[r * 5 + c] = i; ch.r[i] = r; ch.c[i] = c;
@@ -761,7 +773,8 @@ function makeHardAI() {
           }
         } else {
           let cur = copy(s);
-          const seen = new Set([lineKey(cur, i, d)]);
+          const seen = new Set([lineKey(cur, i, d)]), extra = new Set();
+          let touched = 1 << i;
           for (let k = 1; k <= 25; k++) {
             const chain = [i]; let r = cur.r[i], c = cur.c[i], blocked = false;
             for (;;) {
@@ -774,7 +787,7 @@ function makeHardAI() {
             }
             if (blocked) break;
             const nx = copy(cur);
-            for (const p of chain) nx.cell[cur.r[p] * 5 + cur.c[p]] = -1;
+            for (const p of chain) { nx.cell[cur.r[p] * 5 + cur.c[p]] = -1; touched |= 1 << p; }
             for (const p of chain) {
               let nr = cur.r[p] + DR[d], nc = cur.c[p] + DC[d];
               if (nr < 0 || nr > 4 || nc < 0 || nc > 4) { nr = (nr + 5) % 5; nc = (nc + 5) % 5; }
@@ -782,10 +795,17 @@ function makeHardAI() {
             }
             cur = nx;
             const key = lineKey(cur, i, d);
-            if (seen.has(key)) break;
-            seen.add(key);
             let moved = 1 << i;
             for (let p = 0; p < NP; p++) if (cur.r[p] !== s.r[p] || cur.c[p] !== s.c[p]) moved |= 1 << p;
+            if (seen.has(key)) {
+              // 一周した先の手（10マスまで）：押されて回ってきたコマも動いたコマになる。結果が同じ手は1つだけ
+              if (k > 10) break;
+              moved |= touched;
+              const ek = Array.from(cur.cell).join() + '#' + moved;
+              if (!extra.has(ek)) { extra.add(ek); out.push({ st: cur, i, d, k, moved }); }
+              continue;
+            }
+            seen.add(key);
             out.push({ st: cur, i, d, k, moved });
           }
         }
@@ -816,8 +836,8 @@ function makeHardAI() {
   }
   // 手を指した後の処理。戻り値：{ term: 指した側から見た確定値 or null, p: 勝ちの確率, st }
   function apply(s, m, ch, before) {
-    const after = sandwich(ch.st, m);
-    const nr = ((after & ~before) | (after & ch.moved)) & ~revMask(ch.st);
+    const after = sandwich(ch.st, m, ch.moved);
+    const nr = ((after & ~before) | (after & ch.moved) | trig) & ~revMask(ch.st);
     if (!nr) return { st: ch.st, p: 0, term: null };
     const st = ch.st;
     if (m === 1) { // 人が CPU のコマを挟む：正体はわかっている
@@ -946,9 +966,11 @@ function makeAbyssAI() {
     return [rows, cols];
   }
   const line = new Int8Array(5);
-  function sandwich(s, m) {
+  // mv（動いたコマのビット）を渡すと、挟みの端に動いたコマがいる組を trig に記録する
+  let trig = 0;
+  function sandwich(s, m, mv) {
     const [rows, cols] = torus(s);
-    let out = 0;
+    let out = 0; trig = 0;
     for (let L = 0; L < 10; L++) {
       const isRow = L < 5, k = L % 5, circ = isRow ? (rows >> k) & 1 : (cols >> k) & 1;
       for (let t = 0; t < 5; t++) { const p = isRow ? s.cell[k * 5 + t] : s.cell[t * 5 + k]; line[t] = p < 0 ? -1 : (side[p] === m ? 1 : 2); }
@@ -959,7 +981,7 @@ function makeAbyssAI() {
           if (line[t] !== 2 || line[(t + 4) % 5] === 2) continue;
           let j = t, mask = 0;
           while (line[j] === 2) { mask |= 1 << (isRow ? s.cell[k * 5 + j] : s.cell[j * 5 + k]); j = (j + 1) % 5; }
-          if ((t + 4) % 5 !== j && line[(t + 4) % 5] === 1 && line[j] === 1) out |= mask;
+          if ((t + 4) % 5 !== j && line[(t + 4) % 5] === 1 && line[j] === 1) { out |= mask; if (mv && (((1 << (isRow ? s.cell[k * 5 + (t + 4) % 5] : s.cell[((t + 4) % 5) * 5 + k])) | (1 << (isRow ? s.cell[k * 5 + j] : s.cell[j * 5 + k]))) & mv)) trig |= mask; }
         }
       } else {
         let t = 0;
@@ -967,7 +989,7 @@ function makeAbyssAI() {
           if (line[t] !== 2) { t++; continue; }
           let j = t, mask = 0;
           while (j < 5 && line[j] === 2) { mask |= 1 << (isRow ? s.cell[k * 5 + j] : s.cell[j * 5 + k]); j++; }
-          if (t > 0 && j < 5 && line[t - 1] === 1 && line[j] === 1) out |= mask;
+          if (t > 0 && j < 5 && line[t - 1] === 1 && line[j] === 1) { out |= mask; if (mv && (((1 << (isRow ? s.cell[k * 5 + t - 1] : s.cell[(t - 1) * 5 + k])) | (1 << (isRow ? s.cell[k * 5 + j] : s.cell[j * 5 + k]))) & mv)) trig |= mask; }
           t = j;
         }
       }
@@ -988,7 +1010,8 @@ function makeAbyssAI() {
           for (let k = 1; k <= 5; k++) {
             let nr = r + DR[d], nc = c + DC[d];
             if (nr < 0 || nr > 4 || nc < 0 || nc > 4) { if (!wrap) break; nr = (nr + 5) % 5; nc = (nc + 5) % 5; }
-            if (nr === s.r[i] && nc === s.c[i]) break;
+            // 一周して元のマスに戻る手（パスのように使える。動いたコマとして扱う）
+            if (nr === s.r[i] && nc === s.c[i]) { out.push({ st: copy(s), i, d, k, moved: 1 << i, rv: -1 }); break; }
             if (s.cell[nr * 5 + nc] >= 0) break;
             r = nr; c = nc;
             const ch = copy(s); ch.cell[s.r[i] * 5 + s.c[i]] = -1; ch.cell[r * 5 + c] = i; ch.r[i] = r; ch.c[i] = c;
@@ -996,7 +1019,8 @@ function makeAbyssAI() {
           }
         } else {
           let cur = copy(s);
-          const seen = new Set([lineKey(cur, i, d)]);
+          const seen = new Set([lineKey(cur, i, d)]), extra = new Set();
+          let touched = 1 << i;
           for (let k = 1; k <= 25; k++) {
             const chain = [i]; let r = cur.r[i], c = cur.c[i], blocked = false;
             for (;;) {
@@ -1009,7 +1033,7 @@ function makeAbyssAI() {
             }
             if (blocked) break;
             const nx = copy(cur);
-            for (const p of chain) nx.cell[cur.r[p] * 5 + cur.c[p]] = -1;
+            for (const p of chain) { nx.cell[cur.r[p] * 5 + cur.c[p]] = -1; touched |= 1 << p; }
             for (const p of chain) {
               let nr = cur.r[p] + DR[d], nc = cur.c[p] + DC[d];
               if (nr < 0 || nr > 4 || nc < 0 || nc > 4) { nr = (nr + 5) % 5; nc = (nc + 5) % 5; }
@@ -1017,10 +1041,17 @@ function makeAbyssAI() {
             }
             cur = nx;
             const key = lineKey(cur, i, d);
-            if (seen.has(key)) break;
-            seen.add(key);
             let moved = 1 << i;
             for (let p = 0; p < NP; p++) if (cur.r[p] !== s.r[p] || cur.c[p] !== s.c[p]) moved |= 1 << p;
+            if (seen.has(key)) {
+              // 一周した先の手（10マスまで）：押されて回ってきたコマも動いたコマになる。結果が同じ手は1つだけ
+              if (k > 10) break;
+              moved |= touched;
+              const ek = Array.from(cur.cell).join() + '#' + moved;
+              if (!extra.has(ek)) { extra.add(ek); out.push({ st: cur, i, d, k, moved, rv: -1 }); }
+              continue;
+            }
+            seen.add(key);
             out.push({ st: cur, i, d, k, moved, rv: -1 });
           }
         }
@@ -1032,8 +1063,8 @@ function makeAbyssAI() {
   function revMask(s) { let m = 0; for (let i = 0; i < NP; i++) if (s.rev[i]) m |= 1 << i; return m; }
   // 手の結果（この世界では正体がわかっているので確定）。term: 指した側の勝ち
   function resolve(m, ch, before) {
-    const st = ch.st, after = sandwich(st, m);
-    const nr = ((after & ~before) | (after & ch.moved)) & ~revMask(st);
+    const st = ch.st, after = sandwich(st, m, ch.moved);
+    const nr = ((after & ~before) | (after & ch.moved) | trig) & ~revMask(st);
     ch.cap = 0; ch.term = false;
     if (!nr) return ch;
     for (let i = 0; i < NP; i++) if (nr & (1 << i)) { if (ty[i] === K) { ch.term = true; return ch; } st.rev[i] = 1; ch.cap++; }
@@ -1424,7 +1455,7 @@ setInterval(() => { if (myPublic) setPublicRoom(myPublic); else if (lob.isHost) 
 
 /* ---------- 画面の切り替え（ホーム／ロビー／パズル一覧） ---------- */
 let screen = 'home';
-function showSection(id) { for (const s of ['home', 'plist', 'lobby', 'game']) { const el = $(s); if (el) el.hidden = s !== id; } document.body.classList.toggle('abyss-bg', id === 'game' && mode === 'cpu' && cpuLevel === 'abyss'); { const a = $('author'); if (a) a.hidden = id !== 'home'; } if (id === 'game' && $('intro').hidden && !store.get('torus-intro-seen') && !(mode === 'cpu' && cpuLevel === 'tut')) openIntro(); }
+function showSection(id) { for (const s of ['home', 'plist', 'lobby', 'game']) { const el = $(s); if (el) el.hidden = s !== id; } document.body.classList.toggle('abyss-bg', id === 'game' && mode === 'cpu' && cpuLevel === 'abyss'); if (id === 'game' && $('intro').hidden && !store.get('torus-intro-seen') && !(mode === 'cpu' && cpuLevel === 'tut')) openIntro(); }
 // CPU戦の成績（この端末に保存）
 const cpuStats = () => store.get('torus-cpu-stats') || {};
 function wrHTML(lv) {
@@ -1890,7 +1921,7 @@ function scheduleCpu() {
         await new Promise((r) => setTimeout(r, REV_MS + 250));
         if (mode !== 'cpu' || !game || game.turn !== cpuColor) return;
       }
-      const mv = E.movesInDir(game.pieces, o.mv.id, o.mv.d)[o.mv.k - 1];
+      const mv = E.movesInDir(game.pieces, o.mv.id, o.mv.d, MAXK)[o.mv.k - 1];
       await applyMove(mv, cpuColor);
     } finally { cpuBusy = false; }
   }, cpuLevel === 'hard' || cpuLevel === 'abyss' ? 350 : 700);
@@ -2168,10 +2199,19 @@ function myMoves() {
   const g = tut.goal; if (!g || g.type !== 'you' || sel !== g.id) return [];
   const [r, c] = cellOf(g.to); return ms.filter((m) => m.pos[sel][0] === r && m.pos[sel][1] === c).sort((a, b) => a.k - b.k).slice(0, 1);
 }
+// 距離は最大 MAXK マスまで選べる（トーラスで一周したあとも続けられる。元のマスに戻る手も有効）
+const MAXK = 10;
+const dirMoves = (id, d) => E.movesInDir(game.pieces, id, d, MAXK);
 function preview() {
   if (!sel || !selDir) return null;
-  const list = E.movesInDir(game.pieces, sel, selDir);
-  return list[Math.min(selK, list.length) - 1] || null;
+  const m = dirMoves(sel, selDir)[selK - 1];
+  return m || null;
+}
+// 向き d で、距離 k から delta 方向にある次の有効な距離（なければ null）
+function nextK(d, k, delta) {
+  const list = dirMoves(sel, d);
+  const x = k + delta;
+  return x >= 1 && x <= list.length ? x : null;
 }
 function canAct() {
   if (!game || game.status !== 'playing') return false;
@@ -2218,11 +2258,11 @@ function chooseDir(sd) {
   if (selDir === d) selK = selK >= max ? 1 : selK + 1; else { selDir = d; selK = 1; }
   render();
 }
-function changeK(delta) { if (!selDir) return; const max = E.movesInDir(game.pieces, sel, selDir).length; selK = Math.max(1, Math.min(max, selK + delta)); render(); }
+function changeK(delta) { if (!selDir) return; const k = nextK(selDir, selK, delta); if (k) { selK = k; render(); } }
 function moveText(mv, res) {
   const q = game.pieces[mv.id], to = mv.pos[mv.id];
   const pushed = Object.keys(mv.pos).filter((i) => i !== mv.id);
-  let s = `${pl(q)} ${sq(q.r, q.c)}→${sq(to[0], to[1])}`;
+  let s = to[0] === q.r && to[1] === q.c ? `${pl(q)} ${sq(q.r, q.c)}→一周して${sq(to[0], to[1])}` : `${pl(q)} ${sq(q.r, q.c)}→${sq(to[0], to[1])}`;
   if (pushed.length) s += `（押し出し：${pushed.map((i) => `${pl(game.pieces[i])} ${sq(game.pieces[i].r, game.pieces[i].c)}→${sq(mv.pos[i][0], mv.pos[i][1])}`).join('、')}）`;
   if (res.reveal.length) s += `、${res.reveal.map((i) => sq(res.pieces[i].r, res.pieces[i].c)).join('・')}の${CNAME[E.other(q.o)]}を挟んだ`;
   return s;
@@ -2289,12 +2329,13 @@ async function selfReveal() {
 // 公開・取り消しの前後で、予定していた移動先をそのまま保つ（同じ向きで同じマスに行ける手があれば）
 function planTo() {
   if (!sel || !selDir) return null;
-  const m = E.movesInDir(game.pieces, sel, selDir)[selK - 1];
-  return m ? { d: selDir, to: m.pos[sel] } : null;
+  const m = dirMoves(sel, selDir)[selK - 1];
+  return m ? { d: selDir, to: m.pos[sel], k: selK } : null;
 }
 function restorePlan(p) {
   if (!p) { selDir = null; selK = 1; return; }
-  const ms = E.movesInDir(game.pieces, sel, p.d), i = ms.findIndex((m) => m.pos[sel][0] === p.to[0] && m.pos[sel][1] === p.to[1]);
+  const ms = dirMoves(sel, p.d), same = (m) => m.pos[sel][0] === p.to[0] && m.pos[sel][1] === p.to[1];
+  const i = ms[p.k - 1] && same(ms[p.k - 1]) ? p.k - 1 : ms.findIndex(same);
   if (i >= 0) { selDir = p.d; selK = i + 1; } else { selDir = null; selK = 1; }
 }
 function undoReveal() {
@@ -2491,7 +2532,7 @@ function playLastMove() {
     const prev = JSON.parse(JSON.stringify(G.pieces));
     for (const [id, fr, fc] of L.from) if (prev[id]) { prev[id].r = fr; prev[id].c = fc; }
     for (const id of L.rev || []) if (prev[id]) prev[id].rev = false;
-    const seq = E.movesInDir(prev, L.id, L.d);
+    const seq = E.movesInDir(prev, L.id, L.d, Math.max(MAXK, K));
     if (seq.length >= K) {
       const at = (s, id) => s === 0 ? [prev[id].r, prev[id].c] : (seq[s - 1].pos[id] || [prev[id].r, prev[id].c]);
       const ok = L.from.every(([id]) => { const [r, c] = at(K, id); return G.pieces[id] && G.pieces[id].r === r && G.pieces[id].c === c; });
@@ -2641,7 +2682,7 @@ function controlsCore() {
     <div class="cp-ok"><button id="rev" ${canRev ? '' : 'disabled'}>${q.rev ? '公開済み' : '公開する'}</button><button class="pri" id="ok" ${pv ? '' : 'disabled'}>確定</button><button id="cancel">やめる</button></div>
     <details class="cp-more" id="cpmore"${store.get('torus-arrows-open') ? ' open' : ''}><summary>矢印で選ぶ</summary><div class="row" style="gap:16px">
       <div class="pad"><span></span>${dbtn('U', '↑')}<span></span>${dbtn('L', '←')}<span></span>${dbtn('R', '→')}<span></span>${dbtn('D', '↓')}<span></span></div>
-      <div class="dist"><button id="km" ${selDir && selK > 1 ? '' : 'disabled'} aria-label="距離を減らす">−</button><b>${selDir ? selK + 'マス' : '—'}</b><button id="kp" ${selDir && selK < max ? '' : 'disabled'} aria-label="距離を増やす">＋</button></div></div></details>`}`;
+      <div class="dist"><button id="km" ${selDir && nextK(selDir, selK, -1) ? '' : 'disabled'} aria-label="距離を減らす">−</button><b>${selDir ? selK + 'マス' : '—'}</b><button id="kp" ${selDir && nextK(selDir, selK, 1) ? '' : 'disabled'} aria-label="距離を増やす">＋</button></div></div></details>`}`;
 }
 function orderHTML() {
   const f = game.first || 'w', v = viewer();
@@ -2681,7 +2722,7 @@ function actHTML() {
   const max = selDir ? E.movesInDir(game.pieces, sel, selDir).length : 0;
   const canRev = q && !q.rev && sec && sec[sel] !== 'K' && E.canSelfReveal(game.pieces, sel);
   return `<div class="act">${undo}${canRev ? '<button data-act="rev">公開</button>' : ''}
-    <span class="dist"><button data-act="km" ${selDir && selK > 1 ? '' : 'disabled'} aria-label="距離を減らす">−</button><b>${selDir ? selK + 'マス' : '—'}</b><button data-act="kp" ${selDir && selK < max ? '' : 'disabled'} aria-label="距離を増やす">＋</button></span>
+    <span class="dist"><button data-act="km" ${selDir && nextK(selDir, selK, -1) ? '' : 'disabled'} aria-label="距離を減らす">−</button><b>${selDir ? selK + 'マス' : '—'}</b><button data-act="kp" ${selDir && nextK(selDir, selK, 1) ? '' : 'disabled'} aria-label="距離を増やす">＋</button></span>
     <button class="pri" data-act="ok" ${pv ? '' : 'disabled'}>確定</button><button data-act="cancel">取消</button></div>`;
 }
 function renderGame() {
